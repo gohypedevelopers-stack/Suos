@@ -121,7 +121,7 @@ export default async function ContactPage({
                       name="name"
                       type="text"
                       placeholder="FULL NAME"
-                      className="w-full bg-transparent uppercase text-black outline-none placeholder:text-black/50"
+                      className="w-full bg-transparent text-black outline-none placeholder:uppercase placeholder:text-black/50"
                     />
                   </label>
                   <label className="block border-b border-black/55 pb-3 text-[14px] leading-[1.4] tracking-[0.04em] text-black/55">
@@ -131,7 +131,7 @@ export default async function ContactPage({
                       type="email"
                       autoComplete="email"
                       placeholder="EMAIL ADDRESS"
-                      className="w-full bg-transparent uppercase text-black outline-none placeholder:text-black/50"
+                      className="w-full bg-transparent text-black outline-none placeholder:uppercase placeholder:text-black/50"
                     />
                   </label>
                 </div>
@@ -144,7 +144,7 @@ export default async function ContactPage({
                     name="message"
                     rows={5}
                     placeholder="YOUR MESSAGE"
-                    className="w-full resize-none bg-transparent uppercase text-black outline-none placeholder:text-black/50"
+                    className="w-full resize-none bg-transparent text-black outline-none placeholder:uppercase placeholder:text-black/50"
                   />
                 </label>
 

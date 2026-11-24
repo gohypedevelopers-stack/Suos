@@ -118,7 +118,7 @@ export function LoginPanel() {
                   setMobileNumber(event.target.value.replace(/\D/g, "").slice(0, 10))
                 }}
                 placeholder="MOBILE NUMBER"
-                className="auth-form-input min-w-0 flex-1 bg-transparent px-2.5 sm:px-3 text-[16px] sm:text-[13px] uppercase tracking-[0.02em] text-black outline-none placeholder:text-black/40"
+                className="auth-form-input min-w-0 flex-1 bg-transparent px-2.5 sm:px-3 text-[16px] sm:text-[13px] placeholder:uppercase tracking-[0.02em] text-black outline-none placeholder:text-black/40"
               />
 
               <button
@@ -170,7 +170,7 @@ export function LoginPanel() {
                   required
                   autoComplete="email"
                   placeholder="YOU@EXAMPLE.COM"
-                  className="auth-form-input h-12 w-full border border-black bg-white px-4 text-[16px] sm:text-[13px] font-normal uppercase tracking-[0.02em] text-black outline-none placeholder:text-black/40 focus:ring-1 focus:ring-black"
+                  className="auth-form-input h-12 w-full border border-black bg-white px-4 text-[16px] sm:text-[13px] font-normal placeholder:uppercase tracking-[0.02em] text-black outline-none placeholder:text-black/40 focus:ring-1 focus:ring-black"
                 />
               </label>
 
@@ -194,7 +194,7 @@ export function LoginPanel() {
                     onChange={(event) => {
                       setPassword(event.target.value)
                     }}
-                    className="auth-form-input h-12 w-full border border-black bg-white px-4 pr-12 text-[16px] sm:text-[13px] font-normal uppercase tracking-[0.02em] text-black outline-none placeholder:text-black/40 focus:ring-1 focus:ring-black"
+                    className="auth-form-input h-12 w-full border border-black bg-white px-4 pr-12 text-[16px] sm:text-[13px] font-normal placeholder:uppercase tracking-[0.02em] text-black outline-none placeholder:text-black/40 focus:ring-1 focus:ring-black"
                   />
                   <button
                     type="button"

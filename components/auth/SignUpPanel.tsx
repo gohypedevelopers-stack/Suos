@@ -89,7 +89,7 @@ export function SignUpPanel() {
             autoComplete="name"
             required
             placeholder="YOUR FULL NAME"
-            className="auth-form-input h-12 w-full border border-black bg-white px-4 text-[16px] sm:text-[13px] font-normal uppercase tracking-[0.02em] text-black outline-none placeholder:text-black/40 focus:ring-1 focus:ring-black"
+            className="auth-form-input h-12 w-full border border-black bg-white px-4 text-[16px] sm:text-[13px] font-normal placeholder:uppercase tracking-[0.02em] text-black outline-none placeholder:text-black/40 focus:ring-1 focus:ring-black"
           />
         </div>
 
@@ -104,7 +104,7 @@ export function SignUpPanel() {
             autoComplete="email"
             required
             placeholder="YOU@EXAMPLE.COM"
-            className="auth-form-input h-12 w-full border border-black bg-white px-4 text-[16px] sm:text-[13px] font-normal uppercase tracking-[0.02em] text-black outline-none placeholder:text-black/40 focus:ring-1 focus:ring-black"
+            className="auth-form-input h-12 w-full border border-black bg-white px-4 text-[16px] sm:text-[13px] font-normal placeholder:uppercase tracking-[0.02em] text-black outline-none placeholder:text-black/40 focus:ring-1 focus:ring-black"
           />
         </div>
 
@@ -125,7 +125,7 @@ export function SignUpPanel() {
                 onChange={(event) => {
                   setPasswordValue(event.target.value)
                 }}
-                className="auth-form-input h-12 w-full border border-black bg-white px-4 pr-12 text-[16px] sm:text-[13px] font-normal uppercase tracking-[0.02em] text-black outline-none placeholder:text-black/40 focus:ring-1 focus:ring-black"
+                className="auth-form-input h-12 w-full border border-black bg-white px-4 pr-12 text-[16px] sm:text-[13px] font-normal placeholder:uppercase tracking-[0.02em] text-black outline-none placeholder:text-black/40 focus:ring-1 focus:ring-black"
               />
               <button
                 type="button"
@@ -157,7 +157,7 @@ export function SignUpPanel() {
                 minLength={8}
                 placeholder="REPEAT PASSWORD"
                 onChange={(event) => setConfirmPasswordValue(event.target.value)}
-                className="auth-form-input h-12 w-full border border-black bg-white px-4 pr-12 text-[16px] sm:text-[13px] font-normal uppercase tracking-[0.02em] text-black outline-none placeholder:text-black/40 focus:ring-1 focus:ring-black"
+                className="auth-form-input h-12 w-full border border-black bg-white px-4 pr-12 text-[16px] sm:text-[13px] font-normal placeholder:uppercase tracking-[0.02em] text-black outline-none placeholder:text-black/40 focus:ring-1 focus:ring-black"
               />
               <button
                 type="button"
