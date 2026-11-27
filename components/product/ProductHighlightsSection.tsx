@@ -25,13 +25,13 @@ function HighlightImage({
         className="object-cover"
       />
       {highlight.title || highlight.text ? (
-        <figcaption className="absolute bottom-3 right-3 max-w-[260px] bg-white p-3 text-black max-sm:bottom-2 max-sm:right-2 max-sm:max-w-[calc(100%-16px)] max-sm:p-2 sm:bottom-5 sm:right-5 sm:max-w-[300px] sm:p-4">
-          <span className="block text-caption max-sm:text-[9px] sm:text-body-lg">{String(number).padStart(2, "0")}</span>
+        <figcaption className="absolute bottom-3 right-3 max-w-[260px] bg-white p-3 text-black sm:bottom-5 sm:right-5 sm:max-w-[300px] sm:p-4 max-md:bottom-1 max-md:right-1 max-md:w-[28vw] max-md:max-w-[calc(100%-8px)] max-md:p-1.5">
+          <span className="block text-caption sm:text-body-lg max-md:text-[8px] max-md:leading-[10px]">{String(number).padStart(2, "0")}</span>
           {highlight.title ? (
-            <span className="mt-1 block text-caption font-bold uppercase max-sm:mt-0.5 max-sm:text-[9px] sm:text-body-lg">{highlight.title}</span>
+            <span className="mt-1 block text-caption font-bold uppercase sm:text-body-lg max-md:mt-0 max-md:text-[8px] max-md:leading-[10px]">{highlight.title}</span>
           ) : null}
           {highlight.text ? (
-            <span className="mt-1 block text-[13px] leading-[17px] max-sm:mt-0.5 max-sm:text-[9px] max-sm:leading-[12px] sm:text-[16px] sm:leading-[20px]">{highlight.text}</span>
+            <span className="mt-1 block text-[13px] leading-[17px] sm:text-[16px] sm:leading-[20px] max-md:mt-0 max-md:text-[8px] max-md:leading-[10px]">{highlight.text}</span>
           ) : null}
         </figcaption>
       ) : null}
@@ -40,8 +40,8 @@ function HighlightImage({
 }
 
 /**
- * Figma "It's in the Details": heading + detail 02 (tall) on the left,
- * details 01 and 03 stacked on the right, captions in white boxes.
+ * Figma "It's in the Details": heading + detail 01 (tall) on the left,
+ * details 02 and 03 stacked on the right, captions in white boxes.
  */
 export function ProductHighlightsSection({
   intro,
@@ -54,12 +54,12 @@ export function ProductHighlightsSection({
 
   const [first, second, third] = highlights
   const heading = (
-    <div className="px-3 pb-6 pt-10 max-md:px-4 max-md:pb-3 max-md:pt-0 sm:px-6 lg:px-8 md:pt-2">
-      <h2 data-reveal="up" className="type-title max-md:!text-[15px] max-md:!leading-5">
+    <div className="px-3 pb-6 pt-10 max-md:relative max-md:z-10 max-md:h-[60px] max-md:shrink-0 max-md:px-4 max-md:pb-2 max-md:pt-0 sm:px-6 lg:px-8 md:pt-2">
+      <h2 data-reveal="up" className="type-title max-md:whitespace-nowrap max-md:!text-[14px] max-md:!leading-[18px]">
         It&apos;s in the Details
       </h2>
       {intro ? (
-        <p className="mt-4 max-w-[420px] whitespace-pre-line text-[16px] leading-[20px] text-ink-600 sm:text-[20px] sm:leading-[25px] max-md:!mt-1.5 max-md:!text-[11px] max-md:!leading-[14px]">
+        <p className="mt-4 max-w-[420px] whitespace-pre-line text-[16px] leading-[20px] text-ink-600 sm:text-[20px] sm:leading-[25px] max-md:!mt-0.5 max-md:w-full max-md:max-w-full max-md:text-balance max-md:!text-[10px] max-md:font-normal max-md:!leading-[14px]">
           {intro}
         </p>
       ) : null}
@@ -88,19 +88,19 @@ export function ProductHighlightsSection({
 
   return (
     <section className="w-full bg-white pb-10 pt-8 text-black md:py-16">
-      <div className="grid grid-cols-[46fr_54fr] gap-1 md:h-[min(calc(100svh-var(--main-navbar-height)-2rem),900px)] md:min-h-[520px] md:grid-cols-[46fr_54fr]">
+      <div className="grid grid-cols-2 gap-1 max-md:h-[87vw] md:h-[min(calc(100svh-var(--main-navbar-height)-2rem),900px)] md:min-h-[520px] md:grid-cols-[46fr_54fr]">
         <div className="flex min-h-0 flex-col">
           {heading}
           <HighlightImage
-            highlight={second}
-            number={2}
-            sizes="(max-width: 767px) 100vw, 46vw"
-            className="min-h-[160px] flex-1 md:min-h-0"
+            highlight={first}
+            number={1}
+            sizes="(max-width: 767px) 50vw, 46vw"
+            className="min-h-0 flex-1"
           />
         </div>
         <div className="reveal-stagger grid min-h-0 grid-rows-2 gap-1">
-          <HighlightImage highlight={first} number={1} sizes="(max-width: 767px) 100vw, 54vw" className="aspect-[760/560] md:aspect-auto md:h-full" />
-          <HighlightImage highlight={third} number={3} sizes="(max-width: 767px) 100vw, 54vw" className="aspect-[760/560] md:aspect-auto md:h-full" />
+          <HighlightImage highlight={second} number={2} sizes="(max-width: 767px) 50vw, 54vw" className="h-full min-h-0" />
+          <HighlightImage highlight={third} number={3} sizes="(max-width: 767px) 50vw, 54vw" className="h-full min-h-0" />
         </div>
       </div>
     </section>

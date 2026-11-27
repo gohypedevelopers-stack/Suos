@@ -1,5 +1,6 @@
 import "server-only"
 
+import { formatRupees } from "@/lib/utils"
 import { requirePermission } from "@/lib/server/dal/auth"
 import { getPrisma } from "@/lib/server/db"
 import { parseCollectionPageContent, type CollectionPageImage } from "@/lib/validations/collection"
@@ -331,8 +332,8 @@ export async function getPublishedCollectionBySlug(slug: string) {
         slug: product.slug,
         description: product.description,
         category: product.category,
-        price: variant ? `₹${variant.price.toString()}` : "N/A",
-        compareAtPrice: variant?.compareAtPrice ? `₹${variant.compareAtPrice.toString()}` : null,
+        price: variant ? formatRupees(variant.price) : "N/A",
+        compareAtPrice: variant?.compareAtPrice ? formatRupees(variant.compareAtPrice) : null,
         isInStock: product.variants.some(v => v.inventoryQuantity > 0),
         image: image ? (imageUrl(image.objectKey) ?? "") : (gallery[0] ?? ""),
         alt: image?.altText || product.title,

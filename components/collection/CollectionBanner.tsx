@@ -17,14 +17,15 @@ export function CollectionBanner({
     <Image
       src={image}
       alt={alt}
-      fill
+      width={1600}
+      height={1000}
       sizes="100vw"
-      className="object-cover transition-transform duration-700 group-hover:scale-[1.01]"
+      className="block h-auto w-full"
     />
   )
 
   const className =
-    "group relative block h-[48vh] min-h-[300px] w-full overflow-hidden bg-[#e7e7e4] sm:h-[64vh]"
+    "relative block w-full overflow-hidden bg-[#e7e7e4]"
 
   return href ? (
     <Link href={href} data-reveal="fade" className={className} aria-label={alt}>

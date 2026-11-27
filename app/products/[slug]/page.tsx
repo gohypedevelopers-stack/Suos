@@ -69,7 +69,8 @@ export default async function Page(props: PageProps) {
           Preview of a Draft product: only staff can see this page until it is set to Active.
         </p>
       ) : null}
-      <section className="relative w-full min-w-0 overflow-x-clip px-4 pb-10 pt-3 max-md:!pt-0 sm:px-6 sm:pb-16 sm:pt-5 lg:px-8 lg:pt-6">
+      {/* Phones: the gallery runs up under the see-through navbar (Navbar.tsx). */}
+      <section className="relative w-full min-w-0 overflow-x-clip px-4 pb-10 pt-3 max-md:!pt-0 max-md:-mt-[var(--main-navbar-height)] sm:px-6 sm:pb-16 sm:pt-5 lg:px-8 lg:pt-6">
         <div className="w-full min-w-0">
           {/* Mobile design: no breadcrumb, the gallery starts right under the header. */}
           <nav aria-label="Breadcrumb" className="overflow-x-auto scrollbar-none py-1 text-body text-ink-400 max-md:hidden">

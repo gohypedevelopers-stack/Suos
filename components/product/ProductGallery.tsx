@@ -34,7 +34,8 @@ export function ProductGallery({
           {images.map((image, index) => (
             <figure
               key={`mobile-${image.src}-${index}`}
-              className="relative aspect-[4/5] max-h-[80svh] w-full min-w-full shrink-0 snap-center overflow-hidden bg-[#efefef]"
+              // 3:4 like the product photos, so the whole photo shows (no crop).
+              className="relative aspect-[3/4] w-full min-w-full shrink-0 snap-center overflow-hidden bg-[#efefef]"
             >
               <Image
                 src={image.src}

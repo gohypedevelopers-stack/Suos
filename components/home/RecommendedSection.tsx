@@ -88,7 +88,7 @@ export function RecommendedSection({
   return (
     <section className="w-full bg-white py-10 md:py-16 text-black">
       <div className="w-full px-3 sm:px-6 lg:px-8">
-        <h2 data-reveal="up" className="type-title">
+        <h2 data-reveal="up" className="type-title max-md:!text-[16px] max-md:!leading-none">
           You May Also Like
         </h2>
       </div>
@@ -98,9 +98,10 @@ export function RecommendedSection({
         label="You may also like"
       >
         {displayProducts.map((product) => (
+          // Fixed widths so every card is the same size (never sized by its title).
           <div
             key={product.id}
-            className="w-[46vw] shrink-0 snap-start sm:w-[34vw] md:w-[26vw] lg:w-[calc((100%-5*0.25rem)/6)]"
+            className="w-[42vw] min-w-0 shrink-0 snap-start sm:w-[34vw] md:w-[26vw] lg:w-[calc((100%-5*0.25rem)/6)]"
           >
             <ProductCardView product={product} variant="compact" />
           </div>

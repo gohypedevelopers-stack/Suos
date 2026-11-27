@@ -15,3 +15,10 @@ const twMerge = extendTailwindMerge({
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
+
+/** Storefront price label: "₹2,800" (Indian digit grouping, as in the Figma). */
+export function formatRupees(amount: { toString(): string } | number): string {
+  const value = Number(amount.toString())
+  if (!Number.isFinite(value)) return `₹${amount.toString()}`
+  return `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`
+}

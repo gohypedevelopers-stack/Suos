@@ -1,5 +1,6 @@
 import "server-only"
 
+import { formatRupees } from "@/lib/utils"
 import { getPrisma } from "@/lib/server/db"
 import { requirePermission } from "@/lib/server/dal/auth"
 import { listStorefrontOffers } from "@/lib/server/dal/discounts"
@@ -238,8 +239,8 @@ export async function listPublishedProducts(
       category: product.category,
       /** Line / short name for card labels (falls back to the category). */
       lineName: content.shortName || null,
-      price: variant ? `₹${variant.price.toString()}` : "N/A",
-      compareAtPrice: variant?.compareAtPrice ? `₹${variant.compareAtPrice.toString()}` : null,
+      price: variant ? formatRupees(variant.price) : "N/A",
+      compareAtPrice: variant?.compareAtPrice ? formatRupees(variant.compareAtPrice) : null,
       isInStock: product.variants.some(v => v.inventoryQuantity > 0),
       image: image ? (imageUrl(image.objectKey) ?? "") : (gallery[0] ?? ""),
       alt: image?.altText || product.title,
@@ -640,8 +641,8 @@ export async function getProductBySlug(slug: string, options: { preview?: boolea
       ...(product.category?.name ? [{ label: product.category.name }] : []),
       { label: product.title },
     ],
-    originalPrice: variant?.compareAtPrice ? `₹${variant.compareAtPrice.toString()}` : null,
-    price: variant ? `₹${variant.price.toString()}` : "N/A",
+    originalPrice: variant?.compareAtPrice ? formatRupees(variant.compareAtPrice) : null,
+    price: variant ? formatRupees(variant.price) : "N/A",
     // Real units sold, only when switched on for the product. Ratings need a reviews system first.
     sold: pageContent.showSoldCount && sold > 0 ? `${sold.toLocaleString("en-IN")} Sold` : undefined,
     description: product.description || "",

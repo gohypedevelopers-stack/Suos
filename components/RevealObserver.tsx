@@ -31,6 +31,16 @@ export function RevealObserver() {
           if (!entry.isIntersecting) continue
           const target = entry.target
           if (target.hasAttribute("data-reveal")) target.classList.add("is-revealed")
+          // Horizontal rows reveal as one: a card just past the row's edge is
+          // pushed further out by its own slide-in offset, so on its own it
+          // would never count as visible and would leave an empty gap.
+          const row = target.closest("[data-reveal-children]")
+          if (row) {
+            row.querySelectorAll("[data-reveal]:not(.is-revealed)").forEach((el) => {
+              el.classList.add("is-revealed")
+              observer.unobserve(el)
+            })
+          }
           viaParent.get(target)?.forEach((el) => el.classList.add("is-revealed"))
           viaParent.delete(target)
           observer.unobserve(target)

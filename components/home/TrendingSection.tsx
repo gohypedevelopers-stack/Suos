@@ -270,8 +270,9 @@ export function ProductCardView({
         data-row-media
         data-card-zoom
         className={cn(
-          "relative aspect-[2/3] w-full overflow-hidden bg-[#d6d1cb] touch-pan-y select-none",
-          isCompact ? "sm:aspect-[234/342]" : "sm:aspect-[330/440]"
+          "relative w-full overflow-hidden bg-[#d6d1cb] touch-pan-y select-none",
+          // Compact on phones: Figma's 150×195 card image.
+          isCompact ? "aspect-[150/195] sm:aspect-[234/342]" : "aspect-[2/3] sm:aspect-[330/440]"
         )}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
@@ -314,8 +315,18 @@ export function ProductCardView({
         />
 
         {/* Badge at Top-Left (Smaller and corner-aligned on mobile) */}
-        <div className="pointer-events-none absolute left-1.5 top-1.5 sm:left-2.5 sm:top-2.5 z-20 hidden md:block">
-          <span className="inline-block bg-black px-1.5 py-1 sm:px-2 sm:py-[5px] text-[11px] sm:text-[12px] font-normal uppercase tracking-normal text-white leading-none shadow-xs">
+        <div
+          className={cn(
+            "pointer-events-none absolute left-1.5 top-1.5 sm:left-2.5 sm:top-2.5 z-20 md:block",
+            isCompact ? "block" : "hidden"
+          )}
+        >
+          <span
+            className={cn(
+              "inline-block bg-black font-normal uppercase tracking-normal text-white leading-none shadow-xs sm:px-2 sm:py-[5px] sm:text-[12px]",
+              isCompact ? "px-1 py-[3px] text-[7px]" : "px-1.5 py-1 text-[11px]"
+            )}
+          >
             {product.badge || "NEW ARRIVAL"}
           </span>
         </div>
@@ -326,7 +337,11 @@ export function ProductCardView({
           onClick={handleWishlistClick}
           aria-label="Toggle wishlist"
           title={isWished ? "Remove from wishlist" : "Add to wishlist"}
-          className="pointer-events-auto absolute right-1.5 top-1.5 sm:right-2.5 sm:top-2.5 z-20 flex size-6 sm:size-8 items-center justify-center text-white transition-transform duration-200 hover:scale-110 active:scale-95 cursor-pointer"
+          className={cn(
+            "pointer-events-auto absolute right-1.5 top-1.5 sm:right-2.5 sm:top-2.5 z-20 size-6 sm:size-8 items-center justify-center text-white transition-transform duration-200 hover:scale-110 active:scale-95 cursor-pointer",
+            // Figma's compact phone card has no heart.
+            isCompact ? "hidden md:flex" : "flex"
+          )}
         >
           <Heart
             className={cn(
@@ -342,7 +357,13 @@ export function ProductCardView({
           type="button"
           aria-label={isExpanded ? "Collapse details" : "Expand size options"}
           onClick={toggleExpand}
-          className="pointer-events-auto absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 z-20 hidden size-[22px] sm:size-6 items-center justify-center bg-white text-black shadow-xs transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+          className={cn(
+            "pointer-events-auto absolute z-20 items-center justify-center shadow-xs transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer",
+            // Compact on phones: Figma's small black "+" in the image corner.
+            isCompact
+              ? "bottom-1 right-1 flex size-3.5 bg-black text-white md:hidden [&_svg]:size-2.5"
+              : "bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 hidden size-[22px] sm:size-6 bg-white text-black"
+          )}
         >
           <div className="relative size-3 flex items-center justify-center">
             <svg
@@ -412,7 +433,7 @@ export function ProductCardView({
               onMouseMove={(e) => e.stopPropagation()}
               aria-label={`Previous image of ${product.title}`}
               size="sm"
-              className="pointer-events-auto absolute left-2 top-1/2 hidden -translate-y-1/2 md:flex md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100"
+              className={cn("pointer-events-auto absolute top-1/2 -translate-y-1/2 md:left-2 md:flex md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100", isCompact ? "left-0 flex max-md:[&_svg]:size-3.5" : "left-2 hidden")}
             />
             <CarouselArrow
               direction="next"
@@ -420,7 +441,7 @@ export function ProductCardView({
               onMouseMove={(e) => e.stopPropagation()}
               aria-label={`Next image of ${product.title}`}
               size="sm"
-              className="pointer-events-auto absolute right-2 top-1/2 hidden -translate-y-1/2 md:flex md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100"
+              className={cn("pointer-events-auto absolute top-1/2 -translate-y-1/2 md:right-2 md:flex md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100", isCompact ? "right-0 flex max-md:[&_svg]:size-3.5" : "right-2 hidden")}
             />
           </>
         )}
@@ -467,9 +488,15 @@ export function ProductCardView({
       </div>
 
       {/* Info Area Below Image: inset like the badge on the photo (6px / 10px). */}
-      <div className="mt-2.5 md:mt-3 flex flex-col gap-1.5 px-1.5 sm:px-2.5">
+      {/* Compact on phones (Figma "More from"): 8px inset, 8px line name, 2-line 10px name, no cart/SAVE. */}
+      <div
+        className={cn(
+          "mt-2.5 md:mt-3 flex flex-col gap-1.5 sm:px-2.5",
+          isCompact ? "max-md:mt-2 max-md:gap-1 px-2" : "px-1.5"
+        )}
+      >
         {isCompact && (product.lineName || product.category?.name) ? (
-          <p className="truncate text-[11px] md:text-[12px] uppercase tracking-normal leading-none text-ink-400">
+          <p className="truncate text-[8px] md:text-[12px] uppercase tracking-normal leading-none text-ink-400">
             {product.lineName || product.category?.name}
           </p>
         ) : null}
@@ -479,8 +506,10 @@ export function ProductCardView({
           <Link
             href={`/products/${product.slug}`}
             className={cn(
-              "truncate py-px font-normal uppercase tracking-normal leading-none transition-opacity hover:opacity-70",
-              isCompact ? "text-[12px] md:text-[13px] text-ink-800" : "text-[12px] md:text-[14px] text-black"
+              "py-px font-normal uppercase tracking-normal leading-none transition-opacity hover:opacity-70",
+              isCompact
+                ? "line-clamp-2 text-[10px] text-ink-800 md:truncate md:text-[13px]"
+                : "truncate text-[12px] md:text-[14px] text-black"
             )}
           >
             {product.title || "WASHED BLACK STRAIGHT FIT DENIM"}
@@ -492,7 +521,10 @@ export function ProductCardView({
             onClick={handleCartClick}
             aria-label="Add to cart"
             title="Add to cart"
-            className="shrink-0 cursor-pointer p-1 -mr-1 text-black transition-transform duration-200 hover:scale-110 active:scale-95"
+            className={cn(
+              "shrink-0 cursor-pointer p-1 -mr-1 text-black transition-transform duration-200 hover:scale-110 active:scale-95",
+              isCompact && "max-md:hidden"
+            )}
           >
             <CartIcon className="size-[15px] md:size-[18px]" />
           </button>
@@ -506,9 +538,12 @@ export function ProductCardView({
         ) : null}
 
         {/* Pricing row */}
-        <div className="flex items-baseline gap-x-1.5 md:gap-x-2 gap-y-0.5 flex-wrap text-[12px] md:text-[14px] leading-none tracking-normal">
+        <div className={cn(
+          "flex items-baseline gap-x-1.5 md:gap-x-2 gap-y-0.5 flex-wrap text-[12px] md:text-[14px] leading-none tracking-normal",
+          isCompact && "max-md:mt-1 max-md:gap-x-3"
+        )}>
           {comparePriceStr ? (
-            <span className="font-normal text-[#7d7d7d] line-through">
+            <span className={cn("font-normal text-[#7d7d7d] line-through", isCompact && "max-md:text-[10px]")}>
               {comparePriceStr}
             </span>
           ) : null}
@@ -516,7 +551,7 @@ export function ProductCardView({
             {displayPrice}
           </span>
           {discountPercent > 0 ? (
-            <span className="text-[10px] font-normal uppercase tracking-normal text-[#ed0000]">
+            <span className={cn("text-[10px] font-normal uppercase tracking-normal text-[#ed0000]", isCompact && "max-md:hidden")}>
               SAVE {discountPercent}%
             </span>
           ) : null}

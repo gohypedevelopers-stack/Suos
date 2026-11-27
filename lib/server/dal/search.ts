@@ -1,5 +1,6 @@
 import "server-only"
 
+import { formatRupees } from "@/lib/utils"
 import { getPrisma } from "@/lib/server/db"
 import {
   findSpellingSuggestion,
@@ -325,8 +326,8 @@ export async function searchCatalog(rawQuery: string): Promise<SearchResponse> {
         title: product.title,
         slug: product.slug,
         categoryName: product.category?.name ?? null,
-        price: variant ? `₹${variant.price.toString()}` : "N/A",
-        compareAtPrice: variant?.compareAtPrice ? `₹${variant.compareAtPrice.toString()}` : null,
+        price: variant ? formatRupees(variant.price) : "N/A",
+        compareAtPrice: variant?.compareAtPrice ? formatRupees(variant.compareAtPrice) : null,
         image: imageSrc,
         alt: image?.altText || product.title,
         badge,

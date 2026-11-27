@@ -405,6 +405,10 @@ export function Navbar({
   const isHeroTransparent = isOverlay && !isScrolled && !isInteractiveSurface
   const isLightSurface = !isHeroTransparent
   const tone: "dark" | "light" = isLightSurface ? "dark" : "light"
+  // Product page on phones: see-through over the gallery until the visitor
+  // scrolls, then white with a black bottom border (Figma).
+  const isProductPage = Boolean(pathname?.startsWith("/products/"))
+  const isPhoneOverlay = isProductPage && !isScrolled && !mobileMenuOpen && !searchOpen
   const isWishlistOpen = activeMenu === "wishlist"
 
   const openMenu = (menu: MegaMenuKey) => {
@@ -581,6 +585,9 @@ export function Navbar({
             ? "!bg-white text-black border-black/10 shadow-[0_1px_0_rgba(0,0,0,0.08)]"
             : "!bg-transparent text-white border-transparent shadow-none",
         isScrolled && "is-scrolled",
+        isPhoneOverlay &&
+          "max-md:!border-transparent max-md:!bg-transparent max-md:!text-white max-md:!shadow-none",
+        isProductPage && !isPhoneOverlay && "max-md:!border-black max-md:!shadow-none",
         className
       )}
     >
@@ -726,36 +733,12 @@ export function Navbar({
           </div>
         </div>
 
-        {/* Mobile Header: Single row with Hamburger */}
+        {/* Mobile header (Figma): logo left; search, cart and menu right. */}
         <div className="relative z-[1] flex h-full items-center justify-between lg:hidden">
-          <div className="z-10 flex items-center gap-1">
-            <button
-              type="button"
-              aria-label="Open menu"
-              onClick={() => setMobileMenuOpen(true)}
-              className={cn(
-                "inline-flex size-9 cursor-pointer items-center justify-center text-current transition-opacity hover:opacity-60 focus-visible:outline-none focus-visible:ring-2",
-                tone === "light"
-                  ? "focus-visible:ring-white/30"
-                  : "focus-visible:ring-black/25"
-              )}
-            >
-              <Menu className="size-[20px] stroke-[1.8]" />
-            </button>
-
-            <IconButton
-              label="Search"
-              tone={tone}
-              onClick={() => setSearchOpen(true)}
-            >
-              <Search className="size-[18px] stroke-[1.7]" />
-            </IconButton>
-          </div>
-
           <Link
             href="/"
             aria-label="SUOS home"
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transition-opacity hover:opacity-70"
+            className="transition-opacity hover:opacity-70"
           >
             <Image
               src="/logo.svg"
@@ -764,52 +747,33 @@ export function Navbar({
               height={70}
               priority
               className={cn(
-                "block h-auto w-[5rem] max-w-none transition-[filter,opacity] duration-300 ease-out",
-                isOverlay && !isLightSurface && "invert"
+                "block h-auto w-[4.25rem] max-w-none transition-[filter,opacity] duration-300 ease-out",
+                isOverlay && !isLightSurface && "invert",
+                isPhoneOverlay && "max-md:invert"
               )}
             />
           </Link>
 
-          <div className="z-10 flex items-center gap-1">
-            <button
-              type="button"
-              aria-label="Wishlist"
-              onClick={() => setIsSidebarOpen(true)}
-              className={cn(
-                "inline-flex size-9 cursor-pointer items-center justify-center text-current transition-[color,opacity] duration-300 ease-out hover:opacity-60 focus-visible:outline-none focus-visible:ring-2",
-                tone === "light"
-                  ? "focus-visible:ring-white/30"
-                  : "focus-visible:ring-black/25"
-              )}
+          <div className="flex items-center gap-1.5">
+            <IconButton
+              label="Search"
+              tone={tone}
+              onClick={() => setSearchOpen(true)}
             >
-              <span className="relative inline-flex items-center justify-center">
-                <Heart className="size-[18px] stroke-[1.7]" />
-                {wishlist.length > 0 && isLoaded && (
-                  <span
-                    className={cn(
-                      "absolute -right-1.5 -top-1 flex min-h-[14px] min-w-[14px] items-center justify-center rounded-full px-[3px] text-[9px] font-bold leading-none ring-1",
-                      tone === "light"
-                        ? "bg-white text-black ring-black/20"
-                        : "bg-black text-white ring-white"
-                    )}
-                  >
-                    {wishlist.length}
-                  </span>
-                )}
-              </span>
-            </button>
+              <Search className="size-[22px] stroke-[1.5]" />
+            </IconButton>
 
             <IconButton
               label="Cart"
               tone={tone}
               onClick={() => setIsCartOpen(true)}
             >
-              <span className="relative inline-flex items-center justify-center">
+              <span className="relative inline-flex items-center justify-center [&_svg]:size-[22px]">
                 <CartIcon />
-                {totalItems > 0 && isLoaded && (
+                {isLoaded && (
                   <span
                     className={cn(
-                      "absolute -right-1.5 -top-1 flex min-h-[14px] min-w-[14px] items-center justify-center rounded-full px-[3px] text-[9px] font-bold leading-none ring-1",
+                      "absolute -right-2 -top-1.5 flex min-h-[15px] min-w-[15px] items-center justify-center rounded-full px-[3px] text-[9px] font-bold leading-none ring-1",
                       tone === "light"
                         ? "bg-white text-black ring-black/20"
                         : "bg-black text-white ring-white"
@@ -820,6 +784,20 @@ export function Navbar({
                 )}
               </span>
             </IconButton>
+
+            <button
+              type="button"
+              aria-label="Open menu"
+              onClick={() => setMobileMenuOpen(true)}
+              className={cn(
+                "-mr-1.5 inline-flex size-9 cursor-pointer items-center justify-center text-current transition-opacity hover:opacity-60 focus-visible:outline-none focus-visible:ring-2",
+                tone === "light"
+                  ? "focus-visible:ring-white/30"
+                  : "focus-visible:ring-black/25"
+              )}
+            >
+              <Menu className="size-[24px] stroke-[1.5]" />
+            </button>
           </div>
         </div>
 
