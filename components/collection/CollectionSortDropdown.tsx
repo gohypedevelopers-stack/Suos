@@ -66,9 +66,9 @@ export function CollectionSortDropdown({ value = "featured" }: { value?: SortVal
         aria-expanded={isOpen}
         aria-haspopup="menu"
         onClick={() => setIsOpen((open) => !open)}
-        className={`inline-flex items-center gap-1.5 text-[13px] font-normal uppercase leading-[1.4] tracking-[0.04em] transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black sm:text-[14px] ${isPending ? "opacity-60" : ""}`}
+        className={`inline-flex items-center gap-1.5 text-[13px] font-normal uppercase leading-[1.4] tracking-[0.04em] transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black sm:text-[16px] ${isPending ? "opacity-60" : ""}`}
       >
-        <span>SORT BY:</span>
+        <span className="text-black/60">SORT BY:</span>
         <span className="text-black">{selectedLabel}</span>
         <ChevronDown
           aria-hidden="true"

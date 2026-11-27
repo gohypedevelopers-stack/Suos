@@ -25,7 +25,7 @@ export function CollectionHeader({
       ) : null}
 
       <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-3 text-[13px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-black sm:text-[14px]">
+        <div className="flex flex-wrap items-center gap-3 text-[13px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-black sm:text-[16px]">
           {itemCount !== undefined ? (
             <>
               <span className="text-black/60">
