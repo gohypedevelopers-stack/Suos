@@ -1,8 +1,216 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { createPortal } from "react-dom"
 import Image from "next/image"
+import { ChevronLeft, ChevronRight, X } from "lucide-react"
+
 import type { ProductImage } from "@/components/product/productData"
+
+const LENS_SIZE = 200
+const LENS_ZOOM = 2.5
+
+const subscribeNoop = () => () => {}
+
+function imageStyle(image: ProductImage) {
+  return image.objectPosition ? { objectPosition: image.objectPosition } : undefined
+}
+
+/**
+ * Desktop photo with a round magnifier that follows the mouse. The lens holds
+ * a 2.5× copy of the same photo (same crop and focus), moved so the spot under
+ * the cursor sits in its centre. Mouse only; touch and pen never show it.
+ */
+function MagnifiedFigure({
+  image,
+  index,
+  onOpen,
+}: {
+  image: ProductImage
+  index: number
+  onOpen: () => void
+}) {
+  const figureRef = useRef<HTMLElement>(null)
+  const lensRef = useRef<HTMLDivElement>(null)
+  const zoomRef = useRef<HTMLDivElement>(null)
+  // The zoomed copy only loads once someone actually hovers.
+  const [lensReady, setLensReady] = useState(false)
+
+  const moveLens = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse") return
+    const figure = figureRef.current
+    const lens = lensRef.current
+    const zoom = zoomRef.current
+    if (!figure || !lens || !zoom) return
+    if (!lensReady) setLensReady(true)
+
+    const rect = figure.getBoundingClientRect()
+    const x = event.clientX - rect.left
+    const y = event.clientY - rect.top
+    const half = LENS_SIZE / 2
+    lens.style.opacity = "1"
+    lens.style.transform = `translate3d(${x - half}px, ${y - half}px, 0)`
+    zoom.style.width = `${rect.width * LENS_ZOOM}px`
+    zoom.style.height = `${rect.height * LENS_ZOOM}px`
+    zoom.style.transform = `translate3d(${half - x * LENS_ZOOM}px, ${half - y * LENS_ZOOM}px, 0)`
+  }
+
+  const hideLens = () => {
+    if (lensRef.current) lensRef.current.style.opacity = "0"
+  }
+
+  return (
+    <figure
+      ref={figureRef}
+      onPointerMove={moveLens}
+      onPointerEnter={moveLens}
+      onPointerLeave={hideLens}
+      className="relative aspect-[13/18] cursor-zoom-in overflow-hidden bg-[#efefef]"
+    >
+      <Image
+        src={image.src}
+        alt={image.alt}
+        fill
+        priority={index < 2}
+        sizes="(max-width: 1023px) 50vw, 30vw"
+        style={imageStyle(image)}
+        className="object-cover"
+      />
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`View image ${index + 1} full screen`}
+        className="absolute inset-0 z-[1] cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-black"
+      />
+      {/* Magnifier lens */}
+      <div
+        ref={lensRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 top-0 z-[2] overflow-hidden rounded-full border-2 border-white bg-[#efefef] opacity-0 shadow-[0_6px_24px_rgba(0,0,0,0.25)] transition-opacity duration-150"
+        style={{ width: LENS_SIZE, height: LENS_SIZE }}
+      >
+        <div ref={zoomRef} className="absolute left-0 top-0">
+          {lensReady ? (
+            <Image src={image.src} alt="" fill sizes="1600px" quality={90} style={imageStyle(image)} className="object-cover" />
+          ) : null}
+        </div>
+      </div>
+    </figure>
+  )
+}
+
+/** Full-screen viewer: whole photos (no crop), arrows, keyboard and swipe. */
+function Lightbox({
+  images,
+  startIndex,
+  onClose,
+}: {
+  images: ProductImage[]
+  startIndex: number
+  onClose: () => void
+}) {
+  const trackRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const [index, setIndex] = useState(startIndex)
+
+  const goTo = useCallback(
+    (next: number, smooth = true) => {
+      const track = trackRef.current
+      if (!track) return
+      const clamped = Math.max(0, Math.min(images.length - 1, next))
+      track.scrollTo({ left: clamped * track.clientWidth, behavior: smooth ? "smooth" : "instant" })
+    },
+    [images.length],
+  )
+
+  // Open on the clicked photo, lock the page behind, and restore focus on close.
+  useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null
+    goTo(startIndex, false)
+    closeRef.current?.focus()
+
+    const html = document.documentElement
+    const previousOverflow = html.style.overflow
+    html.style.overflow = "hidden"
+    // Also pauses the site's smooth scrolling (components/SmoothMotion.tsx).
+    const setLock = !document.body.hasAttribute("data-scroll-locked")
+    if (setLock) document.body.setAttribute("data-scroll-locked", "1")
+
+    return () => {
+      html.style.overflow = previousOverflow
+      if (setLock) document.body.removeAttribute("data-scroll-locked")
+      previousFocus?.focus?.()
+    }
+  }, [goTo, startIndex])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose()
+      else if (event.key === "ArrowRight") goTo(index + 1)
+      else if (event.key === "ArrowLeft") goTo(index - 1)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [goTo, index, onClose])
+
+  const arrowClass =
+    "absolute top-1/2 z-10 hidden size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-black shadow-md transition hover:bg-white disabled:pointer-events-none disabled:opacity-0 md:flex"
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Product images" className="fixed inset-0 z-[10000] flex flex-col bg-white text-black">
+      <div className="flex h-14 shrink-0 items-center justify-between px-4 sm:px-6">
+        <span aria-live="polite" className="text-[13px] tabular-nums text-black/70">
+          {index + 1} / {images.length}
+        </span>
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          aria-label="Close full screen"
+          className="grid size-10 cursor-pointer place-items-center rounded-full transition hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-black"
+        >
+          <X className="size-6 stroke-[1.5]" />
+        </button>
+      </div>
+
+      <div className="relative min-h-0 flex-1">
+        <div
+          ref={trackRef}
+          onScroll={(event) => {
+            const track = event.currentTarget
+            if (track.clientWidth > 0) setIndex(Math.round(track.scrollLeft / track.clientWidth))
+          }}
+          className="flex h-full snap-x snap-mandatory overflow-x-auto overscroll-contain scrollbar-none"
+        >
+          {images.map((image, i) => (
+            <div key={`${image.src}-${i}`} className="relative h-full w-full min-w-full shrink-0 snap-center">
+              <Image
+                src={image.src}
+                alt={image.alt || `Product image ${i + 1}`}
+                fill
+                sizes="100vw"
+                quality={90}
+                priority={i === startIndex}
+                className="object-contain"
+              />
+            </div>
+          ))}
+        </div>
+        {images.length > 1 ? (
+          <>
+            <button type="button" onClick={() => goTo(index - 1)} disabled={index === 0} aria-label="Previous image" className={`${arrowClass} left-4`}>
+              <ChevronLeft className="size-6 stroke-[1.5]" />
+            </button>
+            <button type="button" onClick={() => goTo(index + 1)} disabled={index === images.length - 1} aria-label="Next image" className={`${arrowClass} right-4`}>
+              <ChevronRight className="size-6 stroke-[1.5]" />
+            </button>
+          </>
+        ) : null}
+      </div>
+      <div className="h-6 shrink-0 sm:h-8" />
+    </div>
+  )
+}
 
 export function ProductGallery({
   images,
@@ -10,7 +218,10 @@ export function ProductGallery({
   images: ProductImage[]
 }) {
   const [activeIndex, setActiveIndex] = useState(0)
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false)
+  const closeLightbox = useCallback(() => setLightboxIndex(null), [])
 
   const handleScroll = () => {
     if (!scrollRef.current) return
@@ -43,12 +254,15 @@ export function ProductGallery({
                 fill
                 priority={index === 0}
                 sizes="100vw"
-                style={
-                  image.objectPosition
-                    ? { objectPosition: image.objectPosition }
-                    : undefined
-                }
+                style={imageStyle(image)}
                 className="object-cover"
+              />
+              {/* A tap (not a swipe) opens the photo full screen. */}
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(index)}
+                aria-label={`View image ${index + 1} full screen`}
+                className="absolute inset-0 z-[1]"
               />
             </figure>
           ))}
@@ -80,29 +294,22 @@ export function ProductGallery({
         )}
       </div>
 
-      {/* Desktop 2-Column Grid (>= md) */}
+      {/* Desktop 2-Column Grid (>= md): hover to magnify, click for full screen */}
       <div className="hidden md:grid md:grid-cols-2 gap-1">
         {images.map((image, index) => (
-          <figure
+          <MagnifiedFigure
             key={`desktop-${image.src}-${index}`}
-            className="relative aspect-[13/18] overflow-hidden bg-[#efefef]"
-          >
-            <Image
-              src={image.src}
-              alt={image.alt}
-              fill
-              priority={index < 2}
-              sizes="(max-width: 1023px) 50vw, 30vw"
-              style={
-                image.objectPosition
-                  ? { objectPosition: image.objectPosition }
-                  : undefined
-              }
-              className="object-cover"
-            />
-          </figure>
+            image={image}
+            index={index}
+            onOpen={() => setLightboxIndex(index)}
+          />
         ))}
       </div>
+
+      {/* Portalled so the sticky/clipped page sections can't trap it. */}
+      {isClient && lightboxIndex !== null
+        ? createPortal(<Lightbox images={images} startIndex={lightboxIndex} onClose={closeLightbox} />, document.body)
+        : null}
     </div>
   )
 }

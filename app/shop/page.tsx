@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { CollectionBanner } from "@/components/collection/CollectionBanner"
-import { CollectionBenefitsBar } from "@/components/collection/CollectionBenefitsBar"
 import { getCollectionBanner } from "@/lib/server/dal/collections"
 import { resolvePage, type ResolvedPage } from "@/lib/page-content"
 import { getSiteContent } from "@/lib/server/dal/site-content"
@@ -123,7 +122,6 @@ export default async function Page({
 
       {banner ? <CollectionBanner {...banner} /> : null}
 
-      <CollectionBenefitsBar />
     </main>
   )
 }

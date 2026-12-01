@@ -257,7 +257,7 @@ export const PAGE_DEFS = {
         area("text", "Text", "Collections are being curated. In the meantime, browse everything we make."),
         text("button", "Button", "Shop all"),
       ] },
-      { id: "benefits", label: "Benefits bar", hint: "Shown on the Collections, Shop and each collection page. Leave a title empty to drop that benefit.", hideable: true, fields: [
+      { id: "benefits", label: "Benefits bar", hint: "Shown on the Collections page and each collection page. Leave a title empty to drop that benefit.", hideable: true, fields: [
         text("title1", "Benefit 1 title", "FREE SHIPPING"),
         text("text1", "Benefit 1 text", "On orders above ₹2,900"),
         text("short1", "Benefit 1 text on phones", "Over ₹2,900"),

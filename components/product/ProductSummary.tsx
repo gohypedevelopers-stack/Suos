@@ -110,7 +110,7 @@ function OfferCard({ code, headline, detail }: { code: string; headline: string;
   }
 
   return (
-    <div className="flex items-center justify-between gap-3 border border-dashed border-black/30 px-4 py-3">
+    <div className="flex items-center justify-between gap-3 border border-dashed border-black/15 px-4 py-3">
       <div className="min-w-0">
         <p className="text-body-lg text-ink-900">{code}</p>
         <p className="mt-1.5 text-body text-ink-600">
@@ -368,7 +368,7 @@ export function ProductSummary({
             <SizeChartModal fitType={product.fitType} image={product.gallery[0]}>
               <button
                 type="button"
-                className="cursor-pointer text-body-lg text-ink-650 underline underline-offset-[5px] transition-colors hover:text-black max-md:text-[12px] max-md:underline-offset-[4px]"
+                className="cursor-pointer text-[16px] leading-none text-ink-650 underline underline-offset-[4px] transition-colors hover:text-black max-md:text-[12px]"
               >
                 Discover your Size
               </button>
@@ -420,17 +420,17 @@ export function ProductSummary({
         ) : null}
 
         {product.deliveryPerks.length > 0 ? (
-        <section aria-label="Delivery and returns" className="grid grid-cols-2 gap-2 bg-[#f9f9f9] p-2 sm:gap-3 sm:px-4 sm:py-4">
+        <section aria-label="Delivery and returns" className="grid grid-cols-2 gap-2">
           {product.deliveryPerks.map((perk) => {
             const Icon = deliveryIcons[perk.icon]
 
             return (
               <div
                 key={perk.label}
-                className="flex min-h-[41px] min-w-0 items-center gap-2.5 bg-white px-3 py-2 text-[#080808] max-md:gap-2 max-md:px-2"
+                className="flex h-10 min-w-0 items-center gap-2 border border-black/10 bg-[#fafafa] px-3 text-[#080808] max-md:px-2"
               >
-                <Icon className="size-5 shrink-0 stroke-[1.5] max-md:size-4" aria-hidden="true" />
-                <p className="min-w-0 text-[15px] leading-tight sm:text-body-lg max-md:font-['Akzidenz-Grotesk_Pro'] max-md:!text-[10px] max-md:font-normal max-md:leading-none max-md:tracking-normal max-md:whitespace-nowrap">
+                <Icon className="size-4 shrink-0 stroke-[1.5]" aria-hidden="true" />
+                <p className="min-w-0 truncate whitespace-nowrap text-[14px] leading-none max-md:font-['Akzidenz-Grotesk_Pro'] max-md:!text-[10px] max-md:font-normal max-md:tracking-normal">
                   {perk.label}
                   {perk.detail ? <span className="text-ink-600"> · {perk.detail}</span> : null}
                 </p>
