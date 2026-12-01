@@ -278,7 +278,15 @@ export function ProductEditor({
   async function handleImageSelection(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
     event.target.value = ""
+    await uploadFiles(files)
+  }
 
+  /** True while photo files (not an already-added photo being reordered) are dragged over Media. */
+  const [isFileDragOver, setIsFileDragOver] = useState(false)
+  const isFileDrag = (event: React.DragEvent) => Array.from(event.dataTransfer.types).includes("Files")
+
+  /** Shared by the file picker and drag-and-drop from the computer. */
+  async function uploadFiles(files: File[]) {
     if (files.length === 0) {
       return
     }
@@ -574,10 +582,34 @@ export function ProductEditor({
 
                 <div className="grid gap-1.5 text-sm text-black/75">
                   <span>Media</span>
-                  <div className="rounded-lg border border-dashed border-black/35 bg-black/[0.01] p-3">
+                  {/* Photos can also be dropped here straight from the computer. */}
+                  <div
+                    onDragOver={(event) => {
+                      if (!isFileDrag(event)) return
+                      event.preventDefault()
+                      event.dataTransfer.dropEffect = "copy"
+                      if (!isFileDragOver) setIsFileDragOver(true)
+                    }}
+                    onDragLeave={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget as Node)) setIsFileDragOver(false)
+                    }}
+                    onDrop={(event) => {
+                      if (!isFileDrag(event)) return
+                      event.preventDefault()
+                      setIsFileDragOver(false)
+                      if (!isUploading) void uploadFiles(Array.from(event.dataTransfer.files))
+                    }}
+                    className={`rounded-lg border border-dashed p-3 transition-colors ${
+                      isFileDragOver ? "border-black bg-black/[0.04]" : "border-black/35 bg-black/[0.01]"
+                    }`}
+                  >
                     {images.length > 0 ? (
                       <>
-                        <p className="text-xs text-black/55">Drag images to rearrange them. The first image is used as the primary product image.</p>
+                        <p className="text-xs text-black/55">
+                          {isFileDragOver
+                            ? "Drop the photos to upload them."
+                            : "Drag photos from your computer here to add them. Drag images to rearrange them. The first image is used as the primary product image."}
+                        </p>
                         <div role="list" aria-label="Product media" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                         {images.map((image, index) => (
                           <div
@@ -592,6 +624,7 @@ export function ProductEditor({
                               setDropImageKey(null)
                             }}
                             onDragOver={(event) => {
+                              if (isFileDrag(event)) return
                               event.preventDefault()
                               event.dataTransfer.dropEffect = "move"
                               if (dropImageKey !== image.objectKey) {
@@ -604,6 +637,7 @@ export function ProductEditor({
                               }
                             }}
                             onDrop={(event) => {
+                              if (isFileDrag(event)) return
                               event.preventDefault()
                               const sourceKey = draggedImageKey || event.dataTransfer.getData("text/plain")
                               if (sourceKey) {
@@ -698,7 +732,9 @@ export function ProductEditor({
                           <UploadCloud className="size-4" />
                           Upload images
                         </button>
-                        <span className="text-xs text-black/55">AVIF, JPEG, PNG, or WebP — up to 10 MB each</span>
+                        <span className="text-xs text-black/55">
+                          {isFileDragOver ? "Drop the photos to upload them." : "or drag photos here · AVIF, JPEG, PNG, or WebP — up to 10 MB each"}
+                        </span>
                       </div>
                     )}
                     <input

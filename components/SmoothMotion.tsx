@@ -14,16 +14,20 @@ import { usePathname } from "next/navigation"
  *   data-unfold            banner opens from a smaller frame as it enters (--unfold: 0…1)
  *   data-scroll-zoom       photo settles from a slight zoom as it scrolls in (--scroll-zoom: 1…0)
  *
- * Everything is skipped for visitors who prefer reduced motion.
+ * Everything is skipped for visitors who prefer reduced motion, and smooth
+ * scrolling is off in the admin dashboard (/dashboard), where plain browser
+ * scrolling keeps every inner box, list and table wheel/trackpad-scrollable.
  */
 export function SmoothMotion() {
   const pathname = usePathname()
   const lenisRef = useRef<Lenis | null>(null)
   const fromHistoryRef = useRef(false)
   const lastPathRef = useRef(pathname)
+  const isAdmin = pathname === "/dashboard" || pathname.startsWith("/dashboard/")
 
-  // Smooth scrolling, created once for the whole visit.
+  // Smooth scrolling, created once for the storefront visit (not in the admin).
   useEffect(() => {
+    if (isAdmin) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
     const lenis = new Lenis({
@@ -32,8 +36,11 @@ export function SmoothMotion() {
       smoothWheel: true,
       anchors: { duration: 1.6, offset: -70 },
       autoRaf: true,
+      // Any box with its own scrollbar (text areas, lists, drawers) scrolls
+      // itself under the wheel/trackpad before the page does.
+      allowNestedScroll: true,
       // Let drawers, dialogs and inner scroll areas scroll natively.
-      prevent: (node) => Boolean(node.closest?.('[role="dialog"], [data-lenis-prevent], [data-radix-scroll-area-viewport]')),
+      prevent: (node) => Boolean(node.closest?.('[role="dialog"], [data-lenis-prevent], [data-radix-scroll-area-viewport], textarea')),
     })
 
     // Pause while a dialog or drawer locks the page (Radix sets data-scroll-locked on <body>).
@@ -60,7 +67,7 @@ export function SmoothMotion() {
       lenis.destroy()
       lenisRef.current = null
     }
-  }, [])
+  }, [isAdmin])
 
   // A new page always opens at the top. Without this, a glide still running
   // from the previous page (click right after scrolling) carries on and lands
