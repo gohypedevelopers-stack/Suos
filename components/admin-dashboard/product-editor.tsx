@@ -19,7 +19,12 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
-import { createProductAction, duplicateProductAction, updateProductAction } from "@/app/actions/products"
+import {
+  createProductAction,
+  deleteProductsAction,
+  duplicateProductAction,
+  updateProductAction,
+} from "@/app/actions/products"
 import { toAdminUppercase } from "@/lib/content-case"
 import {
   ProductAdditionalDetailsSection,
@@ -39,6 +44,16 @@ import {
   ProductVariantsSection,
   type ProductVariantDraft,
 } from "@/components/admin-dashboard/product-variants-section"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import {
   Select,
   SelectContent,
@@ -193,6 +208,8 @@ export function ProductEditor({
     Object.fromEntries((initialProduct?.images ?? []).map((image) => [image.objectKey, image.altText ?? ""])),
   )
   const [isDuplicating, startDuplicating] = useTransition()
+  const [isDeleting, startDeleting] = useTransition()
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
   const [uploadMessage, setUploadMessage] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
@@ -460,10 +477,51 @@ export function ProductEditor({
                   {isDuplicating ? <LoaderCircle className="size-4 animate-spin" /> : null}
                   Duplicate
                 </button>
+                <button
+                  type="button"
+                  disabled={isDeleting || isSaving}
+                  onClick={() => setDeleteDialogOpen(true)}
+                  className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-red-200 bg-white px-3 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isDeleting ? <LoaderCircle className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
+                  Delete
+                </button>
+                <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Delete this product?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This permanently deletes &ldquo;{initialProduct.title}&rdquo;, including its variants, image records and collection assignments. It disappears from the store straight away. This can&rsquo;t be undone. To hide it but keep it, set its status to Draft instead.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        variant="destructive"
+                        disabled={isDeleting}
+                        onClick={() =>
+                          startDeleting(async () => {
+                            const result = await deleteProductsAction([initialProduct.id])
+                            if (!result.success) {
+                              toast.error(result.message)
+                              return
+                            }
+                            toast.success("Product deleted")
+                            router.replace("/dashboard/products")
+                            router.refresh()
+                          })
+                        }
+                      >
+                        {isDeleting ? "Deleting…" : "Delete product"}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </>
             ) : null}
             <Link
               href="/dashboard/products"
+              title="Leave without saving your changes"
               className="inline-flex h-9 items-center rounded-lg bg-black/[0.06] px-3 text-sm font-medium text-black/75 transition hover:bg-black/10"
             >
               Discard

@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react"
+import { createPortal } from "react-dom"
 import Link from "next/link"
 import { Loader2, MousePointerClick, Move, ScrollText } from "lucide-react"
 
@@ -16,6 +17,14 @@ type Mode = "clicks" | "moves" | "scroll"
 type Device = "all" | "desktop" | "mobile" | "tablet"
 
 const FRAME_WIDTHS: Record<Device, number> = { all: 1280, desktop: 1280, tablet: 820, mobile: 390 }
+/**
+ * The preview is a real-sized screen that you scroll inside, like a visitor.
+ * (Stretching the iframe to the full page height made every "100vh" section,
+ * such as the homepage hero, thousands of pixels tall.)
+ */
+const FRAME_HEIGHTS: Record<Device, number> = { all: 800, desktop: 800, tablet: 1180, mobile: 844 }
+/** Browsers refuse to draw canvases much taller than this. */
+const MAX_CANVAS_HEIGHT = 30000
 
 function drawHeat(
   canvas: HTMLCanvasElement,
@@ -63,8 +72,12 @@ export function HeatmapViewer({
   const [mode, setMode] = useState<Mode>("clicks")
   const [range, setRange] = useState<AnalyticsRangeSelection>({ preset: "Last 30 days" })
   const [rangeLabel, setRangeLabel] = useState("Last 30 days")
-  const [frameHeight, setFrameHeight] = useState(initialData?.typicalDocumentHeight ?? 2400)
+  // The previewed page's document, tagged with the page/device it was loaded for.
+  const [loadedFrame, setLoadedFrame] = useState<{ key: string; doc: Document } | null>(null)
+  const [docSize, setDocSize] = useState({ width: 0, height: 0 })
   const [containerWidth, setContainerWidth] = useState(960)
+  // Room left in the window below the preview's top edge, so the whole screen fits without scrolling the dashboard.
+  const [availableHeight, setAvailableHeight] = useState(800)
   const [isPending, startTransition] = useTransition()
 
   const containerRef = useRef<HTMLDivElement>(null)
@@ -72,7 +85,22 @@ export function HeatmapViewer({
   const iframeRef = useRef<HTMLIFrameElement>(null)
 
   const frameWidth = FRAME_WIDTHS[device]
-  const scale = Math.min(1, containerWidth / frameWidth)
+  const frameHeight = FRAME_HEIGHTS[device]
+  // Phones and tablets sit centred in a device-style frame with some room around them.
+  const isDeviceFrame = device === "mobile" || device === "tablet"
+  const framePadding = isDeviceFrame ? 20 : 0
+  const scale = Math.max(
+    0.4,
+    Math.min(
+      1,
+      (containerWidth - framePadding * 2) / frameWidth,
+      (availableHeight - framePadding * 2) / frameHeight,
+    ),
+  )
+  const frameSrc = `${path}${path.includes("?") ? "&" : "?"}heatmap=1`
+  const frameKey = `${frameSrc}|${device}`
+  // A new page or device loads a new document; ignore the old one until it's ready.
+  const frameDoc = loadedFrame?.key === frameKey ? loadedFrame.doc : null
 
   const load = useCallback(
     (next: { path: string; device: Device; range: AnalyticsRangeSelection }) => {
@@ -91,23 +119,50 @@ export function HeatmapViewer({
   useEffect(() => {
     const element = containerRef.current
     if (!element) return
-    const observer = new ResizeObserver((entries) => {
-      const width = entries[0]?.contentRect.width
-      if (width) setContainerWidth(Math.floor(width))
-    })
+    const measure = () => {
+      const rect = element.getBoundingClientRect()
+      if (rect.width) setContainerWidth(Math.floor(rect.width))
+      // Page offset (not the scrolled position), minus room for the note under the preview.
+      const top = rect.top + window.scrollY
+      setAvailableHeight(Math.max(360, Math.floor(window.innerHeight - top - 56)))
+    }
+    const observer = new ResizeObserver(measure)
     observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
-
-  const measureFrame = useCallback(() => {
-    const frame = iframeRef.current
-    try {
-      const height = frame?.contentDocument?.documentElement?.scrollHeight
-      if (height && height > 200) setFrameHeight(height)
-    } catch {
-      // cross-origin: keep the typical height from the data
+    window.addEventListener("resize", measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener("resize", measure)
     }
   }, [])
+
+  const handleFrameLoad = useCallback(() => {
+    try {
+      const doc = iframeRef.current?.contentDocument
+      if (doc?.body) setLoadedFrame({ key: frameKey, doc })
+    } catch {
+      // Cross-origin page: no overlay can be drawn into it.
+    }
+  }, [frameKey])
+
+  // Track the previewed page's size as images load and sections expand. The
+  // body is measured (not scrollHeight) so the overlay itself can't inflate it.
+  useEffect(() => {
+    const win = frameDoc?.defaultView
+    if (!frameDoc || !win) return
+    const measure = () => {
+      const body = frameDoc.body
+      const width = frameDoc.documentElement.clientWidth
+      const height = Math.ceil(body.getBoundingClientRect().bottom + win.scrollY)
+      setDocSize((current) =>
+        current.width === width && current.height === height ? current : { width, height },
+      )
+    }
+    measure()
+    const observer = new win.ResizeObserver(measure)
+    observer.observe(frameDoc.body)
+    observer.observe(frameDoc.documentElement)
+    return () => observer.disconnect()
+  }, [frameDoc])
 
   const points = useMemo(() => {
     if (!data) return []
@@ -116,10 +171,78 @@ export function HeatmapViewer({
     return []
   }, [data, mode])
 
+  const canvasHeight = Math.min(docSize.height, MAX_CANVAS_HEIGHT)
+
   useEffect(() => {
-    if (!canvasRef.current) return
-    drawHeat(canvasRef.current, points, frameWidth, frameHeight, mode === "clicks" ? 22 : 34)
-  }, [points, frameWidth, frameHeight, mode])
+    if (!canvasRef.current || !docSize.width || !canvasHeight) return
+    drawHeat(canvasRef.current, points, docSize.width, canvasHeight, mode === "clicks" ? 22 : 34)
+  }, [points, docSize.width, canvasHeight, mode, frameDoc])
+
+  // Drawn inside the previewed page, in its own coordinates, so the heat
+  // scrolls with the content. It sits above everything, so clicks land on it
+  // and never reach the page's links, while the wheel/trackpad still scrolls.
+  const overlay =
+    frameDoc && docSize.height ? (
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: docSize.width,
+          height: docSize.height,
+          zIndex: 2147483646,
+          cursor: "default",
+        }}
+      >
+        <canvas
+          ref={canvasRef}
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: docSize.width,
+            height: canvasHeight,
+            pointerEvents: "none",
+            opacity: mode === "scroll" ? 0 : 0.9,
+          }}
+        />
+        {mode === "scroll" && data
+          ? data.scrollDepth.map((band, index) => (
+              <div
+                key={band.band}
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  right: 0,
+                  top: `${index * 10}%`,
+                  height: "10%",
+                  display: "flex",
+                  alignItems: "flex-start",
+                  justifyContent: "flex-end",
+                  background: `rgba(255, ${Math.round(255 - band.share * 2.2)}, 40, ${0.1 + (band.share / 100) * 0.4})`,
+                  borderTop: "1px dashed rgba(0,0,0,0.15)",
+                }}
+              >
+                <span
+                  style={{
+                    margin: 8,
+                    borderRadius: 4,
+                    background: "rgba(0,0,0,0.75)",
+                    padding: "2px 8px",
+                    font: "500 11px/16px system-ui, sans-serif",
+                    color: "#fff",
+                    textTransform: "none",
+                    letterSpacing: 0,
+                  }}
+                >
+                  {band.share}% reached {band.band}%
+                </span>
+              </div>
+            ))
+          : null}
+      </div>
+    ) : null
 
   function update(partial: Partial<{ path: string; device: Device; range: AnalyticsRangeSelection }>) {
     const next = { path, device, range, ...partial }
@@ -207,51 +330,47 @@ export function HeatmapViewer({
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
         <section className="rounded-xl border border-black/10 bg-white p-3 shadow-sm">
-          <div ref={containerRef} className="relative w-full overflow-hidden rounded-lg border border-black/10 bg-[#fafafa]">
+          <div
+            ref={containerRef}
+            className="relative flex w-full justify-center overflow-hidden rounded-lg border border-black/10 bg-[#f0f0f0]"
+            style={{ padding: framePadding }}
+          >
+            {/* Takes the preview's scaled size, so it centres and the layout below doesn't jump. */}
             <div
-              className="relative origin-top-left"
-              style={{ width: frameWidth, height: frameHeight, transform: `scale(${scale})`, marginBottom: -(frameHeight * (1 - scale)) }}
+              className={
+                isDeviceFrame
+                  ? "relative shrink-0 overflow-hidden rounded-[22px] bg-white shadow-[0_10px_30px_rgba(0,0,0,0.18)] ring-[6px] ring-black"
+                  : "relative shrink-0 overflow-hidden bg-white"
+              }
+              style={{ width: frameWidth * scale, height: frameHeight * scale }}
             >
-              <iframe
-                ref={iframeRef}
-                title={`Preview of ${path}`}
-                src={`${path}${path.includes("?") ? "&" : "?"}heatmap=1`}
-                width={frameWidth}
-                height={frameHeight}
-                onLoad={measureFrame}
-                className="block border-0 bg-white"
-                style={{ width: frameWidth, height: frameHeight, pointerEvents: "none" }}
-                sandbox="allow-same-origin allow-scripts"
-              />
-              <canvas
-                ref={canvasRef}
-                className="pointer-events-none absolute left-0 top-0"
-                style={{ width: frameWidth, height: frameHeight, opacity: mode === "scroll" ? 0 : 0.9 }}
-              />
-              {mode === "scroll" && data ? (
-                <div className="pointer-events-none absolute inset-0">
-                  {data.scrollDepth.map((band, index) => (
-                    <div
-                      key={band.band}
-                      className="absolute left-0 right-0 flex items-start justify-end"
-                      style={{
-                        top: `${index * 10}%`,
-                        height: "10%",
-                        background: `rgba(255, ${Math.round(255 - band.share * 2.2)}, 40, ${0.1 + (band.share / 100) * 0.4})`,
-                        borderTop: "1px dashed rgba(0,0,0,0.15)",
-                      }}
-                    >
-                      <span className="m-2 rounded bg-black/75 px-2 py-0.5 text-[11px] font-medium text-white">
-                        {band.share}% reached {band.band}%
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
+              <div
+                className="absolute left-0 top-0 origin-top-left"
+                style={{ width: frameWidth, height: frameHeight, transform: `scale(${scale})` }}
+              >
+                <iframe
+                  key={frameKey}
+                  ref={iframeRef}
+                  title={`Preview of ${path}`}
+                  src={frameSrc}
+                  width={frameWidth}
+                  height={frameHeight}
+                  onLoad={handleFrameLoad}
+                  className="block border-0 bg-white"
+                  style={{ width: frameWidth, height: frameHeight }}
+                  sandbox="allow-same-origin allow-scripts"
+                />
+                {!frameDoc ? (
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white/70">
+                    <Loader2 className="size-5 animate-spin text-black/40" />
+                  </div>
+                ) : null}
+              </div>
             </div>
+            {frameDoc ? createPortal(overlay, frameDoc.body) : null}
           </div>
           <p className="mt-2 text-[11px] text-black/45">
-            Preview at {frameWidth}px wide, scaled to fit. Positions are mapped proportionally, so elements that move between screen sizes can shift slightly.
+            Scroll inside the preview to see the whole page. Shown as a {frameWidth}&times;{frameHeight} screen at {Math.round(scale * 100)}% size. Positions are mapped proportionally, so elements that move between screen sizes can shift slightly.
           </p>
         </section>
 
