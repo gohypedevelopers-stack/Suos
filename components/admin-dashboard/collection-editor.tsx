@@ -21,6 +21,7 @@ import {
   createCollectionAction,
   updateCollectionAction,
 } from "@/app/actions/collections"
+import { prepareUploadFile } from "@/lib/upload-file"
 import { toAdminUppercase } from "@/lib/content-case"
 import {
   Dialog,
@@ -69,7 +70,10 @@ async function readUploadInstruction(response: Response): Promise<UploadInstruct
 const ACCEPTED_IMAGE_TYPES = new Set(["image/avif", "image/jpeg", "image/png", "image/webp"])
 
 /** Uploads one collection image and returns its storage key and preview URL. */
-async function uploadCollectionImage(file: File) {
+async function uploadCollectionImage(picked: File) {
+  const prepared = await prepareUploadFile(picked)
+  if (!prepared.file) throw new Error(prepared.error)
+  const file = prepared.file
   if (!ACCEPTED_IMAGE_TYPES.has(file.type) || file.size > 10 * 1024 * 1024) {
     throw new Error("Choose an AVIF, JPG, PNG, or WebP image up to 10 MB.")
   }

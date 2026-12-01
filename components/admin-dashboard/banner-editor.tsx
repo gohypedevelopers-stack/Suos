@@ -33,6 +33,7 @@ import {
   type StoreRouteOption,
   updateBannerAction,
 } from "@/app/actions/banners"
+import { prepareUploadFile } from "@/lib/upload-file"
 import { BannerMediaLibraryDialog } from "@/components/admin-dashboard/banner-media-library-dialog"
 import { BannerMediaPreview } from "@/components/admin-dashboard/banner-media-preview"
 import { BannerPlacementPreview } from "@/components/admin-dashboard/banner-placement-preview"
@@ -58,7 +59,8 @@ const BANNER_PLACEMENTS: BannerPlacement[] = [
 ]
 
 // Full-width banners render through FullWidthBanner, which can play video.
-const VIDEO_PLACEMENTS = new Set<BannerPlacement>(["HERO", "FEATURE", "MIDDLE", "BOTTOM"])
+// Every banner slot takes an image or a short looping video (rendered by components/home/BannerMedia).
+const VIDEO_PLACEMENTS = new Set<BannerPlacement>(["HERO", "FEATURE", "MIDDLE", "BOTTOM", "SPLIT", "EDITORIAL", "DENIM_CAROUSEL"])
 
 type UploadInstruction = {
   objectKey?: string
@@ -246,7 +248,14 @@ export function BannerEditor({
     setIsAddingHeroSlide(true)
     let addedCount = 0
 
-    for (const file of files) {
+    for (const picked of files) {
+      // Reads the first bytes for the real type; unreadable cloud files get a clear message.
+      const prepared = await prepareUploadFile(picked)
+      if (!prepared.file) {
+        toast.error(`"${picked.name}": ${prepared.error}`)
+        continue
+      }
+      const file = prepared.file
       // Hero slides can be an image or a short looping video.
       const isVideo = isBannerVideoContentType(file.type)
       const isImage = (BANNER_IMAGE_CONTENT_TYPES as readonly string[]).includes(file.type)
@@ -349,9 +358,16 @@ export function BannerEditor({
 
   // Upload handler
   const handleFileUpload = async (
-    file: File,
+    picked: File,
     type: "desktop" | "mobile",
   ) => {
+    // Reads the first bytes for the real type; unreadable cloud files get a clear message.
+    const prepared = await prepareUploadFile(picked)
+    if (!prepared.file) {
+      toast.error(prepared.error)
+      return
+    }
+    const file = prepared.file
     const allowsVideo = VIDEO_PLACEMENTS.has(placement)
     const isVideo = isBannerVideoContentType(file.type)
     const isImage = (BANNER_IMAGE_CONTENT_TYPES as readonly string[]).includes(file.type)

@@ -1,6 +1,5 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
@@ -23,8 +22,11 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
+import { prepareUploadFile } from "@/lib/upload-file"
 import { BannerMediaLibraryDialog } from "@/components/admin-dashboard/banner-media-library-dialog"
 import { BannerMediaPreview } from "@/components/admin-dashboard/banner-media-preview"
+import { HomeSectionsManager } from "@/components/admin-dashboard/home-sections-manager"
+import type { HomeCustomSection } from "@/lib/home-sections"
 import {
   BANNER_IMAGE_CONTENT_TYPES,
   BANNER_VIDEO_CONTENT_TYPES,
@@ -71,8 +73,11 @@ async function readUploadInstruction(response: Response): Promise<UploadInstruct
 
 export function BannerManager({
   initialBanners,
+  customSections = [],
 }: {
   initialBanners: AdminBannerListItem[]
+  /** Extra full-width / split sections added in "Custom sections". */
+  customSections?: HomeCustomSection[]
 }) {
   const router = useRouter()
   const [banners, setBanners] = useState<AdminBannerListItem[]>(initialBanners)
@@ -224,7 +229,14 @@ export function BannerManager({
     setIsUploadingSlide(true)
     let addedCount = 0
 
-    for (const file of files) {
+    for (const picked of files) {
+      // Reads the first bytes for the real type; unreadable cloud files get a clear message.
+      const prepared = await prepareUploadFile(picked)
+      if (!prepared.file) {
+        toast.error(`"${picked.name}": ${prepared.error}`)
+        continue
+      }
+      const file = prepared.file
       // Hero slides can be an image or a short looping video.
       const isVideo = isBannerVideoContentType(file.type)
       const isImage = (BANNER_IMAGE_CONTENT_TYPES as readonly string[]).includes(file.type)
@@ -353,14 +365,23 @@ export function BannerManager({
     setIsUploadingCarouselSlide(true)
     let addedCount = 0
 
-    for (const file of files) {
-      const allowed = new Set(["image/avif", "image/jpeg", "image/png", "image/webp"])
-      if (!allowed.has(file.type)) {
-        toast.error(`"${file.name}" is not a supported image (JPG, PNG, WebP, AVIF).`)
+    for (const picked of files) {
+      // Reads the first bytes for the real type; unreadable cloud files get a clear message.
+      const prepared = await prepareUploadFile(picked)
+      if (!prepared.file) {
+        toast.error(`"${picked.name}": ${prepared.error}`)
         continue
       }
-      if (file.size > 10 * 1024 * 1024) {
-        toast.error(`"${file.name}" is too large (max 10MB).`)
+      const file = prepared.file
+      // Carousel tiles can be an image or a short looping video, like every banner.
+      const isVideo = isBannerVideoContentType(file.type)
+      const isImage = (BANNER_IMAGE_CONTENT_TYPES as readonly string[]).includes(file.type)
+      if (!isImage && !isVideo) {
+        toast.error(`"${file.name}" is not supported. Use JPG, PNG, WebP, AVIF, MP4 or WebM.`)
+        continue
+      }
+      if (file.size > (isVideo ? MAX_BANNER_VIDEO_BYTES : MAX_BANNER_IMAGE_BYTES)) {
+        toast.error(`"${file.name}" is too large (max ${isVideo ? "50" : "10"} MB).`)
         continue
       }
 
@@ -865,10 +886,9 @@ export function BannerManager({
 
                         <div className="mt-3 relative w-full aspect-video rounded-lg overflow-hidden border border-neutral-200 bg-neutral-100">
                           {activeBanner?.desktopImageUrl ? (
-                            <Image
+                            <BannerMediaPreview
                               src={activeBanner.desktopImageUrl}
                               alt={activeBanner.title || slot.title}
-                              fill
                               sizes="320px"
                               className="object-cover"
                             />
@@ -1115,10 +1135,9 @@ export function BannerManager({
 
                   <div className="relative aspect-[3/4] w-12 shrink-0 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-100 shadow-2xs">
                     {denimCarouselBanners[0]?.desktopImageUrl ? (
-                      <Image
+                      <BannerMediaPreview
                         src={denimCarouselBanners[0].desktopImageUrl}
                         alt="Denim Carousel"
-                        fill
                         sizes="48px"
                         className="object-contain"
                       />
@@ -1188,7 +1207,7 @@ export function BannerManager({
                 type="file"
                 ref={carouselUploadRef}
                 multiple
-                accept="image/png,image/jpeg,image/webp,image/avif"
+                accept={[...BANNER_IMAGE_CONTENT_TYPES, ...BANNER_VIDEO_CONTENT_TYPES].join(",")}
                 className="hidden"
                 onChange={(e) => {
                   if (e.target.files?.length) {
@@ -1271,10 +1290,9 @@ export function BannerManager({
                               {idx + 1}
                             </span>
                             <div className="relative aspect-[3/4] w-12 shrink-0 overflow-hidden rounded border border-neutral-200 bg-neutral-100">
-                              <Image
+                              <BannerMediaPreview
                                 src={slide.desktopImageUrl}
                                 alt={slide.title || "Slide"}
-                                fill
                                 sizes="48px"
                                 className="object-contain"
                               />
@@ -1435,10 +1453,9 @@ export function BannerManager({
                           </div>
 
                           <div className="mt-3 relative w-full aspect-video rounded-lg overflow-hidden border border-neutral-200 bg-neutral-100">
-                            <Image
+                            <BannerMediaPreview
                               src={imgSrc}
                               alt={activeBanner?.title || slot.defaultDesc}
-                              fill
                               sizes="260px"
                               className="object-cover"
                             />
@@ -1586,6 +1603,9 @@ export function BannerManager({
               </div>
             </div>
           </section>
+
+          {/* Custom image/video sections, placed after any section above. */}
+          <HomeSectionsManager initial={customSections} />
         </div>
       </div>
 

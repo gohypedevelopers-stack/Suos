@@ -14,6 +14,8 @@ import { TrendingSection } from "@/components/home/TrendingSection"
 import { SplitBannerSection } from "@/components/home/SplitBannerSection"
 import { listPublishedProducts } from "@/lib/server/dal/products"
 import { getHomeBanners } from "@/lib/server/dal/banners"
+import { getHomeCustomSections } from "@/lib/server/dal/home-sections"
+import { CustomHomeSections } from "@/components/home/CustomHomeSections"
 
 export const dynamic = "force-dynamic"
 
@@ -24,10 +26,15 @@ export const metadata: Metadata = {
 }
 
 export default async function Home() {
-  const [products, banners] = await Promise.all([
+  const [products, banners, customSections] = await Promise.all([
     listPublishedProducts(),
     getHomeBanners(),
+    getHomeCustomSections(),
   ])
+  // Custom image/video sections added in Banners, placed after a built-in section.
+  const after = (slot: Parameters<typeof CustomHomeSections>[0]["after"]) => (
+    <CustomHomeSections sections={customSections} after={slot} />
+  )
   
   // "You May Also Like" shows the next 6 products after the 8 in Our Favourite.
   const alsoLike = products.length >= 14 ? products.slice(8, 14) : products.slice(0, 6)
@@ -37,18 +44,29 @@ export default async function Home() {
   return (
     <main className="flex-1 bg-black">
       <Hero banners={banners.hero} />
+      {after("hero")}
       <SplitBannerSection banners={banners.split} />
+      {after("split")}
       <LaunchOfferBar />
       <TrendingSection products={products.slice(0, 8)} />
+      {after("trending")}
       {/* Client: the full-width chair image sits below Our Favourite. */}
       <FeatureBannerSection banner={banners.feature} />
+      {after("feature")}
       <MotionBannerSection banner={banners.middle} />
+      {after("middle")}
       <DenimCarousel slides={banners.denimCarousel} />
+      {after("denimCarousel")}
       <DenimEditorialSection banners={banners.editorial} />
+      {after("editorial")}
       <LookbookCarousel />
+      {after("lookbook")}
       <ProductBannerSection banner={banners.bottom} />
+      {after("bottom")}
       <RecommendedSection products={alsoLike} />
+      {after("recommended")}
       <ResponsibleDenimSection />
+      {after("responsible")}
     </main>
   )
 }

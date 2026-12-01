@@ -19,6 +19,7 @@ import {
   createCategoryAction,
   updateCategoryAction,
 } from "@/app/actions/categories"
+import { prepareUploadFile } from "@/lib/upload-file"
 import { toAdminUppercase } from "@/lib/content-case"
 import {
   Dialog,
@@ -215,12 +216,20 @@ export function CategoryEditor({
   const handleImageUpload = async (
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
-    const file = event.target.files?.[0]
+    const picked = event.target.files?.[0]
     event.target.value = ""
 
-    if (!file) {
+    if (!picked) {
       return
     }
+
+    // Reads the first bytes for the real type; unreadable cloud files get a clear message.
+    const prepared = await prepareUploadFile(picked)
+    if (!prepared.file) {
+      toast.error(prepared.error)
+      return
+    }
+    const file = prepared.file
 
     const allowedTypes = new Set([
       "image/avif",

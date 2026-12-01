@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import { BannerMedia } from "@/components/home/BannerMedia"
 import Link from "next/link"
 
 import { useContinuousDraggableCarousel } from "./useContinuousDraggableCarousel"
@@ -59,7 +59,7 @@ function TileCard({ tile, hidden }: { tile: CategoryTile; hidden: boolean }) {
       // and as tall as the screen below the header so the strip fits in view.
       className="group relative block h-[min(60svh,500px)] w-[62vw] shrink-0 overflow-hidden bg-[#efefef] sm:h-[clamp(420px,calc(100svh-var(--main-navbar-height)),834px)] sm:w-[55vw] lg:w-[40vw]"
     >
-      <Image
+      <BannerMedia
         src={tile.image}
         alt={tile.alt}
         fill

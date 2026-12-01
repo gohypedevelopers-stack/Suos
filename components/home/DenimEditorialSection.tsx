@@ -1,4 +1,4 @@
-import Image from "next/image"
+import { BannerMedia } from "@/components/home/BannerMedia"
 import Link from "next/link"
 import { Heart } from "lucide-react"
 
@@ -36,7 +36,7 @@ function DenimPanel({
       {mobileSrc ? (
         <>
           <div className="relative block sm:hidden w-full h-full">
-            <Image
+            <BannerMedia
               src={mobileSrc}
               alt={alt}
               fill
@@ -46,7 +46,7 @@ function DenimPanel({
             />
           </div>
           <div className="relative hidden sm:block w-full h-full">
-            <Image
+            <BannerMedia
               src={src}
               alt={alt}
               fill
@@ -57,7 +57,7 @@ function DenimPanel({
           </div>
         </>
       ) : (
-        <Image
+        <BannerMedia
           src={src}
           alt={alt}
           fill
@@ -115,7 +115,7 @@ export function DenimEditorialSection({
       {p2MobileSrc ? (
         <>
           <div className="relative block sm:hidden w-full h-full">
-            <Image
+            <BannerMedia
               src={p2MobileSrc}
               alt={p2Alt}
               fill
@@ -125,7 +125,7 @@ export function DenimEditorialSection({
             />
           </div>
           <div className="relative hidden sm:block w-full h-full">
-            <Image
+            <BannerMedia
               src={p2Src}
               alt={p2Alt}
               fill
@@ -136,7 +136,7 @@ export function DenimEditorialSection({
           </div>
         </>
       ) : (
-        <Image
+        <BannerMedia
           src={p2Src}
           alt={p2Alt}
           fill

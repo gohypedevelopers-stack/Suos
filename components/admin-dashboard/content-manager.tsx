@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { ArrowDown, ArrowUp, ImageIcon, LayoutTemplate, Loader2, Plus, RotateCcw, Trash2, Upload } from "lucide-react"
 import { toast } from "sonner"
 
+import { prepareUploadFile } from "@/lib/upload-file"
 import { isVideoMedia } from "@/lib/banner-media"
 import { CONTACT_LINE_TYPES, isValidContactLine } from "@/lib/contact-lines"
 import { PAGE_DEFS, PAGE_KEYS, resolvePage, type PageDef, type PageKey, type StoredPageContent } from "@/lib/page-content"
@@ -72,7 +73,11 @@ function move<T>(items: T[], from: number, to: number) {
   return next
 }
 
-async function uploadImage(file: File): Promise<string> {
+async function uploadImage(picked: File): Promise<string> {
+  // Reads the first bytes for the real type; unreadable cloud files get a clear message.
+  const prepared = await prepareUploadFile(picked)
+  if (!prepared.file) throw new Error(prepared.error)
+  const file = prepared.file
   const presign = await fetch("/api/uploads/presign", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

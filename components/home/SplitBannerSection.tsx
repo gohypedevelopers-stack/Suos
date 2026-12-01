@@ -1,4 +1,4 @@
-import Image from "next/image"
+import { BannerMedia } from "@/components/home/BannerMedia"
 import Link from "next/link"
 
 import { bannerFocusProps } from "@/lib/banner-media"
@@ -14,7 +14,7 @@ function SplitPanel({ banner, width }: { banner: HomeEditorialBanner; width: str
     <div data-reveal="zoom" data-parallax className="hover-zoom relative aspect-[4/5] h-full w-full overflow-hidden bg-[#f3f0ea] md:aspect-auto">
       {banner.mobileImageUrl ? (
         <>
-          <Image
+          <BannerMedia
             src={banner.mobileImageUrl}
             alt={alt}
             fill
@@ -22,7 +22,7 @@ function SplitPanel({ banner, width }: { banner: HomeEditorialBanner; width: str
             className={cn("object-cover object-center md:hidden", focus.className)}
             style={focus.style}
           />
-          <Image
+          <BannerMedia
             src={banner.desktopImageUrl}
             alt={alt}
             fill
@@ -32,7 +32,7 @@ function SplitPanel({ banner, width }: { banner: HomeEditorialBanner; width: str
           />
         </>
       ) : (
-        <Image src={banner.desktopImageUrl} alt={alt} fill sizes={`(max-width: 767px) 100vw, ${width}`} className={cn("object-cover object-center", focus.className)} style={focus.style} />
+        <BannerMedia src={banner.desktopImageUrl} alt={alt} fill sizes={`(max-width: 767px) 100vw, ${width}`} className={cn("object-cover object-center", focus.className)} style={focus.style} />
       )}
     </div>
   )

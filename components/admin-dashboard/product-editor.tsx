@@ -25,6 +25,7 @@ import {
   duplicateProductAction,
   updateProductAction,
 } from "@/app/actions/products"
+import { prepareUploadFile } from "@/lib/upload-file"
 import { toAdminUppercase } from "@/lib/content-case"
 import {
   ProductAdditionalDetailsSection,
@@ -286,7 +287,15 @@ export function ProductEditor({
   const isFileDrag = (event: React.DragEvent) => Array.from(event.dataTransfer.types).includes("Files")
 
   /** Shared by the file picker and drag-and-drop from the computer. */
-  async function uploadFiles(files: File[]) {
+  async function uploadFiles(picked: File[]) {
+    // Reads the first bytes for the real type; unreadable cloud files get a clear message.
+    const prepared = await Promise.all(picked.map(prepareUploadFile))
+    const unreadable = prepared.find((item) => item.error)
+    if (unreadable?.error) {
+      setUploadMessage(unreadable.error)
+      return
+    }
+    const files = prepared.flatMap((item) => (item.file ? [item.file] : []))
     if (files.length === 0) {
       return
     }
