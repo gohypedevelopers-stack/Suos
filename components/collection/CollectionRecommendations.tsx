@@ -2,12 +2,23 @@
 
 import { HoverSwapImage } from "@/components/HoverSwapImage"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
+import type { MouseEvent } from "react"
 
 import { useContinuousDraggableCarousel } from "@/components/home/useContinuousDraggableCarousel"
 import type { ProductCard } from "@/components/home/TrendingSection"
 
 export function CollectionRecommendations({ products = [] }: { products?: ProductCard[] }) {
+  const pathname = usePathname()
   const displayProducts = products.slice(0, 6)
+
+  // "View all" goes to Shop All. On /shop itself a same-URL link does nothing
+  // visible, so take the visitor back up to the full listing instead.
+  const handleViewAll = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (pathname !== "/shop") return
+    event.preventDefault()
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
   const {
     viewportRef,
     trackRef,
@@ -40,6 +51,7 @@ export function CollectionRecommendations({ products = [] }: { products?: Produc
 
           <Link
             href="/shop"
+            onClick={handleViewAll}
             className="hidden text-body text-ink-650 underline underline-offset-[5px] transition-colors hover:text-black sm:inline"
           >
             View all
@@ -76,6 +88,9 @@ export function CollectionRecommendations({ products = [] }: { products?: Produc
                     sizes="(max-width: 640px) 42vw, (max-width: 1024px) 20vw, 12vw"
                   />
                 </div>
+                <p className="mt-2 line-clamp-2 px-2 text-[10px] uppercase leading-none text-ink-800 transition-opacity group-hover:opacity-70 md:mt-3 md:truncate md:px-2.5 md:text-[13px]">
+                  {product.title}
+                </p>
               </Link>
             ))}
           </div>
@@ -84,6 +99,7 @@ export function CollectionRecommendations({ products = [] }: { products?: Produc
         <div className="mt-7 flex justify-center sm:hidden">
           <Link
             href="/shop"
+            onClick={handleViewAll}
             className="inline-flex h-10 min-w-[102px] items-center justify-center border border-black px-6 text-[13px] font-normal uppercase leading-none tracking-[0.04em] transition-colors hover:bg-black hover:text-white"
           >
             View all

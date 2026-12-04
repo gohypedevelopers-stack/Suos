@@ -65,19 +65,19 @@ function CollectionSection({
         title={collection.title}
       />
 
-      <div className="flex flex-col items-center bg-[#fbf3f1] px-4 py-12 text-center sm:px-6 sm:py-16">
+      <div className="flex flex-col items-center bg-white px-4 py-12 text-center sm:px-6 sm:py-16">
         <p className="font-heading text-[20px] font-normal uppercase leading-[1.15] tracking-[0.01em] sm:text-[24px]">
-          Shop {collection.title} Collection
+          {collection.shopBlock?.heading || `Shop ${collection.title} Collection`}
         </p>
         <p className="mt-3 max-w-[520px] text-[13px] font-normal leading-[1.4] text-black/70 sm:text-[14px]">
           {collection.description || FALLBACK_DESCRIPTION}
         </p>
         <Link
-          href={href}
+          href={collection.shopBlock?.buttonLink || href}
           className="mt-6 inline-flex h-9 min-w-[128px] items-center justify-center border border-black px-6 text-[12px] font-normal uppercase leading-none tracking-[0.04em] transition-colors hover:bg-black hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black sm:h-10 sm:text-[13px]"
-          aria-label={`Shop the ${collection.title} collection`}
+          aria-label={collection.shopBlock?.buttonText || `Shop the ${collection.title} collection`}
         >
-          Shop now
+          {collection.shopBlock?.buttonText || "Shop now"}
         </Link>
       </div>
     </section>

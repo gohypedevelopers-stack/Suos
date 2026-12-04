@@ -1,6 +1,6 @@
 "use server"
 
-import { searchCatalog, type SearchResponse } from "@/lib/server/dal/search"
+import { listTrendingSearchTerms, searchCatalog, type SearchResponse } from "@/lib/server/dal/search"
 
 export async function searchCatalogAction(query: string): Promise<SearchResponse> {
   try {
@@ -17,4 +17,9 @@ export async function searchCatalogAction(query: string): Promise<SearchResponse
       totalCount: 0,
     }
   }
+}
+
+/** Search panel chips when none are set in Website content → Navigation menu. */
+export async function getTrendingSearchesAction(): Promise<string[]> {
+  return listTrendingSearchTerms()
 }

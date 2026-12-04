@@ -181,7 +181,7 @@ function FloatingSelect({
         required={required}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="peer h-[54px] w-full appearance-none border border-black/25 bg-white px-3.5 pt-4 text-[14px] font-normal tracking-[0.01em] text-black outline-none transition focus:border-black"
+        className="peer h-[54px] w-full appearance-none border border-black/25 bg-white px-3.5 pb-1 pt-5 text-[14px] leading-5 font-normal tracking-[0.01em] text-black outline-none transition focus:border-black"
       >
         <option value="" disabled hidden />
         {options.map((opt) => (
@@ -192,10 +192,12 @@ function FloatingSelect({
       </select>
       <label
         htmlFor={id}
-        className={`pointer-events-none absolute left-3.5 text-[14px] text-black/45 transition-all ${
+        // One size per state: listing text-[14px] and text-[11px] together let the
+        // 14px win, so the label stayed large and ran into the chosen state.
+        className={`pointer-events-none absolute left-3.5 leading-none transition-all ${
           value
-            ? "top-3 text-[11px] uppercase tracking-[0.04em] text-black/60"
-            : "top-1/2 -translate-y-1/2"
+            ? "top-2.5 text-[11px] uppercase tracking-[0.04em] text-black/60"
+            : "top-1/2 -translate-y-1/2 text-[14px] text-black/45"
         }`}
       >
         {label}
@@ -361,7 +363,7 @@ function CheckoutRightSummary({
   }
 
   return (
-    <aside className="border border-black/15 bg-white p-6 sm:p-7 lg:sticky lg:top-8">
+    <aside className="min-w-0 border border-black/15 bg-white p-6 sm:p-7 lg:sticky lg:top-8">
       {/* Collapsible Shopping Bag Preview */}
       <div>
         <button
@@ -386,13 +388,13 @@ function CheckoutRightSummary({
                 key={`${item.id}-${item.size}`}
                 className="flex items-center gap-4"
               >
-                <div className="relative size-16 shrink-0 overflow-hidden bg-neutral-100">
+                <div className="relative h-24 w-18 shrink-0 bg-white">
                   <Image
                     src={item.image}
                     alt={item.alt || item.title || ""}
                     fill
-                    sizes="64px"
-                    className="object-cover"
+                    sizes="72px"
+                    className="object-contain object-center"
                   />
                   <span className="absolute right-0 top-0 flex size-4 items-center justify-center bg-black text-[11px] font-normal text-white">
                     {item.quantity}
@@ -514,7 +516,7 @@ function CheckoutRightSummary({
                     onChange={(e) => setInputCode(e.target.value.toUpperCase())}
                     placeholder="Enter coupon code"
                     disabled={isApplyingPromo}
-                    className="flex-1 border border-black/25 px-3 py-2 text-[12px] uppercase tracking-[0.04em] placeholder:normal-case placeholder:text-black/35 focus:border-black focus:outline-none disabled:opacity-50"
+                    className="min-w-0 flex-1 border border-black/25 px-3 py-2 text-[12px] uppercase tracking-[0.04em] placeholder:normal-case placeholder:text-black/35 focus:border-black focus:outline-none disabled:opacity-50"
                   />
                   <button
                     type="submit"
@@ -902,7 +904,7 @@ export function CheckoutPage() {
   }
 
   return (
-    <main className="min-h-screen bg-white text-black">
+    <main className="min-h-screen overflow-x-clip bg-white text-black">
       {/* ─── SUOS MINIMAL CHECKOUT HEADER ─── */}
       <header className="border-b border-black/15 px-4 py-5 sm:px-6 lg:px-8">
         <div className="grid w-full grid-cols-3 items-center">
@@ -965,10 +967,12 @@ export function CheckoutPage() {
 
       {/* ─── MAIN TWO-COLUMN CHECKOUT BODY ─── */}
       <div className="w-full px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start xl:gap-16">
+        {/* grid-cols-[minmax(0,1fr)] on phones: without an explicit column, the one
+            column grew to its widest content and pushed the form off the right edge. */}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start xl:gap-16">
 
           {/* ─── LEFT COLUMN: Steps Form ─── */}
-          <div className="space-y-10">
+          <div className="min-w-0 space-y-10">
 
 
             {/* Back button if in payment step */}

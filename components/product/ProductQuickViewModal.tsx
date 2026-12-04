@@ -14,7 +14,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
-import { CartIcon } from "@/components/icons/CartIcon"
 import type { ProductDetail, ProductCard } from "@/components/product/productData"
 import { SizeChartModal } from "@/components/product/SizeChartModal"
 import { useCart } from "@/lib/cart-context"
@@ -82,7 +81,7 @@ function QuickViewSizeButton({
         active
           ? "border-black bg-[#ededed] font-[500] text-black"
           : "border-black/10 bg-white text-black hover:border-black hover:bg-black/[0.04]",
-        "min-w-0 px-3"
+        "min-w-[56px] px-3"
       )}
       {...props}
     >
@@ -195,19 +194,21 @@ export function ProductQuickViewModal({
           </button>
         </DialogClose>
 
-        <div className="flex flex-col h-full max-h-[92dvh] overflow-y-auto lg:overflow-hidden lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-8 lg:h-[580px]">
-          {/* Gallery: Horizontal swipe on mobile, vertical stack on desktop */}
-          <div className="relative w-full shrink-0 bg-[#111] lg:h-full lg:overflow-hidden">
+        {/* Desktop: photos scroll on the left; the details on the right always fit
+            without scrolling. Phones: the whole sheet scrolls. */}
+        <div className="flex h-full max-h-[92dvh] flex-col overflow-y-auto lg:grid lg:h-[580px] lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-8 lg:overflow-hidden">
+          {/* Gallery: horizontal swipe on mobile, vertical stack on desktop */}
+          <div className="relative w-full shrink-0 bg-white lg:h-full lg:overflow-hidden">
             <div
               aria-label={`${product.title} image gallery`}
               onScroll={handleGalleryScroll}
-              className="quick-view-gallery flex flex-row overflow-x-auto snap-x snap-mandatory scrollbar-none lg:flex-col lg:h-full lg:overflow-y-auto lg:gap-1"
+              className="quick-view-gallery flex flex-row overflow-x-auto snap-x snap-mandatory scrollbar-none lg:h-full lg:flex-col lg:gap-1 lg:overflow-y-auto lg:overscroll-contain"
               tabIndex={0}
             >
               {scrollableGallery.map((image, index) => (
                 <figure
                   key={`${image}-${index}`}
-                  className="relative aspect-[3/4] max-h-[380px] w-full shrink-0 snap-center overflow-hidden bg-[#111] sm:max-h-[440px] lg:max-h-none lg:h-auto lg:aspect-[353/452]"
+                  className="relative aspect-[3/4] max-h-[380px] w-full shrink-0 snap-center overflow-hidden bg-[#f2f2f2] sm:max-h-[440px] lg:aspect-[353/452] lg:h-auto lg:max-h-none"
                 >
                   <Image
                     src={image}
@@ -223,7 +224,7 @@ export function ProductQuickViewModal({
 
             {/* Mobile swipe pagination dots */}
             {scrollableGallery.length > 1 && (
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-black/45 backdrop-blur-sm px-2.5 py-1 rounded-full lg:hidden pointer-events-none">
+              <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 backdrop-blur-sm lg:hidden">
                 {scrollableGallery.map((_, idx) => (
                   <span
                     key={idx}
@@ -236,86 +237,73 @@ export function ProductQuickViewModal({
             )}
           </div>
 
-          {/* Details Column */}
-          <div className="quick-view-details flex-1 px-4 py-5 sm:p-6 lg:overflow-y-auto lg:h-full lg:py-7 lg:pr-8 lg:pl-0">
-            <div className="w-full">
-              <p className="w-fit text-[12px] sm:text-[13px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-black/55">
-                {product.editLabel}
-              </p>
-              <h2 className="mt-1 font-heading text-[22px] sm:text-[26px] font-normal uppercase leading-[1.15] tracking-[0.01em]">
-                {product.title}
-              </h2>
+          {/* Details, laid out like the product page (no long description). */}
+          <div className="quick-view-details flex-1 px-4 py-5 sm:p-6 lg:flex lg:h-full lg:flex-col lg:justify-center lg:overflow-hidden lg:py-8 lg:pl-0 lg:pr-12">
+            <div className="w-full space-y-5">
+              <div>
+                {product.editLabel ? (
+                  <p className="text-[12px] uppercase leading-[1.4] text-ink-400">{product.editLabel}</p>
+                ) : null}
+                <h2 className="mt-1.5 font-heading text-[20px] font-normal uppercase leading-[1.15] tracking-normal text-ink-800 sm:text-[22px]">
+                  {product.title}
+                </h2>
+                {product.subtitle ? (
+                  <p className="mt-2 line-clamp-2 text-[14px] leading-[1.4] text-ink-600">{product.subtitle}</p>
+                ) : null}
+              </div>
 
-              <div className="mt-4 sm:mt-5 flex flex-wrap items-end justify-between gap-3">
-                <div className="flex items-end gap-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-3">
+                <div className="flex items-baseline gap-3">
                   {product.originalPrice ? (
-                    <span className="text-[15px] sm:text-[17px] font-normal leading-[20px] text-black/45 line-through">
-                      {product.originalPrice}
-                    </span>
+                    <span className="text-[16px] text-ink-600 line-through">{product.originalPrice}</span>
                   ) : null}
-                  <span className="font-sans text-[15px] sm:text-[17px] font-[500] leading-[20px] tracking-normal">
-                    {product.price}
-                  </span>
+                  <span className="text-[20px] font-medium text-ink-900">{product.price}</span>
                 </div>
-
-                {product.sold && product.rating ? (
-                  <div className="flex items-end gap-2 text-black">
-                    <span className="text-[13px] sm:text-[17px] font-normal uppercase leading-[20px] text-black/45">
-                      {product.sold}
-                    </span>
-                    <span className="text-[13px] sm:text-[17px] font-normal leading-[20px] text-black/25">•</span>
-                    <span className="inline-flex items-end gap-1 text-[13px] sm:text-[17px] font-[500] leading-[20px] text-black">
-                      <Star className="size-4 sm:size-5 fill-[#f2a33c] text-[#f2a33c]" />
-                      {product.rating}
-                    </span>
+                {product.sold ? (
+                  <div className="flex items-center gap-2 text-[14px]">
+                    <span className="text-ink-600">{product.sold}</span>
+                    {product.rating ? (
+                      <>
+                        <span className="text-black/25">|</span>
+                        <span className="inline-flex items-center gap-1 text-ink-900">
+                          <Star className="size-4 fill-[#f2a33c] text-[#f2a33c]" />
+                          {product.rating}
+                        </span>
+                      </>
+                    ) : null}
                   </div>
                 ) : null}
               </div>
 
-              <p className="mt-3 sm:mt-5 max-w-none text-left font-sans text-[13px] sm:text-[14px] font-normal uppercase leading-[1.5] tracking-[0.02em] text-black/65">
-                {product.description}{" "}
-                <Link
-                  href="/products#details"
-                  className="relative inline-block font-[500] leading-none text-black after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-200 after:content-[''] hover:after:scale-x-100 focus-visible:after:scale-x-100"
-                >
-                  See More...
-                </Link>
-              </p>
-
-              <section className="mt-5 sm:mt-7 space-y-2.5 sm:space-y-3">
-                <p className="text-[12px] sm:text-[13px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-black/55">
-                  Color{" "}
-                  <span className="font-[500] text-black">{selectedColor}</span>
+              <section className="space-y-2.5">
+                <p className="text-[15px] text-ink-400">
+                  Colour: <span className="text-ink-900">{selectedColor}</span>
                 </p>
-
-                <QuickViewColorSwatches
-                  colors={product.colors}
-                  selectedColor={selectedColor}
-                  onSelectColor={setSelectedColor}
-                />
+                {product.colors.length > 1 ? (
+                  <QuickViewColorSwatches
+                    colors={product.colors}
+                    selectedColor={selectedColor}
+                    onSelectColor={setSelectedColor}
+                  />
+                ) : null}
               </section>
 
-              <section className="mt-4 sm:mt-5 space-y-2.5 sm:space-y-3">
+              <section className="space-y-2.5">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-[12px] sm:text-[13px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-black/55">
-                    Size{" "}
-                    <span className="font-[500] text-black">{selectedSize}</span>
+                  <p className="text-[15px] text-ink-400">
+                    Size: <span className="text-ink-900">{selectedSize}</span>
                   </p>
                   <SizeChartModal fitType={product.fitType} image={product.gallery[0]}>
                     <button
                       type="button"
-                      className="group inline-flex flex-col items-start pb-0.5 text-[12px] sm:text-[13px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-black/55 transition-colors duration-200 hover:text-black focus-visible:text-black cursor-pointer"
+                      className="cursor-pointer text-[13px] leading-none text-ink-650 underline underline-offset-[4px] transition-colors hover:text-black"
                     >
-                      <span>View Size Chart</span>
-                      <span
-                        aria-hidden="true"
-                        className="mt-[2px] h-px w-full origin-left scale-x-0 bg-black transition-transform duration-200 group-hover:scale-x-100 group-focus-visible:scale-x-100"
-                      />
+                      Discover your Size
                     </button>
                   </SizeChartModal>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                <div className="flex flex-wrap gap-2">
                   {product.sizes.map((size) => (
                     <QuickViewSizeButton
                       key={size}
@@ -326,28 +314,34 @@ export function ProductQuickViewModal({
                     </QuickViewSizeButton>
                   ))}
                 </div>
+
+                {product.modelInfo ? (
+                  <p className="text-[13px] leading-[1.4] text-ink-600">{product.modelInfo}</p>
+                ) : null}
               </section>
 
-              <button
-                type="button"
-                onClick={handleAddToCart}
-                className="mt-6 sm:mt-8 flex h-11 sm:h-12 w-full cursor-pointer items-center justify-center gap-2 bg-black text-[13px] sm:text-[14px] font-normal uppercase leading-none tracking-[0.06em] text-white transition-opacity hover:opacity-90"
-              >
-                <CartIcon className="size-4" />
-                Add To Cart
-              </button>
-
-              <div className="mt-3 sm:mt-4 text-center pb-2 sm:pb-0">
-                <Link
-                  href="/products"
-                  className="group inline-flex flex-col items-center pb-0.5 text-[12px] sm:text-[13px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-black/60 transition-colors duration-200 hover:text-black focus-visible:text-black"
+              <div>
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  className="btn-sweep flex h-12 w-full cursor-pointer items-center justify-center border border-black text-[15px] font-medium uppercase tracking-[0.01em] text-black active:scale-[0.99]"
                 >
-                  <span>View Full Details</span>
-                  <span
-                    aria-hidden="true"
-                    className="mt-[2px] h-px w-full origin-left scale-x-0 bg-black transition-transform duration-200 group-hover:scale-x-100 group-focus-visible:scale-x-100"
-                  />
-                </Link>
+                  Add To Cart
+                </button>
+
+                <div className="mt-3 text-center">
+                  <Link
+                    href={`/products/${product.slug}`}
+                    onClick={() => onOpenChange(false)}
+                    className="group inline-flex flex-col items-center pb-0.5 text-[12px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-black/60 transition-colors duration-200 hover:text-black focus-visible:text-black"
+                  >
+                    <span>View Full Details</span>
+                    <span
+                      aria-hidden="true"
+                      className="mt-[2px] h-px w-full origin-left scale-x-0 bg-black transition-transform duration-200 group-hover:scale-x-100 group-focus-visible:scale-x-100"
+                    />
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

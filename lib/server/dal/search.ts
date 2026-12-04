@@ -384,3 +384,42 @@ export async function searchCatalog(rawQuery: string): Promise<SearchResponse> {
     totalCount: scoredProducts.length,
   }
 }
+
+/**
+ * Automatic "Trending searches" for the search panel: the terms shoppers
+ * searched most in the last `days` days that found at least one product.
+ * Search runs as people type, so partial words ("jac", "jack") are logged
+ * too; where one term starts with another, the longer (finished) word is
+ * kept. Terms under 3 letters or searched only once are ignored.
+ */
+export async function listTrendingSearchTerms(limit = 6, days = 30): Promise<string[]> {
+  try {
+    const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000)
+    const rows = await getPrisma().searchLog.groupBy({
+      by: ["normalized"],
+      where: { createdAt: { gte: since }, resultCount: { gt: 0 } },
+      _count: { _all: true },
+      orderBy: { _count: { normalized: "desc" } },
+      take: 60,
+    })
+
+    const picked: string[] = []
+    for (const row of rows) {
+      const term = row.normalized.trim()
+      if (term.length < 3 || row._count._all < 2) continue
+      // A longer term that starts with a picked one is the finished word
+      // ("jacket" over "jack"): it takes that slot.
+      const shorterIndex = picked.findIndex((other) => term.startsWith(other))
+      if (shorterIndex !== -1) {
+        picked[shorterIndex] = term
+        continue
+      }
+      if (picked.some((other) => other.startsWith(term))) continue
+      if (picked.length < limit) picked.push(term)
+    }
+    return picked.map((term) => term.toUpperCase())
+  } catch (error) {
+    console.error("Failed to load trending searches:", error)
+    return []
+  }
+}

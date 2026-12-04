@@ -192,6 +192,36 @@ function NavLinksEditor({ title, items, onChange }: { title: string; items: NavL
   )
 }
 
+/**
+ * Search panel "Trending searches". Typed one per line; empty means the site
+ * picks them automatically from what shoppers search most.
+ */
+function TrendingSearchesField({ value, onChange }: { value: string[]; onChange: (next: string[]) => void }) {
+  const [draft, setDraft] = useState(value.join("\n"))
+  return (
+    <Field
+      label="Trending searches (search panel)"
+      hint="One search per line, up to 8, shown in this order as chips under “Trending searches”. Leave empty to show the most searched terms of the last 30 days automatically (only terms that found products)."
+    >
+      <Textarea
+        value={draft}
+        rows={5}
+        placeholder={"DENIM\nBOOTCUT\nSTRAIGHT FIT"}
+        onChange={(event) => {
+          setDraft(event.target.value)
+          onChange(
+            event.target.value
+              .split("\n")
+              .map((line) => line.trim())
+              .filter(Boolean)
+              .slice(0, 8),
+          )
+        }}
+      />
+    </Field>
+  )
+}
+
 function NavigationEditor({ value, onChange }: SectionProps<"navigation">) {
   const cards = value.cards
   const setCards = (next: typeof cards) => onChange({ ...value, cards: next })
@@ -220,6 +250,10 @@ function NavigationEditor({ value, onChange }: SectionProps<"navigation">) {
       <Field label="Bestsellers button link" hint="Bestsellers is a plain button (no dropdown).">
         <Input value={value.bestsellersHref} onChange={(e) => onChange({ ...value, bestsellersHref: e.target.value })} />
       </Field>
+      <TrendingSearchesField
+        value={value.trendingSearches ?? []}
+        onChange={(trendingSearches) => onChange({ ...value, trendingSearches })}
+      />
       <div className="space-y-3">
         <p className="text-xs font-semibold uppercase tracking-wide text-black/70">Menu images (landscape, up to 3)</p>
         <p className="text-[11px] text-black/50">Recommended size: 1200 × 800 px (3:2, landscape). Text is centred on the image. Collections menu: image 1 on the left, images 2–3 on the right. Men menu: images 2–3 on the right.</p>
@@ -543,6 +577,7 @@ function PageSectionsEditor({
   const setSection = (sectionId: string, patch: { visible?: boolean; field?: [string, string] }) => {
     const current = value.sections[sectionId] ?? {}
     onChange({
+      ...value,
       sections: {
         ...value.sections,
         [sectionId]: {
@@ -754,7 +789,63 @@ const TAB_GROUPS: Array<{ key: SiteContentKey; title: string }> = [
   ...PAGE_KEYS.map((key) => ({ key, title: SITE_CONTENT_LABELS[key] })),
 ]
 
-export function ContentManager({ initial }: { initial: SiteContentAdminView }) {
+type GridProduct = { id: string; title: string; image: string; gallery: string[] }
+
+function ShopGridImagesEditor({ value, products, onChange }: {
+  value: StoredPageContent
+  products: GridProduct[]
+  onChange: (value: StoredPageContent) => void
+}) {
+  const settings = value.gridImages ?? { mode: "automatic" as const, items: [] }
+  const setItems = (items: typeof settings.items) => onChange({ ...value, gridImages: { ...settings, items } })
+  return (
+    <div className="mb-5 space-y-4 rounded-lg border border-black/15 p-4">
+      <h3 className="text-sm font-semibold">Large grid images</h3>
+      <p className="text-xs text-black/55">Choose the products and photos featured beside the Shop product cards. Images appear in this order when enough products are displayed. Unpublished products and removed photos are skipped.</p>
+      <label className="grid gap-2 text-sm">
+        Image selection
+        <select className="h-10 rounded-md border border-black/20 bg-white px-3" value={settings.mode} onChange={(event) => onChange({ ...value, gridImages: { ...settings, mode: event.target.value as typeof settings.mode } })}>
+          <option value="automatic">Automatic — use product gallery photos</option>
+          <option value="manual">Choose products and photos</option>
+          <option value="hidden">Hide large images</option>
+        </select>
+      </label>
+      {settings.mode === "manual" ? <>
+        {settings.items.map((item, index) => {
+          const product = products.find((entry) => entry.id === item.productId)
+          const photos = product ? [...new Set([product.image, ...product.gallery].filter(Boolean))] : []
+          return <div key={index} className="space-y-3 rounded-lg border border-black/10 p-3">
+            <div className="flex items-center justify-between"><p className="text-sm font-medium">Large image {index + 1}</p><ListControls index={index} count={settings.items.length} onMove={(from, to) => setItems(move(settings.items, from, to))} onRemove={(removeIndex) => setItems(settings.items.filter((_, i) => i !== removeIndex))} /></div>
+            <label className="grid gap-2 text-xs">Featured product
+              <select className="h-10 rounded-md border border-black/20 bg-white px-3" value={item.productId} onChange={(event) => {
+                const next = products.find((entry) => entry.id === event.target.value)
+                if (next) setItems(settings.items.map((entry, i) => i === index ? { productId: next.id, src: next.gallery[1] || next.image } : entry))
+              }}>
+                {!product ? <option value={item.productId}>Unavailable product — choose another</option> : null}
+                {products.map((entry) => <option key={entry.id} value={entry.id}>{entry.title}</option>)}
+              </select>
+            </label>
+            <p className="text-xs text-black/55">Click a photo to feature it. Clicking the large image on the shop will open this product.</p>
+            {!photos.includes(item.src) ? <p className="text-xs text-amber-700">This photo is no longer available. Select a replacement.</p> : null}
+            <div className="flex flex-wrap gap-2">{photos.map((src, photoIndex) => (
+              <button key={src} type="button" aria-label={`Select photo ${photoIndex + 1} of ${product?.title}`} aria-pressed={item.src === src} onClick={() => setItems(settings.items.map((entry, i) => i === index ? { ...entry, src } : entry))} className={`overflow-hidden rounded-md border-2 ${item.src === src ? "border-black" : "border-transparent"}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt={`Photo ${photoIndex + 1}`} className="h-28 w-24 object-cover" />
+              </button>
+            ))}</div>
+          </div>
+        })}
+        <Button type="button" variant="outline" disabled={settings.items.length >= 6 || !products.length} onClick={() => {
+          const product = products[0]
+          setItems([...settings.items, { productId: product.id, src: product.gallery[1] || product.image }])
+        }}><Plus className="size-4" /> Add large image</Button>
+        <p className="text-xs text-black/55">Up to 6 images. Use the arrows to reorder, then save Shop to publish. An empty list shows no large images.</p>
+      </> : null}
+    </div>
+  )
+}
+
+export function ContentManager({ initial, products }: { initial: SiteContentAdminView; products: GridProduct[] }) {
   const router = useRouter()
   const [content, setContent] = useState<SiteContent>(initial.content)
   const [dirty, setDirty] = useState<Set<SiteContentKey>>(new Set())
@@ -804,7 +895,10 @@ export function ContentManager({ initial }: { initial: SiteContentAdminView }) {
   function renderEditor(key: SiteContentKey) {
     if ((PAGE_KEYS as string[]).includes(key)) {
       const pageKey = key as PageKey
-      return <PageSectionsEditor pageKey={pageKey} value={content[pageKey]} onChange={(v) => update(pageKey, v)} />
+      return <>
+        {pageKey === "shopPage" ? <ShopGridImagesEditor value={content.shopPage} products={products} onChange={(v) => update("shopPage", v)} /> : null}
+        <PageSectionsEditor pageKey={pageKey} value={content[pageKey]} onChange={(v) => update(pageKey, v)} />
+      </>
     }
     switch (key) {
       case "announcements":
@@ -853,10 +947,10 @@ export function ContentManager({ initial }: { initial: SiteContentAdminView }) {
         </div>
       </div>
 
-      <Tabs value={active} onValueChange={(value) => setActive(value as SiteContentKey)} className="mt-4">
-        <TabsList className="h-auto flex-wrap justify-start gap-1 bg-white p-1 shadow-sm">
+      <Tabs value={active} onValueChange={(value) => setActive(value as SiteContentKey)} className="mt-5 gap-6">
+        <TabsList className="h-auto! w-full flex-wrap justify-start gap-2 bg-white p-2 shadow-sm">
           {TAB_GROUPS.map((tab) => (
-            <TabsTrigger key={tab.key} value={tab.key} className="text-xs data-[state=active]:bg-black data-[state=active]:text-white">
+            <TabsTrigger key={tab.key} value={tab.key} className="h-9 flex-none px-3 text-xs text-black/65 hover:bg-black/5 hover:text-black dark:text-black/65 dark:hover:text-black data-[state=active]:bg-black data-[state=active]:text-white data-[state=active]:hover:bg-black data-[state=active]:hover:text-white">
               {tab.title}
               {dirty.has(tab.key) ? <span className="ml-1 size-1.5 rounded-full bg-amber-500" /> : null}
             </TabsTrigger>
@@ -864,7 +958,7 @@ export function ContentManager({ initial }: { initial: SiteContentAdminView }) {
         </TabsList>
 
         {TAB_GROUPS.map((tab) => (
-          <TabsContent key={tab.key} value={tab.key} className="mt-4">
+          <TabsContent key={tab.key} value={tab.key} className="mt-0">
             <section className="rounded-xl border border-black/10 bg-white p-4 shadow-sm sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-4">
                 <div>

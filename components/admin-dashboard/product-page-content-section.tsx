@@ -473,7 +473,17 @@ export function ProductPageContentSection({
         ))}
       </Panel>
 
-      <Panel title="“It’s in the Details” & lifestyle image" hint="Up to 3 close-ups with numbered captions, and the full-width image below You May Also Like.">
+      <Panel title="Image above Recently Viewed" hint="Choose the full-width photo shown below You May Also Like and above Recently Viewed on this product’s page." defaultOpen>
+        <p className="text-xs text-black/55">Select a photo below, then click Save at the top of the product editor. To use a new photo, add it to Media first. Choose No image to hide this section. A landscape photo works best.</p>
+        <MediaPicker label="Image above Recently Viewed" media={media} value={keyOrEmpty(value.lifestyleImageKey)} onChange={(key) => set("lifestyleImageKey", key)} />
+        {media.find((image) => image.objectKey === value.lifestyleImageKey)?.url ? (
+          <div className="relative aspect-[2/1] w-full overflow-hidden rounded-lg border border-black/10 bg-neutral-50">
+            <Image src={media.find((image) => image.objectKey === value.lifestyleImageKey)!.url!} alt="Selected image above Recently Viewed" fill sizes="(max-width: 768px) 100vw, 700px" className="object-contain" />
+          </div>
+        ) : <p className="text-xs text-black/50">No image selected. This section is hidden on the product page.</p>}
+      </Panel>
+
+      <Panel title="“It’s in the Details”" hint="Up to 3 close-ups with numbered captions.">
         <Labeled label="Intro text">
           <Textarea value={value.highlightsIntro} onChange={(e) => set("highlightsIntro", e.target.value)} placeholder="Considered cuts. Timeless washes." className={`min-h-9 resize-y py-2 ${fieldClass}`} />
         </Labeled>
@@ -487,10 +497,6 @@ export function ProductPageContentSection({
             </div>
           </div>
         ))}
-        <div className="grid gap-1.5">
-          <p className="text-sm text-black/75">Lifestyle image</p>
-          <MediaPicker label="Lifestyle image" media={media} value={keyOrEmpty(value.lifestyleImageKey)} onChange={(k) => set("lifestyleImageKey", k)} />
-        </div>
       </Panel>
 
       <Panel title="Shipping & origin text (this product only)" hint="Leave empty to use the shared text from Website content → Product page.">

@@ -14,11 +14,23 @@ export function ScrollRow({
   children,
   className,
   label,
+  wheelScroll = false,
+  reveal = true,
+  showArrows = true,
 }: {
   children: ReactNode
   /** Classes for the scrolling flex container (gap, padding…). */
   className?: string
   label?: string
+  /**
+   * Turn a normal (vertical) mouse-wheel scroll over the row into sideways
+   * movement, until the row reaches its end. Trackpad swipes work either way.
+   */
+  wheelScroll?: boolean
+  /** Cards slide in on scroll; off where the row isn't in the page (e.g. a drawer). */
+  reveal?: boolean
+  /** Prev / next buttons when there's more to see. */
+  showArrows?: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null)
@@ -49,6 +61,24 @@ export function ScrollRow({
     }
   }, [])
 
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !wheelScroll) return
+    const onWheel = (event: WheelEvent) => {
+      // Sideways trackpad swipes already scroll the row natively.
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
+      const max = el.scrollWidth - el.clientWidth
+      const atStart = el.scrollLeft <= 0 && event.deltaY < 0
+      const atEnd = el.scrollLeft >= max - 1 && event.deltaY > 0
+      // At either end, let the page / drawer scroll as usual.
+      if (max <= 0 || atStart || atEnd) return
+      event.preventDefault()
+      el.scrollBy({ left: event.deltaY, behavior: "auto" })
+    }
+    el.addEventListener("wheel", onWheel, { passive: false })
+    return () => el.removeEventListener("wheel", onWheel)
+  }, [wheelScroll])
+
   const step = (direction: 1 | -1) => {
     const el = ref.current
     if (el) el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: "smooth" })
@@ -64,9 +94,10 @@ export function ScrollRow({
         role="region"
         aria-label={label}
         // Cards slide in from the right, one after another (RevealObserver).
-        data-reveal-children="right"
+        data-reveal-children={reveal ? "right" : undefined}
         className={cn(
-          "reveal-stagger flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          "flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          reveal && "reveal-stagger",
           className,
         )}
         onPointerDown={(e) => {
@@ -102,10 +133,10 @@ export function ScrollRow({
       >
         {children}
       </div>
-      {canLeft ? (
+      {showArrows && canLeft ? (
         <CarouselArrow direction="prev" aria-label="Scroll left" onClick={() => step(-1)} className={cn(arrowClass, "left-2")} style={arrowStyle} />
       ) : null}
-      {canRight ? (
+      {showArrows && canRight ? (
         <CarouselArrow direction="next" aria-label="Scroll right" onClick={() => step(1)} className={cn(arrowClass, "right-2")} style={arrowStyle} />
       ) : null}
     </div>

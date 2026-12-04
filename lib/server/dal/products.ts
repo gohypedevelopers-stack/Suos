@@ -202,6 +202,23 @@ export async function listPublishedProducts(
       })
     ))
     
+    // Colour names for the collection filters (e.g. "BLUE"), from the same variant options.
+    const colorNames = Array.from(new Set(
+      product.variants.flatMap(v => {
+        const opts = variantOptionValues(v.optionValues)
+        const colorOpt = opts["Color"] || opts["color"]
+        if (!colorOpt) return []
+        if (typeof colorOpt === "object" && colorOpt !== null) {
+          const name = String(colorOpt.name || colorOpt.label || "").trim()
+          return name ? [name.toUpperCase()] : []
+        }
+        if (typeof colorOpt === "string") {
+          return colorOpt.split(",").map(c => c.trim().toUpperCase()).filter(Boolean)
+        }
+        return []
+      })
+    ))
+
     const swatches = Array.from(new Set(
       product.variants.flatMap(v => {
         const opts = variantOptionValues(v.optionValues)
@@ -247,9 +264,55 @@ export async function listPublishedProducts(
       gallery: gallery.length > 0 ? gallery : (image ? [imageUrl(image.objectKey) ?? ""] : []),
       sizes: sizes.length > 0 ? sizes : ["28", "32", "36", "42"],
       swatches: swatches.length > 0 ? swatches : ["#171717"],
+      // Real values only (no placeholders), for the collection filters.
+      filterSizes: sizes,
+      filterColors: colorNames,
       badge,
     }
   })
+}
+
+/**
+ * Cart drawer "You May Also Like", based on what is in the cart: products
+ * hand-picked in the admin for those cart items come first, then products from
+ * the same categories, then the newest products. Cart items are never shown.
+ */
+export async function listCartRecommendations(cartProductIds: string[], count = 8) {
+  const prisma = getPrisma()
+  const inCart = new Set(cartProductIds)
+
+  const cartProducts = cartProductIds.length > 0
+    ? await prisma.product.findMany({
+        where: { id: { in: cartProductIds } },
+        select: { id: true, pageContent: true, category: { select: { slug: true } } },
+      })
+    : []
+
+  const pickedIds = Array.from(new Set(
+    cartProducts.flatMap((product) => parseProductPageContent(product.pageContent).alsoLikeIds),
+  )).filter((id) => !inCart.has(id))
+  const cartCategories = new Set(
+    cartProducts.map((product) => product.category?.slug).filter((slug): slug is string => Boolean(slug)),
+  )
+
+  const [picked, pool] = await Promise.all([
+    pickedIds.length > 0 ? listPublishedProducts({ ids: pickedIds }) : Promise.resolve([]),
+    listPublishedProducts({ take: 40 }),
+  ])
+
+  const pickedSet = new Set(picked.map((product) => product.id))
+  const rest = pool.filter((product) => !inCart.has(product.id) && !pickedSet.has(product.id))
+  const sameCategory = rest.filter((product) => product.category && cartCategories.has(product.category.slug))
+  const others = rest.filter((product) => !(product.category && cartCategories.has(product.category.slug)))
+
+  return [...picked, ...sameCategory, ...others].slice(0, count).map((product) => ({
+    id: product.id,
+    slug: product.slug,
+    title: product.title,
+    image: product.image,
+    alt: product.alt,
+    badge: product.badge ?? null,
+  }))
 }
 
 export async function listProductsForAdmin(): Promise<AdminProductListItem[]> {

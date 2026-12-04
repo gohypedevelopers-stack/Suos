@@ -71,6 +71,11 @@ export type NavigationContent = {
   cards: NavMenuCard[]
   /** "Bestsellers" is a plain link, no dropdown. */
   bestsellersHref: string
+  /**
+   * Search panel "Trending searches" chips (up to 8). Empty = automatic: the
+   * most searched terms of the last 30 days that found products.
+   */
+  trendingSearches: string[]
 }
 
 export type LaunchOfferContent = {
@@ -321,6 +326,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     ],
     bestsellersHref: "/shop?filter=bestsellers",
     collectionsLabel: "Collections",
+    trendingSearches: [],
   },
   launchOffer: {
     // Hidden for now; switch on from Dashboard → Content → Launch offer.

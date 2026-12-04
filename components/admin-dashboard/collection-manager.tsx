@@ -4,11 +4,13 @@ import Image from "next/image"
 import Link from "next/link"
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { Link2, LoaderCircle, Pencil, Plus, Search, Trash2 } from "lucide-react"
+import { ArrowDown, ArrowUp, Link2, LoaderCircle, Pencil, Plus, Search, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
 import {
   deleteCollectionsAction,
+  moveCollectionAction,
+  updateCollectionPublishedAction,
 } from "@/app/actions/collections"
 import {
   AlertDialog,
@@ -80,13 +82,32 @@ export function CollectionManager({
     })
   }
 
+  const move = (id: string, direction: "up" | "down") => {
+    startTransition(async () => {
+      const result = await moveCollectionAction(id, direction)
+      if (!result.success) { toast.error(result.message); return }
+      toast.success("Storefront order saved.")
+      router.refresh()
+    })
+  }
+
+  const togglePublished = (collection: AdminCollectionListItem) => {
+    startTransition(async () => {
+      const result = await updateCollectionPublishedAction(collection.id, !collection.isPublished)
+      if (!result.success) { toast.error(result.message); return }
+      toast.success(collection.isPublished ? "Collection hidden from the storefront." : "Collection published.")
+      router.refresh()
+    })
+  }
+
   return (
     <main className="min-h-full flex-1 bg-[#f5f5f5] p-4 text-black sm:p-5">
       <div className="w-full">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="flex items-center gap-2 text-lg font-semibold"><Link2 className="size-4" /> Collections</h1>
-            <p className="mt-1 text-xs text-black/55">Group products into curated storefront collections.</p>
+            <p className="mt-1 text-xs text-black/55">Add collections, edit their storefront descriptions, and use the arrows to set their display order.</p>
+            <p className="mt-1 text-xs text-black/55">Hide a sold-out collection to keep it as a draft, then publish it again when ready.</p>
           </div>
           <Link href="/dashboard/products/collections/new" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-black px-3 text-xs font-medium text-white transition hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2">
             <Plus className="size-3.5" /> Add collection
@@ -110,6 +131,7 @@ export function CollectionManager({
                   <th className="border-b border-black/10 px-3 py-2.5 font-medium">Collection</th>
                   <th className="w-24 border-b border-black/10 px-3 py-2.5 font-medium">Products</th>
                   <th className="w-28 border-b border-black/10 px-3 py-2.5 font-medium">Status</th>
+                  <th className="w-28 border-b border-black/10 px-3 py-2.5 font-medium">Order</th>
                   <th className="w-24 border-b border-black/10 px-3 py-2.5 font-medium" />
                 </tr>
               </thead>
@@ -124,7 +146,16 @@ export function CollectionManager({
                       </Link>
                     </td>
                     <td className="border-b border-black/10 px-3 py-2.5 text-black/65">{collection.productCount}</td>
-                    <td className="border-b border-black/10 px-3 py-2.5"><StatusBadge isPublished={collection.isPublished} /></td>
+                    <td className="border-b border-black/10 px-3 py-2.5">
+                      <StatusBadge isPublished={collection.isPublished} />
+                      <button type="button" disabled={isPending} onClick={() => togglePublished(collection)} aria-label={`${collection.isPublished ? "Hide" : "Publish"} ${collection.title}`} className="mt-1 block text-xs underline underline-offset-2 disabled:opacity-40">{collection.isPublished ? "Hide" : "Publish"}</button>
+                    </td>
+                    <td className="border-b border-black/10 px-3 py-2.5">
+                      <div className="flex items-center gap-1">
+                        <button type="button" disabled={isPending || Boolean(normalizedQuery) || collections[0]?.id === collection.id} onClick={() => move(collection.id, "up")} aria-label={`Move ${collection.title} up`} title={normalizedQuery ? "Clear search to reorder collections" : "Move up"} className="rounded-md p-2 hover:bg-black/5 disabled:opacity-30"><ArrowUp className="size-4" /></button>
+                        <button type="button" disabled={isPending || Boolean(normalizedQuery) || collections.at(-1)?.id === collection.id} onClick={() => move(collection.id, "down")} aria-label={`Move ${collection.title} down`} title={normalizedQuery ? "Clear search to reorder collections" : "Move down"} className="rounded-md p-2 hover:bg-black/5 disabled:opacity-30"><ArrowDown className="size-4" /></button>
+                      </div>
+                    </td>
                     <td className="border-b border-black/10 px-3 py-2.5"><div className="flex items-center gap-1"><Link href={`/dashboard/products/collections/${collection.id}`} aria-label={`Edit ${collection.title}`} className="rounded-md p-1.5 text-black/50 transition hover:bg-black/[0.06] hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"><Pencil className="size-3.5" /></Link><button type="button" disabled={isPending} onClick={() => setCollectionsToDelete([collection.id])} aria-label={`Delete ${collection.title}`} className="rounded-md p-1.5 text-black/50 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:cursor-not-allowed disabled:opacity-60"><Trash2 className="size-3.5" /></button></div></td>
                   </tr>
                 ))}

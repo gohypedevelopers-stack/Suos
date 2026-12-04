@@ -95,8 +95,9 @@ export default async function Page({
       <CollectionHero
         image={heroImage}
         alt={collection.alt}
-        ctaLabel="Shop now"
-        ctaHref="#products"
+        // Sits under the see-through navbar; the navbar's height is added back so
+        // the visible image stays the same size.
+        heightClassName="-mt-[var(--main-navbar-height)] h-[calc(40vh+var(--main-navbar-height))] min-h-[292px] sm:h-[calc(45vh+var(--main-navbar-height))]"
       />
 
       <ProductListing

@@ -430,7 +430,8 @@ export function ProductSummary({
                 className="flex h-10 min-w-0 items-center gap-2 border border-black/10 bg-[#fafafa] px-3 text-[#080808] max-md:px-2"
               >
                 <Icon className="size-4 shrink-0 stroke-[1.5]" aria-hidden="true" />
-                <p className="min-w-0 truncate whitespace-nowrap text-[14px] leading-none max-md:font-['Akzidenz-Grotesk_Pro'] max-md:!text-[10px] max-md:font-normal max-md:tracking-normal">
+                {/* leading-[1.35], not leading-none: truncate clips to the line box, which cut off descenders ("g", "y"). */}
+                <p className="min-w-0 truncate whitespace-nowrap text-[14px] leading-[1.35] max-md:font-['Akzidenz-Grotesk_Pro'] max-md:!text-[10px] max-md:font-normal max-md:tracking-normal">
                   {perk.label}
                   {perk.detail ? <span className="text-ink-600"> · {perk.detail}</span> : null}
                 </p>
@@ -590,18 +591,18 @@ export function ProductSummary({
               <div
                 aria-hidden={!showStickyBar}
                 className={cn(
-                  "fixed inset-x-0 bottom-0 z-40 bg-[#f9f9f9] text-black shadow-[0_-4px_18px_rgba(0,0,0,0.08)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:inset-x-auto lg:bottom-6 lg:right-8 lg:w-[min(573px,calc(40vw-3rem))] lg:shadow-[0_6px_24px_rgba(0,0,0,0.1)]",
+                  "fixed inset-x-0 bottom-0 z-40 bg-[#f9f9f9] text-black shadow-[0_-4px_18px_rgba(0,0,0,0.08)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:inset-x-auto lg:bottom-6 lg:right-8 lg:w-[min(538px,calc(40vw-3rem))] lg:shadow-[0_6px_24px_rgba(0,0,0,0.1)]",
                   showStickyBar ? "translate-y-0" : "pointer-events-none translate-y-[calc(100%+24px)]"
                 )}
               >
                 {/* Figma: photo | line, title, size | price row with Add to cart on the right. */}
-                <div className="flex gap-3 py-[3px] pl-1 pr-3 sm:gap-4 sm:p-3">
+                <div className="flex gap-3 py-[3px] pl-1 pr-3 sm:h-[127px] sm:gap-2 sm:p-[5px] sm:pr-3">
                   {product.gallery[0]?.src ? (
-                    <div className="relative h-[76px] w-[56px] shrink-0 overflow-hidden bg-[#e9e9e9] sm:h-[120px] sm:w-[90px]">
-                      <Image src={product.gallery[0].src} alt="" fill sizes="90px" className="object-cover" />
+                    <div className="relative h-[76px] w-[56px] shrink-0 overflow-hidden bg-[#e9e9e9] sm:h-[117px] sm:w-[86px]">
+                      <Image src={product.gallery[0].src} alt="" fill sizes="86px" className="object-cover" />
                     </div>
                   ) : null}
-                  <div className="flex min-w-0 flex-1 flex-col pt-1.5 sm:pt-0">
+                  <div className="flex min-w-0 flex-1 flex-col pt-1.5 sm:pt-[6px]">
                     {product.editLabel ? (
                       <p className="truncate text-[8px] uppercase leading-none text-ink-400 sm:text-[14px]">{product.editLabel}</p>
                     ) : null}
@@ -609,20 +610,20 @@ export function ProductSummary({
                       {product.title}
                     </p>
                     {selectedSize ? (
-                      <p className="mt-2 text-[8px] leading-none text-ink-400 sm:mt-2 sm:text-[13px]">Size: {selectedSize}</p>
+                      <p className="mt-2 text-[8px] leading-none text-ink-400 sm:mt-2 sm:text-[14px]">Size: {selectedSize}</p>
                     ) : null}
-                    <div className="mt-auto mb-1.5 flex items-end justify-between gap-3 pt-0.5 sm:mb-0 sm:pt-2">
-                      <p className="flex flex-wrap items-baseline gap-x-3 leading-none sm:gap-x-2">
+                    <div className="mt-auto mb-1.5 flex items-center justify-between gap-3 pt-0.5 sm:mb-[6px] sm:pt-1.5">
+                      <p className="flex flex-wrap items-baseline gap-x-3 leading-none sm:gap-x-4">
                         {product.originalPrice ? (
-                          <span className="text-[10px] text-ink-400 line-through sm:text-[16px]">{product.originalPrice}</span>
+                          <span className="text-[10px] text-ink-400 line-through sm:text-[18px]">{product.originalPrice}</span>
                         ) : null}
-                        <span className="text-[12px] font-medium text-black sm:text-[20px]">{product.price}</span>
+                        <span className="text-[12px] font-medium text-black sm:text-[22px]">{product.price}</span>
                       </p>
                       <button
                         type="button"
                         tabIndex={showStickyBar ? 0 : -1}
                         onClick={handleAddToCart}
-                        className="h-5 shrink-0 cursor-pointer bg-black px-1.5 text-[10px] font-medium uppercase leading-none text-white transition-opacity hover:opacity-85 sm:h-9 sm:px-4 sm:text-[15px]"
+                        className="h-5 shrink-0 cursor-pointer bg-black px-1.5 text-[10px] font-medium uppercase leading-none text-white transition-opacity hover:opacity-85 sm:h-[27px] sm:px-3 sm:text-[16px]"
                       >
                         Add To Cart
                       </button>

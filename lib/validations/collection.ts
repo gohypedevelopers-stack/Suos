@@ -34,6 +34,11 @@ export const collectionPageImageSchema = z.object({
 
 /** Images on the collection page beyond the hero. Empty means "pick automatically". */
 export const collectionPageContentSchema = z.object({
+  shopBlock: z.object({
+    heading: z.string().trim().max(180).default(""),
+    buttonText: z.string().trim().max(80).default(""),
+    buttonLink: collectionLinkSchema,
+  }).optional(),
   editorialImages: z.array(collectionPageImageSchema).max(6, "Add up to 6 grid images.").default([]),
   banner: collectionPageImageSchema.nullable().default(null),
 })

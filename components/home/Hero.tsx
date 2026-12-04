@@ -2,7 +2,9 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+
+import { SoundVideo, VideoSoundButton, useVideoSound } from "@/components/SoundVideo"
 
 import { bannerFocusProps, isVideoMedia } from "@/lib/banner-media"
 import { cn } from "@/lib/utils"
@@ -27,10 +29,13 @@ function HeroMedia({
   priority,
   sizes = "100vw",
   focus = {},
+  muted,
 }: {
   src: string
   alt: string
   priority: boolean
+  /** Sound is controlled by the hero's single unmute button. */
+  muted: boolean
   /** The phone/desktop variants are each hidden at the other size. */
   sizes?: string
   /** Crop focus chosen in the admin. */
@@ -38,14 +43,11 @@ function HeroMedia({
 }) {
   if (isVideoMedia(src)) {
     return (
-      <video
+      <SoundVideo
         src={src}
-        autoPlay
-        muted
-        loop
-        playsInline
+        muted={muted}
         preload={priority ? "auto" : "metadata"}
-        aria-label={alt}
+        ariaLabel={alt}
         className={cn("absolute inset-0 h-full w-full object-cover object-center", focus.className)}
         style={focus.style}
       />
@@ -68,6 +70,9 @@ function HeroMedia({
 export function Hero({ banners }: { banners?: HomeHeroBanner[] }) {
   const slides = banners && banners.length > 0 ? banners : [defaultFallbackBanner]
   const [activeSlide, setActiveSlide] = useState(0)
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const { soundOn, toggle: toggleSound } = useVideoSound(sectionRef)
+  const activeHasVideo = [slides[activeSlide]?.desktopImageUrl, slides[activeSlide]?.mobileImageUrl].some(isVideoMedia)
 
   // Continuous auto-rotation every 5 seconds
   useEffect(() => {
@@ -82,6 +87,7 @@ export function Hero({ banners }: { banners?: HomeHeroBanner[] }) {
 
   return (
     <section
+      ref={sectionRef}
       data-parallax="out"
       // The hero copy has its own load animation, so skip the heading mask reveal.
       data-no-text-reveal
@@ -104,14 +110,14 @@ export function Hero({ banners }: { banners?: HomeHeroBanner[] }) {
               {slide.mobileImageUrl ? (
                 <>
                   <div className="relative block sm:hidden w-full h-full">
-                    <HeroMedia src={slide.mobileImageUrl} alt={slide.title || "Hero Banner"} priority={index === 0} sizes="(max-width: 639px) 100vw, 1px" focus={bannerFocusProps(slide.desktopFocus, slide.mobileFocus)} />
+                    <HeroMedia src={slide.mobileImageUrl} alt={slide.title || "Hero Banner"} priority={index === 0} sizes="(max-width: 639px) 100vw, 1px" focus={bannerFocusProps(slide.desktopFocus, slide.mobileFocus)} muted={!(soundOn && isActive)} />
                   </div>
                   <div className="relative hidden sm:block w-full h-full">
-                    <HeroMedia src={slide.desktopImageUrl} alt={slide.title || "Hero Banner"} priority={index === 0} sizes="(min-width: 640px) 100vw, 1px" focus={bannerFocusProps(slide.desktopFocus, slide.mobileFocus)} />
+                    <HeroMedia src={slide.desktopImageUrl} alt={slide.title || "Hero Banner"} priority={index === 0} sizes="(min-width: 640px) 100vw, 1px" focus={bannerFocusProps(slide.desktopFocus, slide.mobileFocus)} muted={!(soundOn && isActive)} />
                   </div>
                 </>
               ) : (
-                <HeroMedia src={slide.desktopImageUrl} alt={slide.title || "Hero Banner"} priority={index === 0} focus={bannerFocusProps(slide.desktopFocus, slide.mobileFocus)} />
+                <HeroMedia src={slide.desktopImageUrl} alt={slide.title || "Hero Banner"} priority={index === 0} focus={bannerFocusProps(slide.desktopFocus, slide.mobileFocus)} muted={!(soundOn && isActive)} />
               )}
 
               {/* Gradient Dark Overlay */}
@@ -172,6 +178,10 @@ export function Hero({ banners }: { banners?: HomeHeroBanner[] }) {
           </div>
         )
       })}
+
+      {activeHasVideo ? (
+        <VideoSoundButton soundOn={soundOn} onToggle={toggleSound} className="bottom-4 right-4 sm:bottom-6 sm:right-6" />
+      ) : null}
 
       {/* Slide indicator bars (same style as the product-card photo bars) */}
       {slides.length > 1 && (

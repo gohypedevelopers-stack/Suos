@@ -4,7 +4,9 @@ import { useEffect, useRef, useState, useTransition } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { Check, ChevronDown } from "lucide-react"
 
+import { AnimatedDropdown, dropdownItemClass, dropdownItemStyle } from "@/components/collection/AnimatedDropdown"
 import { sortOptions, type SortValue } from "@/components/collection/productSort"
+import { cn } from "@/lib/utils"
 
 export function CollectionSortDropdown({ value = "featured" }: { value?: SortValue }) {
   const router = useRouter()
@@ -72,33 +74,35 @@ export function CollectionSortDropdown({ value = "featured" }: { value?: SortVal
         <span className="text-black">{selectedLabel}</span>
         <ChevronDown
           aria-hidden="true"
-          className={`size-4 stroke-[1.5] transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+          className={`size-4 stroke-[1.5] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
 
-      {isOpen && (
-        <div
-          role="menu"
-          aria-label="Sort products"
-          className="absolute left-0 top-[calc(100%+10px)] z-50 min-w-[220px] border border-black bg-white p-1.5 text-[13px] text-black shadow-[0_12px_28px_rgba(0,0,0,0.12)] sm:text-[14px]"
-        >
-          {sortOptions.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              role="menuitemradio"
-              aria-checked={selectedSort === option.value}
-              onClick={() => selectSort(option.value)}
-              className="flex w-full items-center justify-between px-3 py-2.5 text-left font-normal uppercase leading-[1.4] tracking-[0.04em] transition-colors hover:bg-black hover:text-white"
-            >
-              <span>{option.label}</span>
-              {selectedSort === option.value ? (
-                <Check aria-hidden="true" className="size-4 shrink-0 stroke-[1.75]" />
-              ) : null}
-            </button>
-          ))}
-        </div>
-      )}
+      <AnimatedDropdown
+        open={isOpen}
+        ariaLabel="Sort products"
+        className="left-0 top-[calc(100%+10px)] min-w-[220px] border border-black bg-white p-1.5 text-[13px] text-black shadow-[0_12px_28px_rgba(0,0,0,0.12)] sm:text-[14px]"
+      >
+        {sortOptions.map((option, index) => (
+          <button
+            key={option.value}
+            type="button"
+            role="menuitemradio"
+            aria-checked={selectedSort === option.value}
+            onClick={() => selectSort(option.value)}
+            className={cn(
+              "flex w-full cursor-pointer items-center justify-between px-3 py-2.5 text-left font-normal uppercase leading-[1.4] tracking-[0.04em] transition-colors hover:bg-black hover:text-white",
+              dropdownItemClass(isOpen),
+            )}
+            style={dropdownItemStyle(isOpen, index)}
+          >
+            <span>{option.label}</span>
+            {selectedSort === option.value ? (
+              <Check aria-hidden="true" className="size-4 shrink-0 stroke-[1.75]" />
+            ) : null}
+          </button>
+        ))}
+      </AnimatedDropdown>
     </div>
   )
 }

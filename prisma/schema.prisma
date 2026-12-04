@@ -265,6 +265,7 @@ model Collection {
   slug           String                  @unique
   description    String?
   isPublished    Boolean                 @default(false)
+  position       Int                     @default(0)
   imageObjectKey String?
   imageAltText   String?
   /// Collection page images: { editorialImages: [{ objectKey, alt, href }], banner: { objectKey, alt, href } | null }

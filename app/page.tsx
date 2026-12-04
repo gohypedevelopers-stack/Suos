@@ -3,13 +3,12 @@ import type { Metadata } from "next"
 import { Hero } from "@/components/home/Hero"
 import { DenimCarousel } from "@/components/home/DenimCarousel"
 import { DenimEditorialSection } from "@/components/home/DenimEditorialSection"
-import { MotionBannerSection } from "@/components/home/MotionBannerSection"
+import { BannerSlider } from "@/components/home/BannerSlider"
 import { RecommendedSection } from "@/components/home/RecommendedSection"
 import { ResponsibleDenimSection } from "@/components/home/ResponsibleDenimSection"
 import { ProductBannerSection } from "@/components/home/ProductBannerSection"
 import { LookbookCarousel } from "@/components/home/LookbookCarousel"
 import { LaunchOfferBar } from "@/components/home/LaunchOfferBar"
-import { FeatureBannerSection } from "@/components/home/FeatureBannerSection"
 import { TrendingSection } from "@/components/home/TrendingSection"
 import { SplitBannerSection } from "@/components/home/SplitBannerSection"
 import { listPublishedProducts } from "@/lib/server/dal/products"
@@ -50,10 +49,8 @@ export default async function Home() {
       <LaunchOfferBar />
       <TrendingSection products={products.slice(0, 8)} />
       {after("trending")}
-      {/* Client: the full-width chair image sits below Our Favourite. */}
-      <FeatureBannerSection banner={banners.feature} />
+      <BannerSlider banners={banners.feature ? [banners.feature] : []} />
       {after("feature")}
-      <MotionBannerSection banner={banners.middle} />
       {after("middle")}
       <DenimCarousel slides={banners.denimCarousel} />
       {after("denimCarousel")}

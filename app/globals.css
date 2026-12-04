@@ -577,8 +577,8 @@
 .navbar-shell.is-scrolled {
   background-color: #ffffff;
   color: #000000;
-  border-color: rgba(0, 0, 0, 0.08);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 @media (min-width: 640px) {
@@ -872,6 +872,23 @@ html.lenis body {
   height: 118% !important;
   translate: 0 calc(var(--parallax, 0) * 7%);
   will-change: translate;
+}
+
+/* Touch screens: no scroll-linked motion (SmoothMotion skips it there), so
+   photos sit normally in their frame and don't hold extra GPU layers. */
+@media (hover: none), (pointer: coarse) {
+  [data-parallax]:not([data-parallax="out"]) :is(img, video) {
+    top: 0 !important;
+    height: 100% !important;
+    translate: none;
+    will-change: auto;
+  }
+  [data-parallax="out"] [data-parallax-media],
+  [data-parallax="out"] [data-parallax-copy] {
+    translate: none;
+    scale: none;
+    will-change: auto;
+  }
 }
 
 /* Hero: the media sinks and grows slightly, the copy lifts and fades as the

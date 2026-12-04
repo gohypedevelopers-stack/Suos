@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { CollectionBanner } from "@/components/collection/CollectionBanner"
+import { ShopHero } from "@/components/collection/ShopHero"
 import { getCollectionBanner } from "@/lib/server/dal/collections"
 import { resolvePage, type ResolvedPage } from "@/lib/page-content"
 import { getSiteContent } from "@/lib/server/dal/site-content"
@@ -100,7 +101,31 @@ export default async function Page({
     ? { image: bannerImage, alt: page.text("banner", "alt"), href: page.text("banner", "href").trim() || undefined }
     : await getCollectionBanner(null)
 
+  // Top campaign banner: Website content → Shop → Top banner; with no image
+  // set, the same collection image as the bottom banner is used.
+  const heroImage = page.text("hero", "src").trim()
+  const hero = page.show("hero")
+    ? {
+        image: heroImage || (await getCollectionBanner(null))?.image || "",
+        mobileImage: page.text("hero", "mobileSrc").trim() || undefined,
+        alt: page.text("hero", "alt"),
+        heading: page.text("hero", "heading").trim(),
+        buttonText: page.text("hero", "button").trim(),
+        href: page.text("hero", "href").trim(),
+      }
+    : null
+
   const shownIds = new Set(sorted.map((product) => product.id))
+  const gridImages = siteContent.shopPage.gridImages
+  const editorialImages = gridImages?.mode === "hidden" ? []
+    : gridImages?.mode === "manual"
+      ? gridImages.items.flatMap((item) => {
+          const product = allProducts.find((entry) => entry.id === item.productId)
+          // Omit unpublished products and photos removed from their gallery.
+          if (!product || ![product.image, ...(product.gallery ?? [])].includes(item.src)) return []
+          return [{ src: item.src, alt: product.title, href: `/products/${product.slug}` }]
+        })
+      : buildEditorialImages(sorted)
   const recommendations = [
     ...allProducts.filter((product) => !shownIds.has(product.id)),
     ...allProducts.filter((product) => shownIds.has(product.id)),
@@ -108,11 +133,14 @@ export default async function Page({
 
   return (
     <main className="flex-1 bg-white">
+      {hero?.image ? <ShopHero {...hero} /> : null}
+
       <ProductListing
         title={title}
+        mobileLabel={title === "Shop All" ? "All Items" : title}
         products={sorted}
         sort={sort}
-        editorialImages={buildEditorialImages(sorted)}
+        editorialImages={editorialImages}
         emptyState={<EmptyShop page={page} hasFilters={Boolean(categorySlug || filter)} />}
       />
 

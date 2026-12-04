@@ -62,7 +62,7 @@ function collectionData(input: CollectionInput, slug: string) {
   return {
     title: toAdminUppercase(input.title),
     slug,
-    description: input.description ? toAdminUppercase(input.description) : null,
+    description: input.description || null,
     isPublished: input.isPublished,
     imageObjectKey: input.imageObjectKey || null,
     imageAltText: input.imageObjectKey && input.imageAltText
@@ -82,9 +82,11 @@ export async function createCollection(input: CollectionInput) {
       validateProductIds(tx, input.productIds),
     ])
 
+    const last = await tx.collection.aggregate({ _max: { position: true } })
     return tx.collection.create({
       data: {
         ...collectionData(input, slug),
+        position: (last._max.position ?? -1) + 1,
         products: input.productIds.length
           ? {
               create: input.productIds.map((productId, position) => ({
@@ -159,4 +161,23 @@ export async function deleteCollections(collectionIds: string[]) {
   return prisma.collection.deleteMany({
     where: { id: { in: collectionIds } },
   })
+}
+
+export async function moveCollection(collectionId: string, direction: "up" | "down") {
+  await assertPermission("collections.manage")
+  const prisma = getPrisma()
+  return prisma.$transaction(async (tx) => {
+    const collections = await tx.collection.findMany({
+      orderBy: [{ position: "asc" }, { id: "asc" }],
+      select: { id: true },
+    })
+    const index = collections.findIndex((collection) => collection.id === collectionId)
+    if (index < 0) throw new Error("Collection not found.")
+    const target = index + (direction === "up" ? -1 : 1)
+    if (target < 0 || target >= collections.length) return
+    ;[collections[index], collections[target]] = [collections[target], collections[index]]
+    for (const [position, collection] of collections.entries()) {
+      await tx.collection.update({ where: { id: collection.id }, data: { position } })
+    }
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 }

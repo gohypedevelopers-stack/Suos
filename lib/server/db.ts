@@ -5,7 +5,7 @@ import { PrismaPg } from "@prisma/adapter-pg"
 import { PrismaClient } from "@/generated/prisma/client"
 import { getDatabaseEnv } from "@/lib/server/env"
 
-const SCHEMA_VERSION = "2026-10-08-v3-notifications-analytics"
+const SCHEMA_VERSION = "2026-12-04-collection-position"
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined

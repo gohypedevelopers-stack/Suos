@@ -7,6 +7,7 @@ import { z } from "zod"
 import {
   createCollection,
   deleteCollections,
+  moveCollection,
   updateCollection,
   updateCollectionPublished,
 } from "@/lib/server/services/collections"
@@ -123,6 +124,19 @@ export async function deleteCollectionsAction(collectionIds: unknown) {
     const deleted = await deleteCollections([...new Set(ids.data)])
     revalidateCollectionPaths()
     return { success: true, count: deleted.count }
+  } catch (error) {
+    return { success: false, message: mutationError(error) }
+  }
+}
+
+export async function moveCollectionAction(collectionId: string, direction: "up" | "down") {
+  const input = z.object({ id: z.string().trim().min(1), direction: z.enum(["up", "down"]) })
+    .safeParse({ id: collectionId, direction })
+  if (!input.success) return { success: false, message: "Invalid collection move." }
+  try {
+    await moveCollection(input.data.id, input.data.direction)
+    revalidateCollectionPaths()
+    return { success: true }
   } catch (error) {
     return { success: false, message: mutationError(error) }
   }

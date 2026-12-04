@@ -5,8 +5,10 @@ import Link from "next/link"
 import { Check, Minus, Plus, X } from "lucide-react"
 
 import { CartOfferProgress } from "@/components/cart/CartOfferProgress"
-import { trendingProducts } from "@/components/product/productData"
-import { CartRecommendationsCarousel } from "@/components/cart/CartRecommendationsCarousel"
+import { useEffect, useRef, useState } from "react"
+
+import { getCartRecommendationsAction } from "@/app/actions/recommendations"
+import { CartRecommendationsCarousel, type CartRecommendation } from "@/components/cart/CartRecommendationsCarousel"
 import {
   Sheet,
   SheetClose,
@@ -18,26 +20,44 @@ import { useCart, type CartItem } from "@/lib/cart-context"
 import { usePageContent } from "@/lib/site-content-context"
 
 
-const recommendations = [
-  {
-    id: trendingProducts[0]?.id || "recommendation-1",
-    slug: trendingProducts[0]?.slug || "product-1",
-    image: trendingProducts[0]?.image || "/images/products/product1.png",
-    alt: trendingProducts[0]?.alt || "Signature Denim",
-  },
-  {
-    id: trendingProducts[1]?.id || "recommendation-2",
-    slug: trendingProducts[1]?.slug || "product-2",
-    image: trendingProducts[1]?.image || "/images/products/product2.png",
-    alt: trendingProducts[1]?.alt || "Denim Jacket",
-  },
-  {
-    id: trendingProducts[2]?.id || "recommendation-3",
-    slug: trendingProducts[2]?.slug || "product-3",
-    image: trendingProducts[2]?.image || "/images/products/product3.png",
-    alt: trendingProducts[2]?.alt || "Tailored Trouser",
-  },
-]
+/**
+ * Real "You May Also Like" for the cart drawer. Refetched whenever the set of
+ * products in the cart changes (adding a size or quantity doesn't count), and
+ * only while the drawer is open. Results are cached per cart.
+ */
+function useCartRecommendations(productIds: string[], enabled: boolean) {
+  const key = Array.from(new Set(productIds)).sort().join(",")
+  const cacheRef = useRef(new Map<string, CartRecommendation[]>())
+  const [items, setItems] = useState<CartRecommendation[]>([])
+  const [loadingKey, setLoadingKey] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!enabled) return
+    const cached = cacheRef.current.get(key)
+    if (cached) {
+      setItems(cached)
+      return
+    }
+
+    let cancelled = false
+    setLoadingKey(key)
+    getCartRecommendationsAction(key ? key.split(",") : [])
+      .then((result) => {
+        cacheRef.current.set(key, result)
+        if (!cancelled) setItems(result)
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingKey((current) => (current === key ? null : current))
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [key, enabled])
+
+  return { items, isLoading: loadingKey === key }
+}
 
 function CartItemRow({ item }: { item: CartItem }) {
   const { removeFromCart, updateQuantity } = useCart()
@@ -132,6 +152,10 @@ type CartSidebarProps = {
 export function CartSidebar({ open, onOpenChange }: CartSidebarProps) {
   const page = usePageContent("cartPage")
   const { cart, totalItems } = useCart()
+  const recommendations = useCartRecommendations(
+    cart.map((item) => item.id),
+    open && page.show("sideRecommendations"),
+  )
 
   const subtotal = cart.reduce((acc, item) => {
     const raw = (item.price || "0").replace(/[^\d.]/g, "")
@@ -201,13 +225,13 @@ export function CartSidebar({ open, onOpenChange }: CartSidebarProps) {
                   <p className="text-[14px] uppercase tracking-[0.04em] text-white/60">
                     {page.text("sidebar", "empty")}
                   </p>
-                  <button
-                    type="button"
+                  <Link
+                    href="/shop"
                     onClick={() => onOpenChange(false)}
                     className="mt-5 inline-flex h-11 items-center border border-white px-6 text-[14px] uppercase tracking-[0.04em] text-white transition-colors hover:bg-white hover:text-black cursor-pointer"
                   >
                     Continue Shopping
-                  </button>
+                  </Link>
                 </div>
               )}
             </div>
@@ -225,7 +249,7 @@ export function CartSidebar({ open, onOpenChange }: CartSidebarProps) {
             {/* Recommendations (You May Also Like) in scroll body */}
             {page.show("sideRecommendations") ? (
               <div className="border-t border-white/10 px-6 py-6">
-                <CartRecommendationsCarousel items={recommendations} />
+                <CartRecommendationsCarousel items={recommendations.items} isLoading={recommendations.isLoading} />
               </div>
             ) : null}
           </div>

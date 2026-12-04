@@ -231,6 +231,14 @@ export const PAGE_DEFS = {
     label: "Shop",
     description: "The /shop page (all products, new arrivals, bestsellers).",
     sections: [
+      { id: "hero", label: "Top banner", hint: "The full-width campaign banner at the top of the Shop page, above the products. Leave a text field empty to hide it.", hideable: true, fields: [
+        image("src", "Image", "", "Leave empty to use a collection's image. Full width, about 2880 × 1400 px (landscape)."),
+        image("mobileSrc", "Image on phones (optional)", "", "Portrait, about 1080 × 1350 px. Leave empty to use the image above."),
+        text("alt", "Image description (alt text)", "SUOS campaign"),
+        text("heading", "Heading", "Never out of character"),
+        text("button", "Button text", "Watch the campaign"),
+        text("href", "Button link", "/collections", "e.g. /collections/originals."),
+      ] },
       { id: "banner", label: "Bottom banner", hint: "The full-width photo at the bottom of the Shop page, above the footer.", hideable: true, fields: [
         image("src", "Image", "", "Leave empty to use a collection's image. Full width, about 2880 × 1400 px."),
         text("alt", "Image description (alt text)", "SUOS"),
@@ -277,10 +285,18 @@ export const PAGE_KEYS = Object.keys(PAGE_DEFS) as PageKey[]
 
 /** What's stored: only edited values; everything else uses the defaults above. */
 export type StoredPageContent = {
+  gridImages?: { mode: "automatic" | "manual" | "hidden"; items: { productId: string; src: string }[] }
   sections: Record<string, { visible?: boolean; fields?: Record<string, string> }>
 }
 
 export const storedPageContentSchema = z.object({
+  gridImages: z.object({
+    mode: z.enum(["automatic", "manual", "hidden"]),
+    items: z.array(z.object({
+      productId: z.string().trim().min(1),
+      src: z.string().trim().max(2000).refine((value) => value.startsWith("/") || /^https?:\/\//.test(value), "Choose a product photo."),
+    })).max(6),
+  }).optional(),
   sections: z
     .record(
       z.string().max(40),

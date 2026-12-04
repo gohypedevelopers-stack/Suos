@@ -1,6 +1,8 @@
 import type { ReactNode } from "react"
 
-import { CollectionGrid, type EditorialImage } from "@/components/collection/CollectionGrid"
+import { type EditorialImage } from "@/components/collection/CollectionGrid"
+import { FilteredGrid } from "@/components/collection/FilteredListing"
+import { ProductFiltersProvider } from "@/components/collection/ProductFiltersContext"
 import { CollectionHeader } from "@/components/collection/CollectionHeader"
 import type { SortValue } from "@/components/collection/productSort"
 import type { ProductCard } from "@/components/home/TrendingSection"
@@ -9,6 +11,7 @@ import type { ProductCard } from "@/components/home/TrendingSection"
 export function ProductListing({
   id,
   title,
+  mobileLabel,
   description,
   products,
   sort,
@@ -17,6 +20,8 @@ export function ProductListing({
 }: {
   id?: string
   title: string
+  /** Phone toolbar label (Figma: "All Items"); defaults to the title. */
+  mobileLabel?: string
   description?: string | null
   products: ProductCard[]
   sort?: SortValue
@@ -24,29 +29,28 @@ export function ProductListing({
   emptyState?: ReactNode
 }) {
   return (
-    <section id={id} className="w-full scroll-mt-24 bg-white pb-14 pt-8 text-black sm:pb-16 md:pt-10">
-      <div className="px-4 sm:px-6 lg:px-8">
-        <CollectionHeader
-          title={title}
-          description={description}
-          itemCount={products.length}
-          sort={sort}
-        />
-      </div>
-
-      <div className="mt-6 px-4 sm:mt-8 sm:px-6 lg:px-8">
-        {products.length > 0 ? (
-          <CollectionGrid
-            // Remount on sort change so pagination resets.
-            key={sort ?? "featured"}
-            products={products}
-            editorialImages={editorialImages}
+    <ProductFiltersProvider products={products}>
+      <section id={id} className="w-full scroll-mt-24 bg-white pb-14 pt-8 text-black sm:pb-16 md:pt-10">
+        <div className="px-4 sm:px-6 lg:px-8">
+          <CollectionHeader
+            title={title}
+            mobileLabel={mobileLabel}
+            description={description}
+            itemCount={products.length}
+            sort={sort}
           />
-        ) : (
-          emptyState
-        )}
-      </div>
-    </section>
+        </div>
+
+        <div className="mt-6 px-4 sm:mt-8 sm:px-6 lg:px-8">
+          <FilteredGrid
+            products={products}
+            sortKey={sort ?? "featured"}
+            editorialImages={editorialImages}
+            emptyState={emptyState}
+          />
+        </div>
+      </section>
+    </ProductFiltersProvider>
   )
 }
 

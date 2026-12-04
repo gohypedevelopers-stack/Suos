@@ -30,6 +30,10 @@ export type ProductCard = {
   category?: { name: string; slug: string } | null
   /** Short name set in the admin (e.g. "Faded Years"); preferred over the category for labels. */
   lineName?: string | null
+  /** The product's real sizes (no placeholder sizes), for collection filters. */
+  filterSizes?: string[]
+  /** The product's colour names in capitals (e.g. "BLUE"), for collection filters. */
+  filterColors?: string[]
 }
 
 /** Price, sale and subtitle text shown under a product card (also used by grid captions). */
@@ -125,20 +129,6 @@ export function ProductCardView({
   const [selectedSize, setSelectedSize] = useState<string | null>(null)
   const [quickViewOpen, setQuickViewOpen] = useState(false)
 
-  const indicatorCount = Math.min(6, gallery.length)
-  const activeIndicatorIndex =
-    indicatorCount <= 1
-      ? 0
-      : gallery.length <= 3
-      ? activeImageIndex
-      : Math.min(
-          indicatorCount - 1,
-          Math.max(
-            0,
-            Math.round((activeImageIndex / (gallery.length - 1)) * (indicatorCount - 1))
-          )
-        )
-  
   const { isInWishlist, toggleWishlist, setIsSidebarOpen } = useWishlist()
   const { addToCart, setIsCartOpen } = useCart()
   
@@ -163,7 +153,7 @@ export function ProductCardView({
   }
 
   // Hover shows only the second image (the admin's "card hover image" is
-  // placed second); the arrows and indicator bars still reach the rest.
+  // placed second); the arrows still reach the rest.
   const { productPage } = useSiteContent()
   const handleMouseEnter = () => {
     if (!productPage.showSecondImageOnHover || gallery.length <= 1 || arrowNavRef.current) return
@@ -444,45 +434,6 @@ export function ProductCardView({
               className={cn("pointer-events-auto absolute top-1/2 -translate-y-1/2 md:right-2 md:flex md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100", isCompact ? "right-0 flex max-md:[&_svg]:size-3.5" : "right-2 hidden")}
             />
           </>
-        )}
-
-        {/* Gallery indicator bars, one per image (max 6), styled like the client reference */}
-        {indicatorCount > 1 && (
-          <div className="pointer-events-auto absolute inset-x-0 bottom-2 sm:bottom-3 z-20 hidden items-center justify-center gap-0 px-2 drop-shadow-[0_0_2px_rgba(0,0,0,0.6)] md:flex">
-            {Array.from({ length: indicatorCount }).map((_, dashIdx) => {
-              const targetImageIndex = Math.round(
-                (dashIdx / (indicatorCount - 1)) * (gallery.length - 1)
-              )
-
-              return (
-                <button
-                  key={dashIdx}
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    changeImage(targetImageIndex)
-                  }}
-                  onMouseEnter={(e) => {
-                    e.stopPropagation()
-                    changeImage(targetImageIndex)
-                  }}
-                  className="group/ind flex items-center justify-center py-2 px-1 cursor-pointer"
-                  aria-label={`Show image ${dashIdx + 1}`}
-                  aria-current={dashIdx === activeIndicatorIndex ? "true" : undefined}
-                >
-                  <span
-                    className={cn(
-                      "block h-[3px] w-6 lg:w-8 transition-colors duration-200",
-                      dashIdx === activeIndicatorIndex
-                        ? "bg-white"
-                        : "bg-white/70 group-hover/ind:bg-white"
-                    )}
-                  />
-                </button>
-              )
-            })}
-          </div>
         )}
 
       </div>

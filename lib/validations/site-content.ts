@@ -103,6 +103,10 @@ export const siteContentSchemas = {
         .default(() => structuredClone(DEFAULT_SITE_CONTENT.navigation.cards)),
       bestsellersHref: navHref.default(DEFAULT_SITE_CONTENT.navigation.bestsellersHref),
       collectionsLabel: shortText.min(1).default(DEFAULT_SITE_CONTENT.navigation.collectionsLabel),
+      trendingSearches: z
+        .array(z.string().trim().min(1).max(40))
+        .max(8)
+        .default(() => []),
     }),
   ),
   launchOffer: z.object({

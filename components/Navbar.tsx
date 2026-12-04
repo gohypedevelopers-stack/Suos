@@ -375,7 +375,8 @@ export function Navbar({
   const collectionsLeftCard = navCards[0]
   const collectionsRightCards = navCards.slice(1, 3)
   const menCards = navCards.length > 2 ? navCards.slice(1, 3) : navCards.slice(0, 2)
-  const isOverlay = pathname === "/"
+  // See-through navbar over a full-bleed hero: homepage and collection pages.
+  const isOverlay = pathname === "/" || Boolean(pathname?.startsWith("/collections/"))
   const { wishlist, isLoaded, setIsSidebarOpen } = useWishlist()
   const { isCartOpen, setIsCartOpen, totalItems } = useCart()
   const { data: session } = authClient.useSession()
@@ -406,7 +407,7 @@ export function Navbar({
   const isLightSurface = !isHeroTransparent
   const tone: "dark" | "light" = isLightSurface ? "dark" : "light"
   // Product page on phones: see-through over the gallery until the visitor
-  // scrolls, then white with a black bottom border (Figma).
+  // scrolls (black logo/icons so they read on light product photos), then white.
   const isProductPage = Boolean(pathname?.startsWith("/products/"))
   const isPhoneOverlay = isProductPage && !isScrolled && !mobileMenuOpen && !searchOpen
   const isWishlistOpen = activeMenu === "wishlist"
@@ -582,12 +583,11 @@ export function Navbar({
         isInteractiveSurface
           ? "!bg-white text-black border-transparent shadow-none"
           : isLightSurface
-            ? "!bg-white text-black border-black/10 shadow-[0_1px_0_rgba(0,0,0,0.08)]"
+            ? "!bg-white text-black border-transparent shadow-none"
             : "!bg-transparent text-white border-transparent shadow-none",
         isScrolled && "is-scrolled",
         isPhoneOverlay &&
-          "max-md:!border-transparent max-md:!bg-transparent max-md:!text-white max-md:!shadow-none",
-        isProductPage && !isPhoneOverlay && "max-md:!border-black max-md:!shadow-none",
+          "max-md:!border-transparent max-md:!bg-transparent max-md:!text-black max-md:!shadow-none",
         className
       )}
     >
@@ -748,8 +748,7 @@ export function Navbar({
               priority
               className={cn(
                 "block h-auto w-[4.25rem] max-w-none transition-[filter,opacity] duration-300 ease-out",
-                isOverlay && !isLightSurface && "invert",
-                isPhoneOverlay && "max-md:invert"
+                isOverlay && !isLightSurface && "invert"
               )}
             />
           </Link>

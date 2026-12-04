@@ -1,12 +1,13 @@
 import Image from "next/image"
 import type { CSSProperties } from "react"
 
+import { SoundVideo } from "@/components/SoundVideo"
 import { isVideoMedia } from "@/lib/banner-media"
 import { cn } from "@/lib/utils"
 
 /**
  * Drop-in for a filling `next/image` in banners: an image as before, or a
- * muted, looping, inline video when the uploaded file is an MP4 / WebM. Every
+ * muted, looping, inline video (with an unmute button) when the uploaded file is an MP4 / WebM. Every
  * banner slot can therefore take either.
  */
 export function BannerMedia({
@@ -30,14 +31,10 @@ export function BannerMedia({
 }) {
   if (isVideoMedia(src)) {
     return (
-      <video
+      <SoundVideo
         src={src}
-        autoPlay
-        muted
-        loop
-        playsInline
         preload={priority ? "auto" : "metadata"}
-        aria-label={alt}
+        ariaLabel={alt}
         draggable={draggable}
         className={cn("absolute inset-0 h-full w-full object-cover", className)}
         style={style}

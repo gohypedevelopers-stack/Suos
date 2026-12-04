@@ -306,7 +306,10 @@ export function CollectionEditor({
   const imageInputRef = useRef<HTMLInputElement>(null)
   const isNew = !collection
   const [title, setTitle] = useState(toAdminUppercase(collection?.title ?? ""))
-  const [description, setDescription] = useState(toAdminUppercase(collection?.description ?? ""))
+  const [description, setDescription] = useState(collection?.description ?? "")
+  const [shopHeading, setShopHeading] = useState(collection?.pageContent.shopBlock?.heading ?? "")
+  const [shopButtonText, setShopButtonText] = useState(collection?.pageContent.shopBlock?.buttonText ?? "")
+  const [shopButtonLink, setShopButtonLink] = useState(collection?.pageContent.shopBlock?.buttonLink ?? "")
   const [slug, setSlug] = useState(collection?.slug ?? "")
   const [isCustomSlug, setIsCustomSlug] = useState(Boolean(collection?.slug))
   const [isPublished, setIsPublished] = useState(collection?.isPublished ?? false)
@@ -396,6 +399,7 @@ export function CollectionEditor({
         imageObjectKey: image?.objectKey ?? null,
         imageAltText: image ? imageAltText || null : null,
         pageContent: {
+          shopBlock: { heading: shopHeading, buttonText: shopButtonText, buttonLink: shopButtonLink },
           editorialImages: editorialImages.map(({ objectKey, alt, href, caption }) => ({ objectKey, alt, href, caption })),
           banner: banner ? { objectKey: banner.objectKey, alt: banner.alt, href: banner.href, caption: "" } : null,
         },
@@ -472,13 +476,22 @@ export function CollectionEditor({
                   {fieldErrors.title ? <span id="collection-title-error" className="text-xs text-red-600">{fieldErrors.title[0]}</span> : null}
                 </label>
 
+                <fieldset className="grid gap-4 rounded-lg border border-black/15 p-4">
+                  <legend className="px-1 text-sm font-semibold">Shop collection block</legend>
+                  <p className="text-xs text-black/55">Edit the heading, description and button below this collection’s photos on the Collections page. Empty fields use the defaults shown.</p>
+                  <label className="grid gap-1.5 text-sm text-black/75">
+                    Heading
+                    <input value={shopHeading} onChange={(event) => { setShopHeading(event.target.value); markChanged() }} maxLength={180} placeholder={`Shop ${title || "[collection name]"} Collection`} className="h-10 rounded-lg border border-black/25 px-3 outline-none focus:border-black" />
+                  </label>
                 <label className="grid gap-1.5 text-sm text-black/75" htmlFor="collection-description">
-                  <span>Description</span>
+                  <span>Storefront collection description</span>
+                  <span id="collection-description-help" className="text-xs text-black/55">Shown below “Shop {title || "[collection name]"} Collection” on the Collections page. Leave empty to use the default denim description.</span>
                   <textarea
                     id="collection-description"
+                    aria-describedby="collection-description-help"
                     value={description}
                     onChange={(event) => {
-                      setDescription(toAdminUppercase(event.target.value))
+                      setDescription(event.target.value)
                       markChanged()
                     }}
                     rows={6}
@@ -488,6 +501,17 @@ export function CollectionEditor({
                   />
                   <span className="text-right text-xs text-black/45">{description.length}/2000</span>
                 </label>
+                  <label className="grid gap-1.5 text-sm text-black/75">
+                    Button text
+                    <input value={shopButtonText} onChange={(event) => { setShopButtonText(event.target.value); markChanged() }} maxLength={80} placeholder="Shop now" className="h-10 rounded-lg border border-black/25 px-3 outline-none focus:border-black" />
+                  </label>
+                  <label className="grid gap-1.5 text-sm text-black/75">
+                    Button link
+                    <input value={shopButtonLink} onChange={(event) => { setShopButtonLink(event.target.value); markChanged() }} maxLength={500} placeholder={`/collections/${slug || "collection-slug"}`} className="h-10 rounded-lg border border-black/25 px-3 outline-none focus:border-black" />
+                    <span className="text-xs text-black/55">Use a site path or https:// URL. Leave empty to link to this collection.</span>
+                  </label>
+                  {fieldErrors.pageContent ? <p className="text-xs text-red-600">{fieldErrors.pageContent[0]}</p> : null}
+                </fieldset>
 
                 <div className="grid gap-1.5 text-sm text-black/75">
                   <span>Collection image</span>

@@ -1,6 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 
+import { SoundVideo } from "@/components/SoundVideo"
 import { bannerFocusProps, isVideoMedia } from "@/lib/banner-media"
 import type { HomeBannerSectionItem } from "@/lib/server/dal/banners"
 import { cn } from "@/lib/utils"
@@ -22,14 +23,10 @@ function BannerMedia({
 }) {
   if (isVideoMedia(src)) {
     return (
-      <video
+      <SoundVideo
         src={src}
-        autoPlay
-        muted
-        loop
-        playsInline
         preload="auto"
-        aria-label={alt}
+        ariaLabel={alt}
         className={cn("absolute inset-0 h-full w-full object-cover object-center", className, focus.className)}
         style={focus.style}
       />
@@ -57,11 +54,13 @@ export function FullWidthBanner({
   fallbackSrc,
   defaultAlt,
   className,
+  animateOnScroll = true,
 }: {
   banner: HomeBannerSectionItem
   fallbackSrc: string
   defaultAlt: string
   className?: string
+  animateOnScroll?: boolean
 }) {
   const desktopSrc = banner.desktopImageUrl || fallbackSrc
   const alt = banner.title || defaultAlt
@@ -69,7 +68,7 @@ export function FullWidthBanner({
   const focus = bannerFocusProps(banner.desktopFocus, banner.mobileFocus)
 
   const content = (
-    <section data-unfold className={cn("hover-zoom group/banner relative w-full overflow-hidden bg-black", className)}>
+    <section data-unfold={animateOnScroll ? "" : undefined} className={cn("group/banner relative w-full overflow-hidden bg-black", animateOnScroll && "hover-zoom", className)}>
       {banner.mobileImageUrl ? (
         <>
           <div className="absolute inset-0 sm:hidden">

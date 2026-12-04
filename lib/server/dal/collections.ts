@@ -3,7 +3,7 @@ import "server-only"
 import { formatRupees } from "@/lib/utils"
 import { requirePermission } from "@/lib/server/dal/auth"
 import { getPrisma } from "@/lib/server/db"
-import { parseCollectionPageContent, type CollectionPageImage } from "@/lib/validations/collection"
+import { parseCollectionPageContent, type CollectionPageImage, type CollectionPageContent } from "@/lib/validations/collection"
 
 function imageUrl(objectKey: string | null) {
   if (!objectKey) return null
@@ -54,6 +54,7 @@ export type AdminCollectionEditor = {
   isPublished: boolean
   image: { objectKey: string; url: string | null; altText: string | null } | null
   pageContent: {
+    shopBlock: CollectionPageContent["shopBlock"]
     editorialImages: AdminCollectionPageImage[]
     banner: AdminCollectionPageImage | null
   }
@@ -88,7 +89,7 @@ export async function listCollectionsForAdmin(): Promise<
   await requirePermission("collections.view")
   const prisma = getPrisma()
   const collections = await prisma.collection.findMany({
-    orderBy: { updatedAt: "desc" },
+    orderBy: [{ position: "asc" }, { id: "asc" }],
     select: {
       id: true,
       title: true,
@@ -205,6 +206,7 @@ export async function getCollectionForAdmin(
     pageContent: (() => {
       const content = parseCollectionPageContent(collection.pageContent)
       return {
+        shopBlock: content.shopBlock,
         editorialImages: content.editorialImages.map(withUrl),
         banner: content.banner ? withUrl(content.banner) : null,
       }
@@ -217,7 +219,7 @@ export async function listPublishedCollections() {
   const prisma = getPrisma()
   const collections = await prisma.collection.findMany({
     where: { isPublished: true },
-    orderBy: { updatedAt: "desc" },
+    orderBy: [{ position: "asc" }, { id: "asc" }],
     select: {
       id: true,
       title: true,
@@ -320,6 +322,25 @@ export async function getPublishedCollectionBySlug(slug: string) {
         })
       ))
 
+      // Colour names for the collection filters (e.g. "BLUE").
+      const colorNames = Array.from(new Set(
+        product.variants.flatMap(v => {
+          const opts = (v.optionValues && typeof v.optionValues === "object" && !Array.isArray(v.optionValues))
+            ? (v.optionValues as Record<string, unknown>)
+            : {}
+          const colorOpt = opts["Color"] || opts["color"]
+          if (typeof colorOpt === "object" && colorOpt !== null) {
+            const named = colorOpt as { name?: unknown; label?: unknown }
+            const name = String(named.name ?? named.label ?? "").trim()
+            return name ? [name.toUpperCase()] : []
+          }
+          if (typeof colorOpt === "string") {
+            return colorOpt.split(",").map(c => c.trim().toUpperCase()).filter(Boolean)
+          }
+          return []
+        })
+      ))
+
       const image = product.images[0]
       const gallery = product.images.map(img => imageUrl(img.objectKey)).filter((url): url is string => url !== null)
       const badge = product.tags.find(t => 
@@ -340,6 +361,9 @@ export async function getPublishedCollectionBySlug(slug: string) {
         gallery: gallery.length > 0 ? gallery : (image ? [imageUrl(image.objectKey) ?? ""] : []),
         sizes: sizes.length > 0 ? sizes : ["28", "32", "36", "42"],
         swatches: swatches.length > 0 ? swatches : ["#171717"],
+        // Real values only (no placeholders), for the collection filters.
+        filterSizes: sizes,
+        filterColors: colorNames,
         badge,
       }
     })
@@ -370,6 +394,7 @@ export async function getPublishedCollectionBySlug(slug: string) {
 }
 
 export type PublishedCollectionWithImages = {
+  shopBlock: CollectionPageContent["shopBlock"]
   id: string
   title: string
   slug: string
@@ -391,8 +416,9 @@ export async function listPublishedCollectionsWithImages(
   const prisma = getPrisma()
   const collections = await prisma.collection.findMany({
     where: { isPublished: true },
-    orderBy: { updatedAt: "desc" },
+    orderBy: [{ position: "asc" }, { id: "asc" }],
     select: {
+      pageContent: true,
       id: true,
       title: true,
       slug: true,
@@ -447,6 +473,7 @@ export async function listPublishedCollectionsWithImages(
     }
 
     return {
+      shopBlock: parseCollectionPageContent(collection.pageContent).shopBlock,
       id: collection.id,
       title: collection.title,
       slug: collection.slug,

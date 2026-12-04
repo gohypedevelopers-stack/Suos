@@ -13,7 +13,8 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet"
-import { searchCatalogAction } from "@/app/actions/search"
+import { getTrendingSearchesAction, searchCatalogAction } from "@/app/actions/search"
+import { useSiteContent } from "@/lib/site-content-context"
 import type { SearchResponse } from "@/lib/server/dal/search"
 
 type SearchSidebarProps = {
@@ -21,14 +22,38 @@ type SearchSidebarProps = {
   onOpenChange: (open: boolean) => void
 }
 
-const trendingSearches = [
-  "DENIM",
-  "BOOTCUT",
-  "STRAIGHT LEG",
-  "OVERSIZED",
-  "JACKET",
-  "BLACK",
-]
+// Automatic trending terms, loaded once per page visit.
+let autoTrendingPromise: Promise<string[]> | null = null
+function loadAutoTrending() {
+  autoTrendingPromise ??= getTrendingSearchesAction().catch(() => {
+    autoTrendingPromise = null
+    return []
+  })
+  return autoTrendingPromise
+}
+
+/**
+ * "Trending searches" chips: the list set in Website content → Navigation
+ * menu, or (when that is empty) the most searched terms that found products.
+ */
+function useTrendingSearches(open: boolean) {
+  const { navigation } = useSiteContent()
+  const manual = navigation.trendingSearches ?? []
+  const [auto, setAuto] = useState<string[]>([])
+
+  useEffect(() => {
+    if (!open || manual.length > 0) return
+    let cancelled = false
+    loadAutoTrending().then((terms) => {
+      if (!cancelled) setAuto(terms)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [open, manual.length])
+
+  return manual.length > 0 ? manual : auto
+}
 
 const STORAGE_KEY = "suos-recent-searches"
 
@@ -39,6 +64,7 @@ export function SearchSidebar({ open, onOpenChange }: SearchSidebarProps) {
   const [recentSearches, setRecentSearches] = useState<string[]>([])
   const [isPending, startTransition] = useTransition()
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const trendingSearches = useTrendingSearches(open)
 
   // Load recent searches from localStorage on mount
   useEffect(() => {
@@ -395,7 +421,8 @@ export function SearchSidebar({ open, onOpenChange }: SearchSidebarProps) {
                   </div>
                 )}
 
-                {/* Trending Searches */}
+                {/* Trending Searches (hidden when there are none yet) */}
+                {trendingSearches.length > 0 ? (
                 <div>
                   <p className="text-[12px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-white/50">
                     Trending Searches
@@ -413,6 +440,7 @@ export function SearchSidebar({ open, onOpenChange }: SearchSidebarProps) {
                     ))}
                   </div>
                 </div>
+                ) : null}
 
                 {/* Quick Links */}
                 <div>

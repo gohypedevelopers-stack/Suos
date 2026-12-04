@@ -17,6 +17,7 @@ const STOREFRONT_PATHS = [
   "/returns-policy",
   "/size-guide",
   "/collections",
+  "/shop",
   "/products/[slug]",
   "/dashboard/content",
 ]
