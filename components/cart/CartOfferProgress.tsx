@@ -1,16 +1,37 @@
 "use client"
 
+import { useEffect, useState } from "react"
+
+import { getCartOfferMilestonesAction } from "@/app/actions/discounts"
 import { useCart } from "@/lib/cart-context"
 import { cn } from "@/lib/utils"
+import type { CartOfferMilestone } from "@/lib/server/dal/discounts"
 
-const offerMilestones = [
-  { amount: 4500, label: "SHOP ₹4500", positionPercent: 27.5 },
-  { amount: 12000, label: "SHOP ₹12000", positionPercent: 64.5 },
-  { amount: 15000, label: "SHOP ₹15000", positionPercent: 90.5 },
-] as const
+const fallbackMilestones: CartOfferMilestone[] = [
+  { amount: 4500, label: "SHOP ₹4,500", reward: "10% OFF" },
+  { amount: 12000, label: "SHOP ₹12,000", reward: "15% OFF" },
+  { amount: 15000, label: "SHOP ₹15,000", reward: "VIP PRIVILEGE" },
+]
+
+function computePositions(milestones: CartOfferMilestone[]) {
+  const count = milestones.length
+  if (count === 0) return []
+  if (count === 1) return [50]
+  return milestones.map((_, i) => 15 + (i / (count - 1)) * 75)
+}
 
 export function CartOfferProgress() {
   const { cart } = useCart()
+  const [milestones, setMilestones] = useState<CartOfferMilestone[]>(fallbackMilestones)
+
+  useEffect(() => {
+    getCartOfferMilestonesAction().then((result) => {
+      if (result.length > 0) setMilestones(result)
+    })
+  }, [])
+
+  const positions = computePositions(milestones)
+  const maxPos = positions.length > 0 ? positions[positions.length - 1] : 90
 
   const subtotal = cart.reduce((acc, item) => {
     const raw = (item.price || "0").replace(/[^\d.]/g, "")
@@ -18,28 +39,29 @@ export function CartOfferProgress() {
     return acc + num * (item.quantity || 1)
   }, 0)
 
-  // Calculate dynamic progress line width & message
   let fillPercent = 0
   let headlineText = ""
 
-  if (subtotal <= 0) {
-    fillPercent = 0
-    headlineText = "SHOP FOR ₹4,500 TO GET 10% OFF"
-  } else if (subtotal < 4500) {
-    fillPercent = (subtotal / 4500) * 27.5
-    const remaining = 4500 - subtotal
-    headlineText = `SHOP FOR ₹${remaining.toLocaleString("en-IN")} TO GET 10% OFF`
-  } else if (subtotal < 12000) {
-    fillPercent = 27.5 + ((subtotal - 4500) / (12000 - 4500)) * (64.5 - 27.5)
-    const remaining = 12000 - subtotal
-    headlineText = `SHOP FOR ₹${remaining.toLocaleString("en-IN")} TO GET 15% OFF`
-  } else if (subtotal < 15000) {
-    fillPercent = 64.5 + ((subtotal - 12000) / (15000 - 12000)) * (90.5 - 64.5)
-    const remaining = 15000 - subtotal
-    headlineText = `SHOP FOR ₹${remaining.toLocaleString("en-IN")} FOR VIP PRIVILEGE`
+  if (milestones.length === 0) {
+    headlineText = "ADD ITEMS TO YOUR CART"
   } else {
-    fillPercent = 90.5
-    headlineText = "YOU'VE UNLOCKED ALL PRIVILEGES!"
+    const nextMilestone = milestones.find((m) => subtotal < m.amount)
+
+    if (!nextMilestone) {
+      fillPercent = maxPos
+      headlineText = "YOU'VE UNLOCKED ALL PRIVILEGES!"
+    } else {
+      const idx = milestones.indexOf(nextMilestone)
+      const prevAmount = idx > 0 ? milestones[idx - 1].amount : 0
+      const prevPos = idx > 0 ? positions[idx - 1] : 0
+      const range = nextMilestone.amount - prevAmount
+      const posRange = positions[idx] - prevPos
+      const progress = Math.max(0, subtotal - prevAmount)
+      fillPercent = prevPos + (progress / range) * posRange
+
+      const remaining = nextMilestone.amount - subtotal
+      headlineText = `SHOP FOR ₹${remaining.toLocaleString("en-IN")} TO GET ${nextMilestone.reward}`
+    }
   }
 
   return (
@@ -49,19 +71,22 @@ export function CartOfferProgress() {
       </h2>
 
       <div className="relative mt-6 h-[4rem]">
-        <div className="absolute left-0 top-[0.875rem] h-px w-[90.5%] bg-white/30" />
+        <div
+          className="absolute left-0 top-[0.875rem] h-px bg-white/30"
+          style={{ width: `${maxPos}%` }}
+        />
         <div
           className="absolute left-0 top-[0.875rem] h-px bg-white transition-all duration-300 ease-out"
-          style={{ width: `${Math.min(90.5, fillPercent)}%` }}
+          style={{ width: `${Math.min(maxPos, fillPercent)}%` }}
         />
 
-        {offerMilestones.map((item) => {
+        {milestones.map((item, i) => {
           const isReached = subtotal >= item.amount
           return (
             <div
-              key={item.label}
+              key={item.amount}
               className="absolute top-[0.875rem] -translate-x-1/2 -translate-y-1/2"
-              style={{ left: `${item.positionPercent}%` }}
+              style={{ left: `${positions[i]}%` }}
             >
               <span
                 className={cn(

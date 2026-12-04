@@ -228,6 +228,58 @@ export async function listStorefrontOffers(limit = 3, codes: string[] = []): Pro
   }
 }
 
+export type CartOfferMilestone = {
+  amount: number
+  label: string
+  reward: string
+  discountCode?: string | null
+}
+
+export async function listCartOfferMilestones(): Promise<CartOfferMilestone[]> {
+  try {
+    const now = new Date()
+    const discounts = await getPrisma().discount.findMany({
+      where: {
+        status: "ACTIVE",
+        method: "AUTOMATIC",
+        type: { in: ["ORDER", "PRODUCT"] },
+        minimumType: "AMOUNT",
+        minimumAmount: { not: null },
+        startsAt: { lte: now },
+        OR: [{ endsAt: null }, { endsAt: { gt: now } }],
+      },
+      orderBy: { minimumAmount: "asc" },
+      take: 5,
+      select: {
+        title: true,
+        valueType: true,
+        value: true,
+        minimumAmount: true,
+      },
+    })
+
+    return discounts
+      .filter((d) => d.minimumAmount)
+      .map((d) => {
+        const amount = Number(d.minimumAmount)
+        const value = d.value ? Number(d.value) : 0
+        const reward =
+          d.valueType === "PERCENTAGE"
+            ? `${value}% OFF`
+            : d.valueType === "FIXED"
+              ? `₹${Math.round(value).toLocaleString("en-IN")} OFF`
+              : d.title.toUpperCase()
+        return {
+          amount,
+          label: `SHOP ₹${Math.round(amount).toLocaleString("en-IN")}`,
+          reward,
+        }
+      })
+  } catch {
+    return []
+  }
+}
+
 export type AdminDiscountCodeOption = { code: string; title: string; isActive: boolean }
 
 /** Coupon codes for the product page's offer picker. */

@@ -28,6 +28,7 @@ import {
   confirmRazorpayOrderAction,
   validatePromoCodeAction,
 } from "@/app/actions/checkout"
+import { getAutoApplyDiscountCodeAction } from "@/app/actions/discounts"
 import { automaticDiscountFor } from "@/lib/checkout-rules"
 import { loadRazorpayCheckoutScript } from "@/lib/razorpay-client"
 import { getSessionId, track } from "@/lib/analytics-client"
@@ -654,8 +655,23 @@ export function CheckoutPage() {
 
   const handleRemovePromo = () => {
     setAppliedPromo(null)
+    setAutoAppliedCode(null)
     toast.info("Coupon removed.")
   }
+
+  const [autoAppliedCode, setAutoAppliedCode] = useState<string | null>(null)
+  useEffect(() => {
+    if (appliedPromo || subtotal <= 0) return
+    let cancelled = false
+    getAutoApplyDiscountCodeAction(subtotal).then(async (code) => {
+      if (cancelled || !code) return
+      const res = await validatePromoCodeAction(code, subtotal, totalQuantity)
+      if (cancelled || !res.success) return
+      setAppliedPromo(res)
+      setAutoAppliedCode(code)
+    })
+    return () => { cancelled = true }
+  }, [subtotal, totalQuantity, appliedPromo])
 
   const handleContinueToPayment = (e: React.FormEvent) => {
     e.preventDefault()

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ChevronRight, PackageOpen, Tag, Truck } from "lucide-react"
+import { ChevronRight, PackageOpen, SlidersHorizontal, Tag, Truck } from "lucide-react"
 
 import {
   Dialog,
@@ -34,6 +34,11 @@ const discountTypes = [
     description: "Offer free shipping on an order",
     icon: Truck,
   },
+  {
+    title: "Cart offer bar",
+    description: "Edit the cart progress bar milestones and text",
+    icon: SlidersHorizontal,
+  },
 ]
 
 const discountTypeRoutes: Record<string, string> = {
@@ -41,6 +46,7 @@ const discountTypeRoutes: Record<string, string> = {
   "Buy X get Y": "/dashboard/discounts/buy-x-get-y",
   "Amount off order": "/dashboard/discounts/amount-off-order",
   "Free shipping": "/dashboard/discounts/free-shipping",
+  "Cart offer bar": "/dashboard/discounts/cart-offer-bar",
 }
 
 export function CreateDiscountDialog() {

@@ -62,6 +62,31 @@ function SelectableList({
   )
 }
 
+function CartOfferPreview({ amount, reward }: { amount: number; reward: string }) {
+  const label = `SHOP ₹${Math.round(amount).toLocaleString("en-IN")}`
+  const headline = `SHOP FOR ₹${Math.round(amount).toLocaleString("en-IN")} TO GET ${reward}`
+
+  return (
+    <div className="overflow-hidden rounded-lg bg-black px-4 py-4 text-center">
+      <p className="text-[11px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-white sm:text-[12px]">
+        {headline}
+      </p>
+      <div className="relative mt-4 h-[3rem]">
+        <div className="absolute left-[10%] top-[0.75rem] h-px w-[80%] bg-white/30" />
+        <div
+          className="absolute top-[0.75rem] -translate-x-1/2 -translate-y-1/2"
+          style={{ left: "50%" }}
+        >
+          <span className="block size-3.5 rounded-full border-[1.5px] border-white bg-black" />
+          <span className="absolute left-1/2 top-[1.2rem] -translate-x-1/2 whitespace-nowrap text-[10px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-white/60">
+            {label}
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function DiscountEditor({
   type,
   products,
@@ -227,6 +252,27 @@ export function DiscountEditor({
           <aside className="space-y-4">
             <Card title="Discount summary"><div className="space-y-4 text-sm"><div><p className="font-semibold">{title || "Untitled discount"}</p><p className="mt-1 text-black/60">{method === "CODE" ? code || "No code yet" : "Automatic discount"}</p></div><div className="border-t border-black/10 pt-4"><p className="font-medium">Type</p><p className="mt-1 text-black/60">{typeTitle(type)}</p></div><div className="border-t border-black/10 pt-4"><p className="font-medium">Availability</p><label className="mt-2 flex items-center justify-between gap-3"><span className="text-black/60">Active</span><input type="checkbox" checked={active} onChange={(event) => setActive(event.target.checked)} className="size-4 accent-black" /></label></div><div className="border-t border-black/10 pt-4"><p className="font-medium">Eligibility</p><p className="mt-1 text-black/60">All customers</p></div></div></Card>
             <Card title="Before you save"><p className="text-xs leading-5 text-black/60">Discounts are validated for unique codes, eligible catalog targets, values, dates, and usage limits before they are stored.</p></Card>
+            {method === "AUTOMATIC" && minimumType === "AMOUNT" && numericMinimum > 0 ? (
+              <Card title="Cart progress bar preview">
+                <p className="mb-3 text-xs text-black/55">This is how the offer will appear in the cart sidebar progress bar.</p>
+                <CartOfferPreview
+                  amount={numericMinimum}
+                  reward={
+                    isShipping
+                      ? "FREE SHIPPING"
+                      : valueType === "PERCENTAGE"
+                        ? `${numericValue}% OFF`
+                        : valueType === "FIXED"
+                          ? `₹${Math.round(numericValue).toLocaleString("en-IN")} OFF`
+                          : title.toUpperCase() || "DISCOUNT"
+                  }
+                />
+              </Card>
+            ) : method === "AUTOMATIC" ? (
+              <Card title="Cart progress bar">
+                <p className="text-xs text-black/55">Set a <strong>minimum order amount</strong> below to show this discount as a milestone in the cart progress bar.</p>
+              </Card>
+            ) : null}
           </aside>
         </div>
       </form>

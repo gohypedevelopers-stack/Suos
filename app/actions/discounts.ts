@@ -9,6 +9,8 @@ import {
   setDiscountStatus,
   updateDiscount,
 } from "@/lib/server/services/discounts"
+import { listCartOfferMilestones } from "@/lib/server/dal/discounts"
+import { getCartOfferBarConfig, saveCartOfferBarConfig } from "@/lib/server/dal/cart-offer-bar"
 import {
   discountIdsSchema,
   discountInputSchema,
@@ -81,6 +83,36 @@ export async function setDiscountStatusAction(input: unknown) {
     return { success: true, count: updated.count }
   } catch (error) {
     return { success: false, message: mutationError(error) }
+  }
+}
+
+export async function getCartOfferMilestonesAction() {
+  const custom = await getCartOfferBarConfig()
+  if (custom.length > 0) return custom
+  return listCartOfferMilestones()
+}
+
+export async function getCartOfferBarConfigAction() {
+  return getCartOfferBarConfig()
+}
+
+export async function getAutoApplyDiscountCodeAction(subtotal: number): Promise<string | null> {
+  const config = await getCartOfferBarConfig()
+  if (config.length === 0) return null
+  const matched = config
+    .filter((m) => m.discountCode && subtotal >= m.amount)
+    .sort((a, b) => b.amount - a.amount)
+  return matched[0]?.discountCode ?? null
+}
+
+export async function saveCartOfferBarAction(milestones: Array<{ amount: number; label: string; reward: string; discountCode?: string | null }>) {
+  try {
+    await saveCartOfferBarConfig(milestones)
+    return { success: true as const }
+  } catch (error) {
+    const denied = permissionErrorMessage(error)
+    if (denied) return { success: false as const, message: denied }
+    return { success: false as const, message: "Could not save. Try again." }
   }
 }
 
