@@ -1,9 +1,15 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 
-import { ScrollRow } from "@/components/ScrollRow"
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  type CarouselApi,
+} from "@/components/ui/carousel"
 
 export type CartRecommendation = {
   id?: string
@@ -16,7 +22,7 @@ export type CartRecommendation = {
 
 function RecommendationCard({ image, alt, slug, badge }: CartRecommendation) {
   const cardInner = (
-    <div data-row-media className="group relative aspect-[3/4] overflow-hidden bg-[#111]">
+    <div className="group relative aspect-[3/4] overflow-hidden bg-[#111]">
       {image ? (
         <Image
           src={image}
@@ -48,8 +54,9 @@ function RecommendationCard({ image, alt, slug, badge }: CartRecommendation) {
 }
 
 /**
- * Cart drawer "You May Also Like": scrolls with a trackpad swipe, the mouse
- * wheel or click-and-drag (no arrows).
+ * Cart drawer "You May Also Like": drags horizontally with mouse or touch,
+ * scrolls sideways on horizontal trackpad swipes, and leaves vertical wheel
+ * scrolling to the cart drawer.
  */
 export function CartRecommendationsCarousel({
   items,
@@ -58,6 +65,32 @@ export function CartRecommendationsCarousel({
   items: CartRecommendation[]
   isLoading?: boolean
 }) {
+  const [api, setApi] = useState<CarouselApi>()
+
+  useEffect(() => {
+    if (!api) return
+    const root = api.rootNode()
+
+    const onWheel = (event: WheelEvent) => {
+      // Only intercept horizontal trackpad/wheel swipes; vertical scroll passes to the drawer.
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || event.deltaX === 0) return
+      if (!api.canScrollPrev() && !api.canScrollNext()) return
+
+      event.preventDefault()
+      event.stopPropagation()
+
+      const engine = api.internalEngine()
+      const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? root.clientWidth : 1
+      const nextTarget = engine.limit.constrain(engine.target.get() - event.deltaX * scale)
+      engine.scrollBody.useDuration(0).useBaseFriction()
+      engine.target.set(nextTarget)
+      engine.animation.start()
+    }
+
+    root.addEventListener("wheel", onWheel, { passive: false })
+    return () => root.removeEventListener("wheel", onWheel)
+  }, [api])
+
   if (!isLoading && items.length === 0) return null
 
   return (
@@ -74,22 +107,27 @@ export function CartRecommendationsCarousel({
             ))}
           </div>
         ) : (
-          <ScrollRow
-            label="You may also like"
-            wheelScroll
-            reveal={false}
-            className="cursor-grab gap-2 active:cursor-grabbing"
-            showArrows={false}
+          <Carousel
+            setApi={setApi}
+            opts={{
+              align: "start",
+              loop: false,
+              dragFree: true,
+            }}
+            className="w-full select-none overscroll-x-contain cursor-grab active:cursor-grabbing"
+            aria-label="You may also like carousel"
           >
-            {items.map((item) => (
-              <div
-                key={item.id || item.image}
-                className="w-[32%] shrink-0 snap-start transition-opacity duration-500 ease-out starting:opacity-0"
-              >
-                <RecommendationCard {...item} />
-              </div>
-            ))}
-          </ScrollRow>
+            <CarouselContent className="-ml-2">
+              {items.map((item) => (
+                <CarouselItem
+                  key={item.id || item.image}
+                  className="basis-[32%] pl-2 transition-opacity duration-500 ease-out starting:opacity-0"
+                >
+                  <RecommendationCard {...item} />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+          </Carousel>
         )}
       </div>
     </section>
