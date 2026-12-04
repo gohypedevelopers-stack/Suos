@@ -74,10 +74,10 @@ function CollectionSection({
         </p>
         <Link
           href={collection.shopBlock?.buttonLink || href}
-          className="mt-6 inline-flex h-9 min-w-[128px] items-center justify-center border border-black px-6 text-[12px] font-normal uppercase leading-none tracking-[0.04em] transition-colors hover:bg-black hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black sm:h-10 sm:text-[13px]"
+          className="group/cta relative mt-6 inline-flex h-9 min-w-[128px] items-center justify-center overflow-hidden border border-black px-6 text-[12px] font-normal uppercase leading-none tracking-[0.04em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black sm:h-10 sm:text-[13px] before:absolute before:inset-0 before:-translate-x-full before:bg-black before:transition-transform before:duration-300 before:ease-out hover:before:translate-x-0 hover:text-white"
           aria-label={collection.shopBlock?.buttonText || `Shop the ${collection.title} collection`}
         >
-          {collection.shopBlock?.buttonText || "Shop now"}
+          <span className="relative z-10">{collection.shopBlock?.buttonText || "Shop now"}</span>
         </Link>
       </div>
     </section>
