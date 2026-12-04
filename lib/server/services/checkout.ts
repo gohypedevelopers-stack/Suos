@@ -305,8 +305,9 @@ export async function placeStorefrontOrder(
 
     const promo = await resolvePromoCode(tx, input.promoCode, subtotal, totalQuantity)
     const promoDiscount = promo?.amount ?? 0
-    const automatic = promo ? 0 : automaticDiscountFor(subtotal)
-    const discount = promo ? promoDiscount : automatic
+    const promoIsFreeShippingOnly = promo ? promo.freeShipping && promoDiscount === 0 : false
+    const automatic = promo && !promoIsFreeShippingOnly ? 0 : automaticDiscountFor(subtotal)
+    const discount = promo && !promoIsFreeShippingOnly ? promoDiscount : Math.max(promoDiscount, automatic)
     const discountSource = promo ?? null
 
     const shippingRule = SHIPPING_METHODS[input.shippingMethod]
@@ -539,8 +540,9 @@ export async function calculateCheckoutSummary(
 
     const promo = await resolvePromoCode(tx, input.promoCode, subtotal, totalQuantity)
     const promoDiscount = promo?.amount ?? 0
-    const automatic = promo ? 0 : automaticDiscountFor(subtotal)
-    const discount = promo ? promoDiscount : automatic
+    const promoIsFreeShippingOnly2 = promo ? promo.freeShipping && promoDiscount === 0 : false
+    const automatic = promo && !promoIsFreeShippingOnly2 ? 0 : automaticDiscountFor(subtotal)
+    const discount = promo && !promoIsFreeShippingOnly2 ? promoDiscount : Math.max(promoDiscount, automatic)
 
     const shippingRule = SHIPPING_METHODS[input.shippingMethod]
     const shipping = promo?.freeShipping ? 0 : shippingRule.price

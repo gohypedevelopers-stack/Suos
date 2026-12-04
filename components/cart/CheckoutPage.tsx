@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   ChevronDown,
   Check,
@@ -348,7 +348,8 @@ function CheckoutRightSummary({
   const [promoOpen, setPromoOpen] = useState(Boolean(appliedPromo))
   const [inputCode, setInputCode] = useState("")
 
-  const totalDiscount = appliedPromo ? promoDiscount : automaticDiscount
+  const isFreeShippingOnly = appliedPromo ? appliedPromo.freeShipping && promoDiscount === 0 : false
+  const totalDiscount = appliedPromo && !isFreeShippingOnly ? promoDiscount : Math.max(promoDiscount, automaticDiscount)
   const total = Math.max(0, subtotal - totalDiscount + shippingCost)
   const installment = Math.round(total / 4)
 
@@ -425,7 +426,7 @@ function CheckoutRightSummary({
           <span>{formatPrice(subtotal)}</span>
         </div>
 
-        {!appliedPromo && automaticDiscount > 0 && (
+        {(!appliedPromo || (appliedPromo.freeShipping && promoDiscount === 0)) && automaticDiscount > 0 && (
           <div className="flex items-center justify-between text-black font-normal">
             <span className="uppercase tracking-[0.04em]">Extra 10% off ₹2,999+</span>
             <span>-{formatPrice(automaticDiscount)}</span>
@@ -629,7 +630,8 @@ export function CheckoutPage() {
       ? Math.round((subtotal * appliedPromo.value) / 100)
       : Math.min(subtotal, Math.round(appliedPromo.value))
     : 0
-  const totalDiscount = appliedPromo ? promoDiscount : automaticDiscount
+  const promoIsFreeShippingOnly = appliedPromo ? appliedPromo.freeShipping && promoDiscount === 0 : false
+  const totalDiscount = appliedPromo && !promoIsFreeShippingOnly ? promoDiscount : Math.max(promoDiscount, automaticDiscount)
   const shippingCost = appliedPromo?.freeShipping ? 0 : selectedShipping.price
   const finalTotal = Math.max(0, subtotal - totalDiscount + shippingCost)
 
@@ -660,8 +662,11 @@ export function CheckoutPage() {
   }
 
   const [autoAppliedCode, setAutoAppliedCode] = useState<string | null>(null)
+  const autoApplyDone = useRef(false)
   useEffect(() => {
-    if (appliedPromo || subtotal <= 0) return
+    if (subtotal <= 0 || autoApplyDone.current) return
+    if (appliedPromo && !promoIsFreeShippingOnly) return
+    autoApplyDone.current = true
     let cancelled = false
     getAutoApplyDiscountCodeAction(subtotal).then(async (code) => {
       if (cancelled || !code) return
@@ -671,7 +676,7 @@ export function CheckoutPage() {
       setAutoAppliedCode(code)
     })
     return () => { cancelled = true }
-  }, [subtotal, totalQuantity, appliedPromo])
+  }, [subtotal, totalQuantity])
 
   const handleContinueToPayment = (e: React.FormEvent) => {
     e.preventDefault()
