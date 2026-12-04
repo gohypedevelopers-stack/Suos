@@ -319,9 +319,13 @@ function LookbookEditor({ value, onChange }: SectionProps<"lookbook">) {
             <Field label="Alt text"><Input value={slide.alt} onChange={(e) => set(slides.map((s, j) => (j === index ? { ...s, alt: e.target.value } : s)))} /></Field>
             <Field label="Focus (object-position)" hint='e.g. "center 20%"'><Input value={slide.objectPosition} onChange={(e) => set(slides.map((s, j) => (j === index ? { ...s, objectPosition: e.target.value } : s)))} /></Field>
           </div>
+          <div className="mt-3 grid gap-3 md:grid-cols-[1fr_160px]">
+            <ImageField label="Mobile image or video (optional)" allowVideo value={slide.mobileImage ?? ""} onChange={(mobileImage) => set(slides.map((s, j) => (j === index ? { ...s, mobileImage } : s)))} />
+            <Field label="Mobile focus" hint='e.g. "center 30%"'><Input value={slide.mobileObjectPosition ?? ""} onChange={(e) => set(slides.map((s, j) => (j === index ? { ...s, mobileObjectPosition: e.target.value } : s)))} /></Field>
+          </div>
         </div>
       ))}
-      <Button type="button" variant="outline" onClick={() => set([...slides, { id: `lookbook-${Date.now()}`, image: "", alt: "", objectPosition: "center" }])}>
+      <Button type="button" variant="outline" onClick={() => set([...slides, { id: `lookbook-${Date.now()}`, image: "", mobileImage: "", alt: "", objectPosition: "center", mobileObjectPosition: "" }])}>
         <Plus className="size-3.5" /> Add slide
       </Button>
     </div>

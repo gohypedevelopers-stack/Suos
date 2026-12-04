@@ -10,29 +10,49 @@ import { useSiteContent } from "@/lib/site-content-context"
 
 const LOOKBOOK_COUNT = 6
 
+function LookbookMedia({ src, alt, sizes, objectPosition, className }: { src: string; alt: string; sizes: string; objectPosition: string; className?: string }) {
+  if (isVideoMedia(src)) {
+    return (
+      <SoundVideo
+        src={src}
+        preload="metadata"
+        ariaLabel={alt}
+        className={`absolute inset-0 h-full w-full object-cover ${className ?? ""}`}
+        style={{ objectPosition }}
+        soundButtonClassName="bottom-2 right-2 size-7 sm:bottom-2 sm:right-2 sm:size-7"
+      />
+    )
+  }
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      fill
+      sizes={sizes}
+      className={`object-cover ${className ?? ""}`}
+      style={{ objectPosition }}
+    />
+  )
+}
+
 function LookbookCard({ slide }: { slide: LookbookSlideContent }) {
   const objectPosition = slide.objectPosition || "center"
+  const mobileObjectPosition = slide.mobileObjectPosition || objectPosition
+  const hasMobile = !!slide.mobileImage
 
   return (
     <article data-reveal="zoom" data-parallax className="relative aspect-[7/11] overflow-hidden bg-[#e6e8eb]">
-      {isVideoMedia(slide.image) ? (
-        <SoundVideo
-          src={slide.image}
-          preload="metadata"
-          ariaLabel={slide.alt}
-          className="absolute inset-0 h-full w-full object-cover"
-          style={{ objectPosition }}
-          soundButtonClassName="bottom-2 right-2 size-7 sm:bottom-2 sm:right-2 sm:size-7"
-        />
+      {hasMobile ? (
+        <>
+          <div className="absolute inset-0 block sm:hidden">
+            <LookbookMedia src={slide.mobileImage!} alt={slide.alt} sizes="40vw" objectPosition={mobileObjectPosition} />
+          </div>
+          <div className="absolute inset-0 hidden sm:block">
+            <LookbookMedia src={slide.image} alt={slide.alt} sizes="(max-width: 1023px) 26vw, 16vw" objectPosition={objectPosition} />
+          </div>
+        </>
       ) : (
-        <Image
-          src={slide.image}
-          alt={slide.alt}
-          fill
-          sizes="(max-width: 1023px) 33vw, 16vw"
-          className="object-cover"
-          style={{ objectPosition }}
-        />
+        <LookbookMedia src={slide.image} alt={slide.alt} sizes="(max-width: 1023px) 33vw, 16vw" objectPosition={objectPosition} />
       )}
     </article>
   )

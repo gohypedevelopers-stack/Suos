@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
-import { CollectionBanner } from "@/components/collection/CollectionBanner"
-import { ShopHero } from "@/components/collection/ShopHero"
+import { ShopHero, type ShopHeroSlide } from "@/components/collection/ShopHero"
 import { getCollectionBanner } from "@/lib/server/dal/collections"
 import { resolvePage, type ResolvedPage } from "@/lib/page-content"
 import { getSiteContent } from "@/lib/server/dal/site-content"
@@ -131,9 +130,28 @@ export default async function Page({
     ...allProducts.filter((product) => shownIds.has(product.id)),
   ]
 
+  const heroSlides: ShopHeroSlide[] = []
+  if (hero?.image) {
+    heroSlides.push({
+      image: hero.image,
+      mobileImage: hero.mobileImage,
+      alt: hero.alt,
+      heading: hero.heading,
+      buttonText: hero.buttonText,
+      href: hero.href,
+    })
+  }
+  if (banner) {
+    heroSlides.push({
+      image: banner.image,
+      alt: banner.alt,
+      href: banner.href,
+    })
+  }
+
   return (
     <main className="flex-1 bg-white">
-      {hero?.image ? <ShopHero {...hero} /> : null}
+      {heroSlides.length > 0 ? <ShopHero slides={heroSlides} /> : null}
 
       <ProductListing
         title={title}
@@ -147,8 +165,6 @@ export default async function Page({
       <div className="px-4 sm:px-6 lg:px-8">
         <CollectionRecommendations products={recommendations} />
       </div>
-
-      {banner ? <CollectionBanner {...banner} /> : null}
 
     </main>
   )

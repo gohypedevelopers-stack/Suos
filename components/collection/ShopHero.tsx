@@ -1,71 +1,104 @@
+"use client"
+
+import { useEffect, useState } from "react"
 import Link from "next/link"
 
 import { BannerMedia } from "@/components/home/BannerMedia"
+import { cn } from "@/lib/utils"
 
-/**
- * Joins short words ("of", "the", "a"…) to the word after them with a
- * non-breaking space, so a line never ends on one: "NEVER OUT / OF CHARACTER"
- * rather than "NEVER OUT OF / CHARACTER". Works for any heading set in the admin.
- */
 function keepShortWordsWithNext(text: string) {
-  return text.replace(/\b(of|the|a|an|to|in|on|at|by|for|and|or|with)\s+/gi, "$1\u00A0")
+  return text.replace(/\b(of|the|a|an|to|in|on|at|by|for|and|or|with)\s+/gi, "$1 ")
 }
 
-/**
- * Shop page campaign banner (Figma: large heading bottom-left with an outlined
- * "Watch the campaign" button). Edited in Website content → Shop → Top banner.
- */
-export function ShopHero({
-  image,
-  mobileImage,
-  alt,
-  heading,
-  buttonText,
-  href,
-}: {
+export type ShopHeroSlide = {
   image: string
   mobileImage?: string
   alt: string
   heading?: string
   buttonText?: string
   href?: string
-}) {
-  const link = href?.trim()
+}
+
+export function ShopHero({ slides }: { slides: ShopHeroSlide[] }) {
+  const [active, setActive] = useState(0)
+
+  useEffect(() => {
+    if (slides.length <= 1) return
+    const timer = setInterval(() => {
+      setActive((prev) => (prev + 1) % slides.length)
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [slides.length])
 
   return (
     <section className="relative h-[62svh] min-h-[380px] w-full overflow-hidden bg-[#1a1a1a] sm:h-[70vh]">
-      {mobileImage ? (
-        <>
-          <div className="absolute inset-0 sm:hidden">
-            <BannerMedia src={mobileImage} alt={alt} priority sizes="100vw" className="object-cover object-center" />
-          </div>
-          <div className="absolute inset-0 hidden sm:block">
-            <BannerMedia src={image} alt={alt} priority sizes="100vw" className="object-cover object-center" />
-          </div>
-        </>
-      ) : (
-        <BannerMedia src={image} alt={alt} priority sizes="100vw" className="object-cover object-center" />
-      )}
+      {slides.map((slide, index) => {
+        const isActive = index === active
+        const link = slide.href?.trim()
 
-      {heading || (buttonText && link) ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-4 pb-8 pt-24 text-white sm:px-6 sm:pb-10 lg:px-8 lg:pb-12">
-          {/* Phones (Figma): heading is a 276 × 84 block, two lines, 16px from the left. */}
-          {heading ? (
-            <h2 className="max-w-[276px] font-heading text-[32px] font-normal uppercase leading-[1.3] tracking-normal sm:max-w-[16ch] sm:text-[52px] sm:leading-[1.02] lg:text-[64px]">
-              {keepShortWordsWithNext(heading)}
-            </h2>
-          ) : null}
-          {buttonText && link ? (
-            <Link
-              href={link}
-              // Phones (Figma): 32px tall, 10px text, 1% letter spacing.
-              className="pointer-events-auto mt-2 inline-flex h-8 items-center border border-white px-2 text-[10px] font-normal uppercase leading-none tracking-[0.01em] transition-colors hover:bg-white hover:text-black sm:mt-6 sm:h-11 sm:px-4 sm:text-[16px] sm:tracking-normal"
+        return (
+          <div
+            key={index}
+            aria-hidden={!isActive}
+            className={cn(
+              "absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out",
+              isActive ? "opacity-100 z-10" : "opacity-0 pointer-events-none z-0",
+            )}
+          >
+            {slide.mobileImage ? (
+              <>
+                <div className="absolute inset-0 sm:hidden">
+                  <BannerMedia src={slide.mobileImage} alt={slide.alt} priority={index === 0} sizes="100vw" className="object-cover object-center" />
+                </div>
+                <div className="absolute inset-0 hidden sm:block">
+                  <BannerMedia src={slide.image} alt={slide.alt} priority={index === 0} sizes="100vw" className="object-cover object-center" />
+                </div>
+              </>
+            ) : (
+              <BannerMedia src={slide.image} alt={slide.alt} priority={index === 0} sizes="100vw" className="object-cover object-center" />
+            )}
+
+            {(slide.heading || (slide.buttonText && link)) && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-4 pb-8 pt-24 text-white sm:px-6 sm:pb-10 lg:px-8 lg:pb-12">
+                {slide.heading ? (
+                  <h2 className="max-w-[276px] font-heading text-[32px] font-normal uppercase leading-[1.3] tracking-normal sm:max-w-[16ch] sm:text-[52px] sm:leading-[1.02] lg:text-[64px]">
+                    {keepShortWordsWithNext(slide.heading)}
+                  </h2>
+                ) : null}
+                {slide.buttonText && link ? (
+                  <Link
+                    href={link}
+                    className="pointer-events-auto mt-2 inline-flex h-8 items-center border border-white px-2 text-[10px] font-normal uppercase leading-none tracking-[0.01em] transition-colors hover:bg-white hover:text-black sm:mt-6 sm:h-11 sm:px-4 sm:text-[16px] sm:tracking-normal"
+                  >
+                    {slide.buttonText}
+                  </Link>
+                ) : null}
+              </div>
+            )}
+          </div>
+        )
+      })}
+
+      {slides.length > 1 && (
+        <div className="absolute inset-x-0 bottom-3 sm:bottom-5 z-30 flex items-center justify-center">
+          {slides.map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => setActive(idx)}
+              aria-label={`Go to slide ${idx + 1}`}
+              className="group/ind flex cursor-pointer items-center justify-center px-1 py-2"
             >
-              {buttonText}
-            </Link>
-          ) : null}
+              <span
+                className={cn(
+                  "block h-[3px] w-8 transition-colors duration-200 lg:w-10",
+                  idx === active ? "bg-white" : "bg-white/70 group-hover/ind:bg-white",
+                )}
+              />
+            </button>
+          ))}
         </div>
-      ) : null}
+      )}
     </section>
   )
 }

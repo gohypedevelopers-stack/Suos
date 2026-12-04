@@ -90,9 +90,11 @@ export type LaunchOfferContent = {
 export type LookbookSlideContent = {
   id: string
   image: string
+  mobileImage?: string
   alt: string
   /** CSS object-position, e.g. "center 16%". */
   objectPosition: string
+  mobileObjectPosition?: string
 }
 
 export type LookbookContent = {

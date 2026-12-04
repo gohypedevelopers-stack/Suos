@@ -122,8 +122,10 @@ export const siteContentSchemas = {
         z.object({
           id: z.string().trim().min(1).max(80),
           image: imagePath,
+          mobileImage: imagePath.optional().default(""),
           alt: shortText,
           objectPosition: z.string().trim().max(40).default("center"),
+          mobileObjectPosition: z.string().trim().max(40).optional().default(""),
         }),
       )
       .min(1, "Add at least one slide.")
