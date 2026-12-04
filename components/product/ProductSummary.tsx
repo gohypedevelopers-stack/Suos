@@ -368,7 +368,7 @@ export function ProductSummary({
             <SizeChartModal fitType={product.fitType} image={product.gallery[0]}>
               <button
                 type="button"
-                className="cursor-pointer text-[16px] leading-none text-ink-650 underline underline-offset-[4px] transition-colors hover:text-black max-md:text-[12px]"
+                className="cursor-pointer text-body-lg leading-none text-ink-650 underline underline-offset-[4px] transition-colors hover:text-black max-md:text-[13px]"
               >
                 Discover your Size
               </button>
