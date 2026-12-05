@@ -141,7 +141,7 @@ export default async function Page({
       href: hero.href,
     })
   }
-  if (banner) {
+  if (banner && banner.image !== hero?.image) {
     heroSlides.push({
       image: banner.image,
       alt: banner.alt,
