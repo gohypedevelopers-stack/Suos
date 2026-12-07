@@ -231,8 +231,8 @@ export const DEFAULT_FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { label: "About Us", href: "" },
       { label: "Men", href: "/shop" },
-      { label: "New arrivals", href: "/shop?filter=new" },
-      { label: "Bestsellers", href: "/shop?filter=bestsellers" },
+      { label: "New arrivals", href: "/new-arrivals" },
+      { label: "Bestsellers", href: "/bestsellers" },
       { label: "Size guide", href: "/size-guide" },
     ],
   },
@@ -299,8 +299,8 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       { label: "Regular-Fit Jeans", href: "/shop?category=regular-fit-jeans" },
     ],
     menFeatured: [
-      { label: "New Arrivals", href: "/shop?filter=new" },
-      { label: "Bestsellers", href: "/shop?filter=bestsellers" },
+      { label: "New Arrivals", href: "/new-arrivals" },
+      { label: "Bestsellers", href: "/bestsellers" },
       { label: "Sale", href: "/shop?filter=sale" },
     ],
     cards: [
@@ -326,7 +326,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
         href: "/collections/timeless",
       },
     ],
-    bestsellersHref: "/shop?filter=bestsellers",
+    bestsellersHref: "/bestsellers",
     collectionsLabel: "Collections",
     trendingSearches: [],
   },
@@ -615,7 +615,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
         p("SUOS reserves the right to modify these Terms at any time. Continued use of the Platform constitutes acceptance of the revised Terms."),
       ] },
       { id: "contact", title: "12. Contact", navLabel: "12. Contact", subsections: [], blocks: [
-        p("For queries or concerns, email SUOS at [support@suosindia.in](mailto:support@suosindia.in)."),
+        p("For queries or concerns, email SUOS at [info@suos.in](mailto:info@suos.in)."),
       ] },
     ],
   },
@@ -711,7 +711,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
         navLabel: "Contact and support",
         subsections: [],
         blocks: [
-          p("For shipping, return, or exchange-related queries, email customer support at [support@suosindia.in](mailto:support@suosindia.in)."),
+          p("For shipping, return, or exchange-related queries, email customer support at [info@suos.in](mailto:info@suos.in)."),
         ],
       },
     ],

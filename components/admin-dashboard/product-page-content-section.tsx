@@ -241,7 +241,7 @@ export function ProductPageContentSection({
     <>
       <Panel title="Identity" hint="Short name above the headline, edit, article code, gender and colour." defaultOpen>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Labeled label="Short name" hint='Small grey name above the headline, e.g. "Faded Years". Also used on product cards.'>
+          <Labeled label="Short name" hint='Jean name shown in search, on product cards and above the product headline, e.g. "Classic Black".'>
             <Input value={value.shortName} onChange={(e) => set("shortName", e.target.value)} placeholder="Faded Years" className={fieldClass} />
           </Labeled>
           <Labeled label="Edit / line">
@@ -411,7 +411,7 @@ export function ProductPageContentSection({
           hint="Counted from real orders (cancelled orders excluded). Hidden while the count is 0."
         />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Labeled label="Card badge" hint="Empty = taken from the tags.">
+          <Labeled label="Card badge" hint="Optional promotional badge. Use BESTSELLER, MOST LOVED or NEW ARRIVAL to feature products in the matching shop page.">
             <select className={selectClass} value={value.badge} onChange={(e) => set("badge", e.target.value)}>
               <option value="">From tags</option>
               {BADGE_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}

@@ -16,7 +16,7 @@ function FooterLink({ link, className }: { link: NavMenuLink; className?: string
       href={link.href}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
-      className={`link-swap ${className ?? ""}`}
+      className={`link-swap inline-flex min-h-6 items-center ${className ?? ""}`}
     >
       {link.label}
     </Link>
@@ -80,7 +80,7 @@ export function FooterSection() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col items-start gap-3 lg:mt-[120px]">
+        <div className="mt-16 flex flex-col items-start gap-3 lg:mt-16">
           <Link href="/" aria-label="SUOS home" className="mb-3 transition-opacity hover:opacity-70">
             <Image src="/logo.svg" alt="SUOS" width={260} height={120} className="block h-auto w-[88px]" />
           </Link>

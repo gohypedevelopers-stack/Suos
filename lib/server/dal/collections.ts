@@ -1,3 +1,4 @@
+import { listPublishedProducts } from "@/lib/server/dal/products"
 import "server-only"
 
 import { formatRupees } from "@/lib/utils"
@@ -290,83 +291,9 @@ export async function getPublishedCollectionBySlug(slug: string) {
 
   if (!collection) return null
 
-  const activeProducts = collection.products
-    .map(({ product }) => product)
-    .filter((product) => product.status === "ACTIVE")
-    .map((product) => {
-      const variant = product.variants[0]
-      const sizes = Array.from(new Set(
-        product.variants.flatMap(v => {
-          const opts = (v.optionValues && typeof v.optionValues === "object" && !Array.isArray(v.optionValues))
-            ? (v.optionValues as Record<string, unknown>)
-            : {}
-          const size = opts["Size"] || opts["size"]
-          return typeof size === "string" && size.trim() ? [size.trim().toUpperCase()] : []
-        })
-      ))
-
-      const swatches = Array.from(new Set(
-        product.variants.flatMap(v => {
-          const opts = (v.optionValues && typeof v.optionValues === "object" && !Array.isArray(v.optionValues))
-            ? (v.optionValues as Record<string, unknown>)
-            : {}
-          const colorOpt = opts["Color"] || opts["color"]
-          if (!colorOpt) return []
-          if (typeof colorOpt === "object" && colorOpt !== null && "value" in colorOpt) {
-            return [String(colorOpt.value)]
-          }
-          if (typeof colorOpt === "string") {
-            return colorOpt.split(",").map(c => c.trim()).filter(Boolean)
-          }
-          return []
-        })
-      ))
-
-      // Colour names for the collection filters (e.g. "BLUE").
-      const colorNames = Array.from(new Set(
-        product.variants.flatMap(v => {
-          const opts = (v.optionValues && typeof v.optionValues === "object" && !Array.isArray(v.optionValues))
-            ? (v.optionValues as Record<string, unknown>)
-            : {}
-          const colorOpt = opts["Color"] || opts["color"]
-          if (typeof colorOpt === "object" && colorOpt !== null) {
-            const named = colorOpt as { name?: unknown; label?: unknown }
-            const name = String(named.name ?? named.label ?? "").trim()
-            return name ? [name.toUpperCase()] : []
-          }
-          if (typeof colorOpt === "string") {
-            return colorOpt.split(",").map(c => c.trim().toUpperCase()).filter(Boolean)
-          }
-          return []
-        })
-      ))
-
-      const image = product.images[0]
-      const gallery = product.images.map(img => imageUrl(img.objectKey)).filter((url): url is string => url !== null)
-      const badge = product.tags.find(t => 
-        ["NEW ARRIVAL", "BESTSELLER", "SALE", "HOT", "TRENDING", "LIMITED"].includes(t.toUpperCase())
-      )?.toUpperCase() || (product.tags.length > 0 ? product.tags[0].toUpperCase() : undefined)
-
-      return {
-        id: product.id,
-        title: product.title,
-        slug: product.slug,
-        description: product.description,
-        category: product.category,
-        price: variant ? formatRupees(variant.price) : "N/A",
-        compareAtPrice: variant?.compareAtPrice ? formatRupees(variant.compareAtPrice) : null,
-        isInStock: product.variants.some(v => v.inventoryQuantity > 0),
-        image: image ? (imageUrl(image.objectKey) ?? "") : (gallery[0] ?? ""),
-        alt: image?.altText || product.title,
-        gallery: gallery.length > 0 ? gallery : (image ? [imageUrl(image.objectKey) ?? ""] : []),
-        sizes: sizes.length > 0 ? sizes : ["28", "32", "36", "42"],
-        swatches: swatches.length > 0 ? swatches : ["#171717"],
-        // Real values only (no placeholders), for the collection filters.
-        filterSizes: sizes,
-        filterColors: colorNames,
-        badge,
-      }
-    })
+  const activeProducts = await listPublishedProducts({
+    ids: collection.products.filter(({ product }) => product.status === "ACTIVE").map(({ product }) => product.id),
+  })
 
   return {
     id: collection.id,

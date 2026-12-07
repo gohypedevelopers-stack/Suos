@@ -139,39 +139,30 @@ export function Hero({ banners }: { banners?: HomeHeroBanner[] }) {
               />
             )}
 
-            {/* Content & CTA Button (Only rendered if title, subtitle, or button exists) */}
+            {/* Content & CTA – bottom-left, matching the split-banner style. */}
             {(slide.title || slide.subtitle || slide.ctaText) && (
               <div
                 data-parallax-copy
-                className={cn(
-                  "hero-rise absolute inset-x-0 bottom-15 sm:bottom-12 lg:bottom-16 z-20 px-4 sm:px-8 flex flex-col pointer-events-none",
-                  slide.textAlignment === "LEFT"
-                    ? "items-start text-left max-w-7xl mx-auto"
-                    : slide.textAlignment === "RIGHT"
-                      ? "items-end text-right max-w-7xl mx-auto"
-                      : "items-center text-center justify-center",
-                )}
+                className="hero-rise absolute inset-x-0 bottom-0 z-20 flex flex-col items-start bg-gradient-to-t from-black/55 via-black/20 to-transparent px-4 pb-14 pt-20 text-left pointer-events-none sm:px-8 sm:pb-16 lg:px-10 lg:pb-18"
               >
                 {slide.title && (
-                  <h2 className="text-white text-sm sm:text-2xl lg:text-3xl font-serif font-normal uppercase tracking-normal drop-shadow-md leading-tight">
+                  <h2 className="font-heading text-[18px] font-normal uppercase leading-[1.15] tracking-normal text-white drop-shadow-md sm:text-[22px] lg:text-[28px]">
                     {slide.title}
                   </h2>
                 )}
                 {slide.subtitle && (
-                  <p className="mt-0.5 sm:mt-1 text-white/90 text-[9px] sm:text-xs uppercase tracking-normal font-light drop-shadow-sm">
+                  <p className="mt-1.5 max-w-[34rem] text-[12px] font-normal leading-[1.4] text-white/90 drop-shadow-sm sm:mt-2 sm:text-[14px]">
                     {slide.subtitle}
                   </p>
                 )}
 
                 {slide.ctaText && (
-                  <div className={cn(slide.title || slide.subtitle ? "mt-2.5 sm:mt-4" : "")}>
-                    <Link
-                      href={slide.ctaLink || "/collections"}
-                      className="inline-flex cursor-pointer pointer-events-auto items-center justify-center border border-white/85 bg-black/30 backdrop-blur-sm px-4 py-2.5 sm:px-6 sm:py-3.5 text-[13px] sm:text-button font-normal uppercase transition-colors hover:bg-white/10 shadow-sm"
-                    >
-                      {slide.ctaText}
-                    </Link>
-                  </div>
+                  <Link
+                    href={slide.ctaLink || "/collections"}
+                    className="pointer-events-auto mt-3 inline-block cursor-pointer text-[12px] font-medium uppercase leading-none tracking-[0.04em] text-white underline underline-offset-[5px] transition-opacity hover:opacity-75 sm:mt-4 sm:text-[13px]"
+                  >
+                    Shop Now
+                  </Link>
                 )}
               </div>
             )}

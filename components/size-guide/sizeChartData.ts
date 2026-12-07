@@ -19,7 +19,6 @@ export const SIZE_CHARTS: Record<FitType, { title: string; inches: SizeRow[]; cm
       { size: "32", waist: "32", hip: "41", inseam: "30.75", length: "41.5" },
       { size: "34", waist: "34", hip: "43", inseam: "30.5", length: "41.5" },
       { size: "36", waist: "36", hip: "45", inseam: "30.25", length: "41.5" },
-      { size: "38", waist: "38", hip: "47", inseam: "30", length: "41.5" },
     ],
     cm: [
       { size: "28", waist: "71.1", hip: "94", inseam: "79.4", length: "105.4" },
@@ -27,7 +26,6 @@ export const SIZE_CHARTS: Record<FitType, { title: string; inches: SizeRow[]; cm
       { size: "32", waist: "81.3", hip: "104.1", inseam: "78.1", length: "105.4" },
       { size: "34", waist: "86.4", hip: "109.2", inseam: "77.5", length: "105.4" },
       { size: "36", waist: "91.4", hip: "114.3", inseam: "76.8", length: "105.4" },
-      { size: "38", waist: "96.5", hip: "119.4", inseam: "76.2", length: "105.4" },
     ],
   },
   bootcut: {
@@ -38,7 +36,6 @@ export const SIZE_CHARTS: Record<FitType, { title: string; inches: SizeRow[]; cm
       { size: "32", waist: "33", hip: "41", inseam: "30.75", length: "41" },
       { size: "34", waist: "35", hip: "43", inseam: "30.5", length: "41" },
       { size: "36", waist: "37", hip: "45", inseam: "30.25", length: "41.5" },
-      { size: "38", waist: "39", hip: "47", inseam: "30", length: "41" },
     ],
     cm: [
       { size: "28", waist: "73.7", hip: "94", inseam: "79.4", length: "104.1" },
@@ -46,7 +43,6 @@ export const SIZE_CHARTS: Record<FitType, { title: string; inches: SizeRow[]; cm
       { size: "32", waist: "83.8", hip: "104.1", inseam: "78.1", length: "104.1" },
       { size: "34", waist: "88.9", hip: "109.2", inseam: "77.5", length: "104.1" },
       { size: "36", waist: "94", hip: "114.3", inseam: "76.8", length: "104.1" },
-      { size: "38", waist: "99.1", hip: "119.4", inseam: "76.2", length: "104.1" },
     ],
   },
   straight: {
@@ -57,7 +53,6 @@ export const SIZE_CHARTS: Record<FitType, { title: string; inches: SizeRow[]; cm
       { size: "32", waist: "33", hip: "43", inseam: "32", length: "42.5" },
       { size: "34", waist: "35", hip: "45", inseam: "31.75", length: "42.5" },
       { size: "36", waist: "37", hip: "47", inseam: "31.5", length: "42.5" },
-      { size: "38", waist: "39", hip: "49", inseam: "31.25", length: "42.5" },
     ],
     cm: [
       { size: "28", waist: "73.7", hip: "99.1", inseam: "82.5", length: "108" },
@@ -65,7 +60,6 @@ export const SIZE_CHARTS: Record<FitType, { title: string; inches: SizeRow[]; cm
       { size: "32", waist: "83.8", hip: "109.2", inseam: "81.3", length: "108" },
       { size: "34", waist: "88.9", hip: "114.3", inseam: "80.6", length: "108" },
       { size: "36", waist: "94", hip: "119.4", inseam: "80", length: "108" },
-      { size: "38", waist: "99.1", hip: "124.5", inseam: "79.4", length: "108" },
     ],
   },
 }

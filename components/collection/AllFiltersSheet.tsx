@@ -103,7 +103,7 @@ function FilterGroupSection({
         aria-hidden={!isOpen}
         inert={!isOpen}
         className={cn(
-          "grid transition-[grid-template-rows] ease-[cubic-bezier(0.16,1,0.3,1)]",
+          "grid will-change-[grid-template-rows] transition-[grid-template-rows] ease-[cubic-bezier(0.16,1,0.3,1)]",
           isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
         )}
         style={{ transitionDuration: `${ACCORDION_MS}ms` }}
@@ -118,10 +118,10 @@ function FilterGroupSection({
                   key={option.value}
                   htmlFor={checkboxId}
                   className={cn(
-                    "flex w-fit cursor-pointer items-center gap-3 text-[13px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-white transition-[opacity,transform] duration-300 ease-out",
-                    isOpen ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0",
+                    "flex w-fit cursor-pointer items-center gap-3 text-[13px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-white transition-[opacity,transform] duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
+                    isOpen ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0",
                   )}
-                  style={{ transitionDelay: isOpen ? `${60 + index * 25}ms` : "0ms" }}
+                  style={{ transitionDelay: isOpen ? `${80 + index * 35}ms` : "0ms" }}
                 >
                   <Checkbox
                     id={checkboxId}
@@ -192,21 +192,25 @@ function SortSection({ value }: { value: SortValue }) {
         aria-label="Sort products"
         inert={!isOpen}
         className={cn(
-          "grid transition-[grid-template-rows] ease-[cubic-bezier(0.16,1,0.3,1)]",
+          "grid will-change-[grid-template-rows] transition-[grid-template-rows] ease-[cubic-bezier(0.16,1,0.3,1)]",
           isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
         )}
         style={{ transitionDuration: `${ACCORDION_MS}ms` }}
       >
         <div className="min-h-0 overflow-hidden">
           <div className="space-y-3.5 pb-7">
-            {sortOptions.map((option) => (
+            {sortOptions.map((option, index) => (
               <button
                 key={option.value}
                 type="button"
                 role="radio"
                 aria-checked={selected === option.value}
                 onClick={() => choose(option.value)}
-                className="flex w-full cursor-pointer items-center justify-between text-left text-[13px] uppercase leading-[1.4] tracking-[0.04em] text-white transition-opacity hover:opacity-75"
+                className={cn(
+                  "flex w-full cursor-pointer items-center justify-between text-left text-[13px] uppercase leading-[1.4] tracking-[0.04em] text-white transition-[opacity,transform] duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:opacity-75",
+                  isOpen ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0",
+                )}
+                style={{ transitionDelay: isOpen ? `${80 + index * 35}ms` : "0ms" }}
               >
                 <span>{option.label}</span>
                 {selected === option.value ? <Check aria-hidden="true" className="size-4 stroke-[1.75]" /> : null}
@@ -311,7 +315,7 @@ export function AllFiltersSheet({
           </SheetClose>
         </div>
 
-        <div ref={scrollContainerRef} className="filters-panel-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-6">
+        <div ref={scrollContainerRef} className="filter-stagger filters-panel-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-6">
           {showSort ? <SortSection value={sort ?? "featured"} /> : null}
           {groups.map((group, index) => (
             <FilterGroupSection

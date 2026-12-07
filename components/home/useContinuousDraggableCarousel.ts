@@ -28,11 +28,14 @@ export function useContinuousDraggableCarousel({
 
   useEffect(() => {
     const track = trackRef.current
-    if (!track) return
+    const viewport = viewportRef.current
+    if (!track || !viewport) return
 
     let animationFrame = 0
     let previousTime = performance.now()
     let currentSpeed = autoScrollSpeed
+    let inView = false
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
 
     const normalizeOffset = (offset: number) => {
       const loopDistance = loopDistanceRef.current
@@ -76,12 +79,30 @@ export function useContinuousDraggableCarousel({
       animationFrame = requestAnimationFrame(tick)
     }
 
+    // Offscreen strips should not compete with page scrolling on every frame.
+    const syncAnimation = () => {
+      cancelAnimationFrame(animationFrame)
+      animationFrame = 0
+      if (!inView || document.hidden || reducedMotion.matches) return
+      previousTime = performance.now()
+      animationFrame = requestAnimationFrame(tick)
+    }
+    const visibility = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting
+      syncAnimation()
+    })
+
     measure()
+    visibility.observe(viewport)
     window.addEventListener("resize", measure)
-    animationFrame = requestAnimationFrame(tick)
+    document.addEventListener("visibilitychange", syncAnimation)
+    reducedMotion.addEventListener("change", syncAnimation)
 
     return () => {
       window.removeEventListener("resize", measure)
+      visibility.disconnect()
+      document.removeEventListener("visibilitychange", syncAnimation)
+      reducedMotion.removeEventListener("change", syncAnimation)
       cancelAnimationFrame(animationFrame)
     }
   }, [autoScrollSpeed, hoverScrollSpeed, slideCount])

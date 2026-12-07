@@ -17,7 +17,7 @@ export const GENDER_OPTIONS = [
   { value: "MEN", label: "Men" },
   { value: "WOMEN", label: "Women" },
 ] as const
-export const BADGE_OPTIONS = ["NEW ARRIVAL", "BESTSELLER", "LIMITED", "SALE"] as const
+export const BADGE_OPTIONS = ["NEW ARRIVAL", "BESTSELLER", "MOST LOVED", "LIMITED", "SALE"] as const
 
 export type SpecKey =
   | "fit" | "rise" | "leg" | "fabric" | "composition" | "stretch" | "construction" | "closure"

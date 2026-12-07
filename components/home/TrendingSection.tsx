@@ -1,5 +1,7 @@
 "use client"
 
+import { sortSizes } from "@/lib/product-sizes"
+
 import { useState, useRef } from "react"
 import Image from "next/image"
 import Link from "next/link"
@@ -52,9 +54,7 @@ export function productCardInfo(product: ProductCard) {
     ? Math.round(((numCompare - numPrice) / numCompare) * 100)
     : 0
 
-  const subtitle = product.category?.name
-    ? `ORIGINALS 001 - ${product.category.name.toUpperCase()}`
-    : "ORIGINALS 001 - AFTER DARK"
+  const subtitle = product.lineName || ""
 
   return { displayPrice, comparePriceStr, discountPercent, subtitle }
 }
@@ -242,10 +242,7 @@ export function ProductCardView({
 
   const { displayPrice, comparePriceStr, discountPercent, subtitle } = productCardInfo(product)
 
-  const sizesList =
-    product.sizes && product.sizes.length > 0
-      ? product.sizes
-      : ["6", "8", "10", "14", "18", "20"]
+  const sizesList = sortSizes(product.sizes || [])
 
   return (
     <article
@@ -308,16 +305,18 @@ export function ProductCardView({
         <div
           className={cn(
             "pointer-events-none absolute left-1.5 top-1.5 sm:left-2.5 sm:top-2.5 z-20 md:block",
-            isCompact ? "block" : "hidden"
+            !product.badge ? "!hidden" : isCompact ? "block" : "hidden"
           )}
         >
           <span
             className={cn(
-              "inline-block bg-black font-normal uppercase tracking-normal text-white leading-none shadow-xs sm:px-2 sm:py-[5px] sm:text-[12px]",
-              isCompact ? "px-1 py-[3px] text-[7px]" : "px-1.5 py-1 text-[11px]"
+              "inline-block bg-black font-normal uppercase tracking-normal text-white leading-none shadow-xs",
+              isCompact
+                ? "px-2 py-1 text-[7px] sm:py-1.5 sm:text-[10px]"
+                : "px-1.5 py-1 text-[11px] sm:px-2 sm:py-[5px] sm:text-[12px]"
             )}
           >
-            {product.badge || "NEW ARRIVAL"}
+            {product.badge}
           </span>
         </div>
 
@@ -447,7 +446,7 @@ export function ProductCardView({
         )}
       >
         {isCompact && (product.lineName || product.category?.name) ? (
-          <p className="truncate text-[8px] md:text-[12px] uppercase tracking-normal leading-none text-ink-400">
+          <p className="truncate text-[8px] md:text-[12px] uppercase tracking-normal leading-none text-ink-600">
             {product.lineName || product.category?.name}
           </p>
         ) : null}
@@ -482,8 +481,8 @@ export function ProductCardView({
         </div>
 
         {/* Subtitle row */}
-        {!isCompact ? (
-          <p className="truncate text-[11px] md:text-[14px] uppercase tracking-normal leading-none text-[#7d7d7d] font-normal">
+        {!isCompact && subtitle ? (
+          <p className="truncate text-[11px] md:text-[14px] uppercase tracking-normal leading-none text-[#666666] font-normal">
             {subtitle}
           </p>
         ) : null}
@@ -494,7 +493,7 @@ export function ProductCardView({
           isCompact && "max-md:mt-1 max-md:gap-x-3"
         )}>
           {comparePriceStr ? (
-            <span className={cn("font-normal text-[#7d7d7d] line-through", isCompact && "max-md:text-[10px]")}>
+            <span className={cn("font-normal text-[#666666] line-through", isCompact && "max-md:text-[10px]")}>
               {comparePriceStr}
             </span>
           ) : null}
@@ -527,7 +526,7 @@ export function ProductCardView({
                     type="button"
                     onClick={(e) => handleSelectSize(size, e)}
                     className={cn(
-                      "flex min-w-[24px] h-[22px] px-1 items-center justify-center text-[11px] font-normal uppercase leading-none tracking-normal transition-colors cursor-pointer select-none md:min-w-[32px] md:h-8 md:px-1.5 md:text-[14px]",
+                      "flex min-w-[36px] h-9 px-1 items-center justify-center text-[11px] font-normal uppercase leading-none tracking-normal transition-colors cursor-pointer select-none md:min-w-[36px] md:h-9 md:px-1.5 md:text-[14px]",
                       isSelected
                         ? "border border-black bg-neutral-100 text-black md:bg-white"
                         : "border border-neutral-200 bg-white text-ink-900 hover:border-black"

@@ -249,6 +249,8 @@ export function ProductQuickViewModal({
                 </h2>
                 {product.subtitle ? (
                   <p className="mt-2 line-clamp-2 text-[14px] leading-[1.4] text-ink-600">{product.subtitle}</p>
+                ) : product.description ? (
+                  <p className="mt-2 line-clamp-2 text-[14px] leading-[1.4] text-ink-600">{product.description}</p>
                 ) : null}
               </div>
 

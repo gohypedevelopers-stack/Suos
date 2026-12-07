@@ -1,3 +1,4 @@
+import { getPrisma } from "@/lib/server/db"
 import type { Metadata } from "next"
 import Link from "next/link"
 
@@ -71,12 +72,19 @@ export default async function Page({
     })
   }
 
-  if (filter === "new") {
-    // Products arrive newest first; prefer explicitly tagged new arrivals.
-    const tagged = products.filter((product) => product.badge === "NEW ARRIVAL")
-    products = tagged.length > 0 ? tagged : products.slice(0, 24)
-  } else if (filter === "bestsellers") {
-    products = products.filter((product) => product.badge === "BESTSELLER")
+  if (filter === "new" || filter === "bestsellers") {
+    // Published curated collections take precedence, including an intentionally empty selection.
+    const curated = await getPrisma().collection.findFirst({
+      where: { slug: filter === "new" ? "new-arrivals" : "bestsellers", isPublished: true },
+      select: { products: { orderBy: { position: "asc" }, select: { productId: true } } },
+    })
+    if (curated) {
+      products = curated.products.flatMap(({ productId }) => products.filter((product) => product.id === productId))
+    } else {
+      products = products.filter((product) => filter === "new"
+        ? product.badge === "NEW ARRIVAL"
+        : ["BESTSELLER", "MOST LOVED"].includes(product.badge || ""))
+    }
   } else if (filter === "sale") {
     products = products.filter((product) => Boolean(product.compareAtPrice))
   }
@@ -84,7 +92,7 @@ export default async function Page({
   const sorted = sortProducts(
     products,
     sort,
-    allProducts.map((product) => product.id),
+    products.map((product) => product.id),
   )
 
   const title = [categoryName ?? (categorySlug ? categoryParam : undefined), filter ? FILTER_TITLES[filter] : undefined]

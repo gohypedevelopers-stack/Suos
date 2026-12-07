@@ -1,4 +1,5 @@
 import "server-only"
+import { normalizeLegacyContent } from "@/lib/site-content-normalize"
 
 import { cache } from "react"
 
@@ -15,7 +16,7 @@ import { siteContentSchemas } from "@/lib/validations/site-content"
 
 function parseStored<K extends SiteContentKey>(key: K, value: unknown): SiteContent[K] | null {
   const schema = siteContentSchemas[key]
-  const result = schema.safeParse(value)
+  const result = schema.safeParse(normalizeLegacyContent(value))
   return result.success ? (result.data as SiteContent[K]) : null
 }
 

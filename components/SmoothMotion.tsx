@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react"
 import { usePathname } from "next/navigation"
 
 /**
- * Site-wide motion: Lenis smooth (inertia) scrolling plus scroll-linked image
+ * Site-wide motion: smooth wheel scrolling, Lenis anchor navigation and scroll-linked image
  * effects. The effects only write CSS variables; the look lives in
  * globals.css ("Scroll-linked motion").
  *
@@ -26,17 +26,17 @@ export function SmoothMotion() {
   const lastPathRef = useRef(pathname)
   const isAdmin = pathname === "/dashboard" || pathname.startsWith("/dashboard/")
 
-  // Smooth scrolling, created once for the storefront visit (not in the admin).
+  // Smooth scrolling and anchor navigation across all storefront pages.
   useEffect(() => {
     if (isAdmin) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
     const lenis = new Lenis({
-      // lerp (follow the target smoothly) rather than a fixed 1.25s glide per
-      // wheel event: trackpads send many small events with their own momentum,
-      // and a fixed glide on each one felt laggy and floaty.
-      lerp: 0.12,
+      // Restore the storefront's original eased scrolling from da57eaf.
+      duration: 1.25,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      syncTouch: false,
       anchors: { duration: 1.6, offset: -70 },
       autoRaf: true,
       // Any box with its own scrollbar (text areas, lists, drawers) scrolls

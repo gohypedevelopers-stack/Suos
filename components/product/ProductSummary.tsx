@@ -382,7 +382,7 @@ export function ProductSummary({
                 key={size}
                 active={selectedSize === size}
                 onClick={() => setSelectedSize(size)}
-                className="h-10 min-w-[75px] px-3 max-md:min-w-0 max-md:px-0 max-md:!text-[15px]"
+                className="h-11 min-w-[75px] px-3 max-md:min-w-0 max-md:px-0 max-md:!text-[15px]"
               >
                 {size}
               </OptionButton>

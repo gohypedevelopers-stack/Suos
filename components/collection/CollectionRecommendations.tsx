@@ -8,14 +8,18 @@ import type { MouseEvent } from "react"
 import { useContinuousDraggableCarousel } from "@/components/home/useContinuousDraggableCarousel"
 import type { ProductCard } from "@/components/home/TrendingSection"
 
-export function CollectionRecommendations({ products = [] }: { products?: ProductCard[] }) {
+export function CollectionRecommendations({
+  products = [],
+  viewAllHref = "/shop",
+}: {
+  products?: ProductCard[]
+  viewAllHref?: string
+}) {
   const pathname = usePathname()
   const displayProducts = products.slice(0, 6)
 
-  // "View all" goes to Shop All. On /shop itself a same-URL link does nothing
-  // visible, so take the visitor back up to the full listing instead.
   const handleViewAll = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (pathname !== "/shop") return
+    if (pathname !== viewAllHref) return
     event.preventDefault()
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
@@ -50,7 +54,7 @@ export function CollectionRecommendations({ products = [] }: { products?: Produc
           </h2>
 
           <Link
-            href="/shop"
+            href={viewAllHref}
             onClick={handleViewAll}
             className="hidden text-body text-ink-650 underline underline-offset-[5px] transition-colors hover:text-black sm:inline"
           >
@@ -98,7 +102,7 @@ export function CollectionRecommendations({ products = [] }: { products?: Produc
 
         <div className="mt-7 flex justify-center sm:hidden">
           <Link
-            href="/shop"
+            href={viewAllHref}
             onClick={handleViewAll}
             className="inline-flex h-10 min-w-[102px] items-center justify-center border border-black px-6 text-[13px] font-normal uppercase leading-none tracking-[0.04em] transition-colors hover:bg-black hover:text-white"
           >

@@ -34,6 +34,7 @@ export function CustomHomeSections({ sections, after }: { sections: HomeCustomSe
                 banner={toBanner(section.id, index, tile)}
                 fallbackSrc={tile.media}
                 defaultAlt="SUOS"
+                textPosition="center"
                 className="aspect-[4/5]"
               />
             ))}
@@ -44,6 +45,7 @@ export function CustomHomeSections({ sections, after }: { sections: HomeCustomSe
             banner={toBanner(section.id, 0, section.tiles[0])}
             fallbackSrc={section.tiles[0].media}
             defaultAlt="SUOS"
+            textPosition="center"
             className={cn("sm:aspect-[16/7]", section.tiles[0].mobileMedia ? "aspect-[4/5]" : "aspect-[16/9]")}
           />
         ),

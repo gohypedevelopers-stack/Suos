@@ -499,6 +499,26 @@
   background-color: rgba(255, 255, 255, 0.42);
 }
 
+/* Filter panel: staggered entry for each section when the sheet opens. */
+@keyframes filter-section-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: none; }
+}
+[data-state="open"] .filter-stagger > * {
+  animation: filter-section-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.filter-stagger > :nth-child(1) { animation-delay: 0.12s; }
+.filter-stagger > :nth-child(2) { animation-delay: 0.18s; }
+.filter-stagger > :nth-child(3) { animation-delay: 0.24s; }
+.filter-stagger > :nth-child(4) { animation-delay: 0.30s; }
+.filter-stagger > :nth-child(5) { animation-delay: 0.36s; }
+.filter-stagger > :nth-child(6) { animation-delay: 0.42s; }
+.filter-stagger > :nth-child(7) { animation-delay: 0.48s; }
+.filter-stagger > :nth-child(8) { animation-delay: 0.54s; }
+@media (prefers-reduced-motion: reduce) {
+  [data-state="open"] .filter-stagger > * { animation: none !important; }
+}
+
 .filters-panel-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.42) transparent;
@@ -657,6 +677,14 @@
 }
 .reveal-ready [data-reveal="up"]:not(.is-revealed) {
   transform: translate3d(0, 60px, 0);
+}
+/* Large campaign images settle quickly instead of trailing the page scroll. */
+.reveal-ready .campaign-banner[data-reveal="up"] {
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-ready .campaign-banner[data-reveal="up"]:not(.is-revealed) {
+  transform: translate3d(0, 24px, 0);
+  will-change: transform;
 }
 /* Cards in horizontal rows slide in from the right. */
 .reveal-ready [data-reveal="right"] {

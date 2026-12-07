@@ -171,67 +171,13 @@ export default async function TrackOrderPage({
             {page.text("signIn", "text")}
           </p>
 
-          <form className="mt-7 space-y-3" noValidate>
-            <label className="sr-only" htmlFor="account-email">
-              Email address
-            </label>
-            <input
-              id="account-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder="Email*"
-              className={inputClassName}
-            />
-
-            <label className="sr-only" htmlFor="account-password">
-              Password
-            </label>
-            <input
-              id="account-password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              placeholder="Password*"
-              className={inputClassName}
-            />
-
-            <div className="flex items-center justify-between gap-4 pt-2 text-[13px] font-normal text-black/60">
-              <label className="flex cursor-pointer items-center gap-3">
-                <input type="checkbox" className="size-4 accent-black" />
-                <span>Remember me</span>
-              </label>
-              <Link
-                href="/login"
-                className="underline underline-offset-2 transition-colors hover:text-black"
-              >
-                Forgot Password?
-              </Link>
-            </div>
-
-            <button type="submit" className={`${actionClassName} mt-6`}>
-              Sign in
-            </button>
-            <p className="py-0.5 text-center text-[13px] font-normal uppercase tracking-[0.04em] text-black/60">Or</p>
-            <button type="button" className={actionClassName}>
-              Email me a verification code
-            </button>
-          </form>
-
-          <p className="mx-auto mt-3 max-w-[31rem] text-center text-[12px] font-normal leading-[1.6] text-black/60 sm:text-[13px]">
-            By submitting my information I agree to the SUOS{" "}
-            <Link href="/terms" className="underline underline-offset-2 hover:text-black">
-              Terms
-            </Link>
-            ,{" "}
-            <Link href="/privacy" className="underline underline-offset-2 hover:text-black">
-              Privacy Policy
-            </Link>
-            , and{" "}
-            <Link href="/terms" className="underline underline-offset-2 hover:text-black">
-              Terms and Conditions.
-            </Link>
+          <Link href="/login" className={`${actionClassName} mt-7`}>
+            Sign in to your account
+          </Link>
+          <p className="mt-3 text-[13px] leading-[1.6] text-black/70">
+            You can also track an order without signing in using your order number and checkout email.
           </p>
+
         </section>
         ) : null}
       </div>

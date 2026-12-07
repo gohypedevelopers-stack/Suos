@@ -2,12 +2,9 @@ import "server-only"
 
 import { formatRupees } from "@/lib/utils"
 import { getPrisma } from "@/lib/server/db"
-import {
-  findSpellingSuggestion,
-  isFuzzyMatch,
-  stringSimilarity,
-  SYNONYM_MAP,
-} from "@/lib/search/fuzzy"
+import { findSpellingSuggestion } from "@/lib/search/fuzzy"
+import { catalogMatchScore } from "@/lib/search/catalog-match"
+import { parseProductPageContent } from "@/lib/product-page-content"
 
 function imageUrl(objectKey: string) {
   if (objectKey.startsWith("/")) {
@@ -40,6 +37,7 @@ function extractOptionValues(optionValues: any): string[] {
 export type SearchProductResult = {
   id: string
   title: string
+  shortName: string
   slug: string
   categoryName: string | null
   price: string
@@ -99,6 +97,7 @@ export async function searchCatalog(rawQuery: string): Promise<SearchResponse> {
         title: true,
         slug: true,
         description: true,
+        pageContent: true,
         tags: true,
         category: {
           select: {
@@ -162,7 +161,7 @@ export async function searchCatalog(rawQuery: string): Promise<SearchResponse> {
 
   // Add words from existing products, categories, collections, and variant attributes
   products.forEach((p) => {
-    p.title.split(/\s+/).forEach((w) => {
+    `${p.title} ${parseProductPageContent(p.pageContent).shortName}`.split(/\s+/).forEach((w) => {
       const clean = w.replace(/[^a-zA-Z0-9-]/g, "").toLowerCase()
       if (clean.length > 1) dictionarySet.add(clean)
     })
@@ -205,114 +204,20 @@ export async function searchCatalog(rawQuery: string): Promise<SearchResponse> {
   const dictionary = Array.from(dictionarySet)
   const suggestion = findSpellingSuggestion(query, dictionary)
 
-  const searchTokens = query.split(/\s+/).filter(Boolean)
-  const suggestionTokens = suggestion ? suggestion.split(/\s+/).filter(Boolean) : []
-
   // Score & rank products
   const scoredProducts: Array<SearchProductResult & { score: number }> = []
   let foundDirectMatch = false
 
   for (const product of products) {
-    let score = 0
-    const titleLower = product.title.toLowerCase()
-    const descLower = (product.description || "").toLowerCase()
-    const catNameLower = (product.category?.name || "").toLowerCase()
-    const tagStrings = product.tags.map((t) => t.toLowerCase())
-    const collectionTitles = product.collections.map((c) => c.collection.title.toLowerCase())
-    const variantAttributes = product.variants.flatMap((v) => extractOptionValues(v.optionValues))
-
-    // 1. Direct query matching
-    if (titleLower.includes(query)) {
-      score += 120
+    const shortName = parseProductPageContent(product.pageContent).shortName
+    const score = catalogMatchScore(query, shortName, product.title, [
+      product.category?.name || "",
+      ...product.tags,
+      ...product.collections.map((entry) => entry.collection.title),
+      ...product.variants.flatMap((variant) => extractOptionValues(variant.optionValues)),
+    ])
+    if (score > 0) {
       foundDirectMatch = true
-    } else if (
-      catNameLower.includes(query) ||
-      collectionTitles.some((c) => c.includes(query)) ||
-      variantAttributes.some((a) => a.includes(query))
-    ) {
-      score += 90
-      foundDirectMatch = true
-    } else if (tagStrings.some((t) => t.includes(query))) {
-      score += 80
-      foundDirectMatch = true
-    } else if (descLower.includes(query)) {
-      score += 40
-      foundDirectMatch = true
-    }
-
-    // 2. Token-level matching (exact, synonyms, fuzzy)
-    for (const token of searchTokens) {
-      if (titleLower.includes(token)) {
-        score += 50
-        foundDirectMatch = true
-      } else if (catNameLower.includes(token) || collectionTitles.some((c) => c.includes(token))) {
-        score += 40
-        foundDirectMatch = true
-      } else if (variantAttributes.some((a) => a.includes(token))) {
-        score += 40
-        foundDirectMatch = true
-      } else if (tagStrings.some((t) => t.includes(token))) {
-        score += 35
-        foundDirectMatch = true
-      }
-
-      // Synonyms
-      const synonyms = SYNONYM_MAP[token] || []
-      for (const syn of synonyms) {
-        if (
-          titleLower.includes(syn) ||
-          catNameLower.includes(syn) ||
-          tagStrings.some((t) => t.includes(syn)) ||
-          variantAttributes.some((a) => a.includes(syn))
-        ) {
-          score += 35
-          foundDirectMatch = true
-          break
-        }
-      }
-
-      // Fuzzy matching across title words, tags, category, and variant attributes
-      const titleWords = titleLower.split(/\s+/)
-      for (const tWord of titleWords) {
-        if (isFuzzyMatch(token, tWord)) {
-          score += 30
-          break
-        }
-      }
-
-      if (isFuzzyMatch(token, catNameLower)) {
-        score += 25
-      }
-
-      for (const attr of variantAttributes) {
-        if (isFuzzyMatch(token, attr)) {
-          score += 30
-          break
-        }
-      }
-    }
-
-    // 3. Typo Suggestion Boosting (if suggestion was generated)
-    if (suggestionTokens.length > 0) {
-      for (const sToken of suggestionTokens) {
-        if (titleLower.includes(sToken)) {
-          score += 60
-        } else if (
-          catNameLower.includes(sToken) ||
-          variantAttributes.some((a) => a.includes(sToken)) ||
-          collectionTitles.some((c) => c.includes(sToken))
-        ) {
-          score += 50
-        } else if (tagStrings.some((t) => t.includes(sToken))) {
-          score += 40
-        } else if (descLower.includes(sToken)) {
-          score += 25
-        }
-      }
-    }
-
-    // Fallback: If score is 0 and no direct matches across store, give baseline score for active products
-    if (score > 10) {
       const variant = product.variants[0]
       const image = product.images[0]
       const imageSrc = image ? (imageUrl(image.objectKey) ?? "") : ""
@@ -324,6 +229,7 @@ export async function searchCatalog(rawQuery: string): Promise<SearchResponse> {
       scoredProducts.push({
         id: product.id,
         title: product.title,
+        shortName,
         slug: product.slug,
         categoryName: product.category?.name ?? null,
         price: variant ? formatRupees(variant.price) : "N/A",
@@ -340,25 +246,8 @@ export async function searchCatalog(rawQuery: string): Promise<SearchResponse> {
   // Sort products by score descending
   scoredProducts.sort((a, b) => b.score - a.score)
 
-  // Matching Categories
-  const matchedCategories = categories.filter((cat) => {
-    const cName = cat.name.toLowerCase()
-    return (
-      cName.includes(query) ||
-      searchTokens.some((tok) => isFuzzyMatch(tok, cName)) ||
-      (suggestion && cName.includes(suggestion))
-    )
-  })
-
-  // Matching Collections
-  const matchedCollections = collections.filter((col) => {
-    const cTitle = col.title.toLowerCase()
-    return (
-      cTitle.includes(query) ||
-      searchTokens.some((tok) => isFuzzyMatch(tok, cTitle)) ||
-      (suggestion && cTitle.includes(suggestion))
-    )
-  })
+  const matchedCategories = categories.filter((cat) => catalogMatchScore(query, cat.name, "") > 0)
+  const matchedCollections = collections.filter((col) => catalogMatchScore(query, col.title, "") > 0)
 
   // Behavioural analytics: what shoppers search for and what returns nothing.
   if (query.length >= 2) {

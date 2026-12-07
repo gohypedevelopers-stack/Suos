@@ -35,8 +35,9 @@ export function BannerSlider({ banners }: { banners: HomeBannerSectionItem[] }) 
     <section
       aria-label="SUOS campaigns"
       aria-roledescription="carousel"
+      data-reveal="up"
       data-no-text-reveal
-      className="relative w-full bg-black"
+      className="campaign-banner relative w-full bg-black"
       onFocusCapture={() => { paused.current = true }}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) paused.current = false
@@ -65,6 +66,7 @@ export function BannerSlider({ banners }: { banners: HomeBannerSectionItem[] }) 
                 banner={banner}
                 fallbackSrc="/home-page-content/hero-2.png"
                 defaultAlt="SUOS campaign"
+                textPosition="bottom-left"
                 animateOnScroll={false}
                 className="aspect-[4/5] sm:aspect-[16/7]"
               />

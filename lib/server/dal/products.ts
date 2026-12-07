@@ -1,4 +1,5 @@
 import "server-only"
+import { sortSizes } from "@/lib/product-sizes"
 
 import { formatRupees } from "@/lib/utils"
 import { getPrisma } from "@/lib/server/db"
@@ -245,8 +246,8 @@ export async function listPublishedProducts(
     const gallery = ordered.map(img => imageUrl(img.objectKey)).filter((url): url is string => url !== null)
 
     const badge = content.badge || product.tags.find(t => 
-      ["NEW ARRIVAL", "BESTSELLER", "SALE", "HOT", "TRENDING", "LIMITED"].includes(t.toUpperCase())
-    )?.toUpperCase() || (product.tags.length > 0 ? product.tags[0].toUpperCase() : undefined)
+      ["NEW ARRIVAL", "BESTSELLER", "MOST LOVED", "SALE", "HOT", "TRENDING", "LIMITED"].includes(t.toUpperCase())
+    )?.toUpperCase()
 
     return {
       id: product.id,
@@ -262,10 +263,10 @@ export async function listPublishedProducts(
       image: image ? (imageUrl(image.objectKey) ?? "") : (gallery[0] ?? ""),
       alt: image?.altText || product.title,
       gallery: gallery.length > 0 ? gallery : (image ? [imageUrl(image.objectKey) ?? ""] : []),
-      sizes: sizes.length > 0 ? sizes : ["28", "32", "36", "42"],
+      sizes: sortSizes(sizes),
       swatches: swatches.length > 0 ? swatches : ["#171717"],
       // Real values only (no placeholders), for the collection filters.
-      filterSizes: sizes,
+      filterSizes: sortSizes(sizes),
       filterColors: colorNames,
       badge,
     }
@@ -748,7 +749,7 @@ export async function getProductBySlug(slug: string, options: { preview?: boolea
     shippingNotes: shippingSections.flatMap((section) => section.lines),
     colorName: pageContent.colourName || colors[0]?.name || "Default",
     colors,
-    sizes: sizes.length > 0 ? sizes : ["28", "32", "36", "42"],
+    sizes: sortSizes(sizes),
     gallery: gallery.length > 0 ? gallery : [{ src: "/home-page-content/product-urban.png", alt: product.title }],
     deliveryPerks: badges,
     completeLook: gallery.slice(0, 3),

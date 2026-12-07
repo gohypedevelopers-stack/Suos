@@ -213,7 +213,7 @@ export function SearchSidebar({ open, onOpenChange }: SearchSidebarProps) {
                     type="button"
                     onClick={() => handleQueryChange("")}
                     aria-label="Clear search query"
-                    className="p-1 text-white/50 hover:text-white transition-colors cursor-pointer"
+                    className="p-1 text-white/70 hover:text-white transition-colors cursor-pointer"
                   >
                     <X className="size-4" />
                   </button>
@@ -222,7 +222,7 @@ export function SearchSidebar({ open, onOpenChange }: SearchSidebarProps) {
                 {isSearching || isPending ? (
                   <Loader2 className="size-4 animate-spin text-white/70" />
                 ) : (
-                  <Search className="size-4 text-white/50" />
+                  <Search className="size-4 text-white/70" />
                 )}
               </div>
             </div>
@@ -271,7 +271,7 @@ export function SearchSidebar({ open, onOpenChange }: SearchSidebarProps) {
                 {((results?.categories && results.categories.length > 0) ||
                   (results?.collections && results.collections.length > 0)) && (
                   <div>
-                    <p className="text-[12px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-white/50">
+                    <p className="text-[12px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-white/70">
                       Matching Categories & Edits
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -283,7 +283,7 @@ export function SearchSidebar({ open, onOpenChange }: SearchSidebarProps) {
                           className="inline-flex items-center gap-1.5 border border-white/20 bg-white/[0.04] px-3.5 py-2 text-[13px] uppercase leading-[1.4] tracking-[0.04em] text-white transition-colors hover:border-white hover:bg-white/10"
                         >
                           <span>{cat.name}</span>
-                          <ArrowRight className="size-3 text-white/50" />
+                          <ArrowRight className="size-3 text-white/70" />
                         </Link>
                       ))}
                       {results?.collections.map((col) => (
@@ -294,7 +294,7 @@ export function SearchSidebar({ open, onOpenChange }: SearchSidebarProps) {
                           className="inline-flex items-center gap-1.5 border border-white/20 bg-white/[0.04] px-3.5 py-2 text-[13px] uppercase leading-[1.4] tracking-[0.04em] text-white transition-colors hover:border-white hover:bg-white/10"
                         >
                           <span>{col.title}</span>
-                          <ArrowRight className="size-3 text-white/50" />
+                          <ArrowRight className="size-3 text-white/70" />
                         </Link>
                       ))}
                     </div>
@@ -304,7 +304,7 @@ export function SearchSidebar({ open, onOpenChange }: SearchSidebarProps) {
                 {/* Product Results */}
                 <div>
                   <div className="flex items-center justify-between">
-                    <p className="text-[12px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-white/50">
+                    <p className="text-[12px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-white/70">
                       Products ({results?.totalCount ?? 0})
                     </p>
                   </div>
@@ -315,7 +315,7 @@ export function SearchSidebar({ open, onOpenChange }: SearchSidebarProps) {
                         <Link
                           key={product.id}
                           href={`/products/${product.slug}`}
-                          onClick={() => handleSelectProduct(product.title)}
+                          onClick={() => handleSelectProduct(product.shortName || product.title)}
                           className="group flex items-center gap-4 px-1 py-4 transition-colors hover:bg-white/[0.04]"
                         >
                           <div className="relative h-[96px] w-[72px] shrink-0 overflow-hidden border border-white/10 bg-white/5">
@@ -328,7 +328,7 @@ export function SearchSidebar({ open, onOpenChange }: SearchSidebarProps) {
                                 className="object-cover transition-transform duration-300 group-hover:scale-105"
                               />
                             ) : (
-                              <div className="flex h-full w-full items-center justify-center text-[11px] tracking-[0.04em] text-white/40">
+                              <div className="flex h-full w-full items-center justify-center text-[11px] tracking-[0.04em] text-white/65">
                                 SUOS
                               </div>
                             )}
@@ -341,17 +341,17 @@ export function SearchSidebar({ open, onOpenChange }: SearchSidebarProps) {
                               </span>
                             )}
                             <h4 className="truncate text-[14px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-white transition-colors group-hover:text-white/80">
-                              {product.title}
+                              {product.shortName || product.title}
                             </h4>
-                            <p className="mt-0.5 text-[12px] uppercase leading-[1.4] tracking-[0.04em] text-white/50">
-                              {product.categoryName || "Denim"}
+                            <p className="mt-0.5 text-[12px] uppercase leading-[1.4] tracking-[0.04em] text-white/70">
+                              {product.shortName ? product.title : product.categoryName || "Denim"}
                             </p>
                             <div className="mt-1 flex items-baseline gap-2">
                               <span className="text-[13px] font-normal tracking-[0.04em] text-white">
                                 {product.price}
                               </span>
                               {product.compareAtPrice && (
-                                <span className="text-[12px] text-white/40 line-through">
+                                <span className="text-[12px] text-white/65 line-through">
                                   {product.compareAtPrice}
                                 </span>
                               )}
@@ -386,7 +386,7 @@ export function SearchSidebar({ open, onOpenChange }: SearchSidebarProps) {
                 {recentSearches.length > 0 && (
                   <div>
                     <div className="flex items-center justify-between">
-                      <p className="flex items-center gap-1.5 text-[12px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-white/50">
+                      <p className="flex items-center gap-1.5 text-[12px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-white/70">
                         <Clock className="size-3" />
                         Recent Searches
                       </p>
@@ -410,7 +410,7 @@ export function SearchSidebar({ open, onOpenChange }: SearchSidebarProps) {
                           <button
                             type="button"
                             onClick={(e) => removeRecentSearch(term, e)}
-                            className="text-white/40 hover:text-white transition-colors cursor-pointer"
+                            className="text-white/65 hover:text-white transition-colors cursor-pointer"
                             aria-label={`Remove ${term}`}
                           >
                             <X className="size-3" />
@@ -424,7 +424,7 @@ export function SearchSidebar({ open, onOpenChange }: SearchSidebarProps) {
                 {/* Trending Searches (hidden when there are none yet) */}
                 {trendingSearches.length > 0 ? (
                 <div>
-                  <p className="text-[12px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-white/50">
+                  <p className="text-[12px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-white/70">
                     Trending Searches
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -444,7 +444,7 @@ export function SearchSidebar({ open, onOpenChange }: SearchSidebarProps) {
 
                 {/* Quick Links */}
                 <div>
-                  <p className="text-[12px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-white/50">
+                  <p className="text-[12px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-white/70">
                     Quick Discovery
                   </p>
                   <div className="mt-3 space-y-2">

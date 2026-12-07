@@ -1,4 +1,4 @@
-import { Mail, MessageCircle, Phone } from "lucide-react"
+import { Mail, Phone } from "lucide-react"
 
 import { submitContactAction } from "@/app/actions/contact"
 import { ContactSubjectSelect } from "@/components/storefront/contact-subject-select"
@@ -49,7 +49,7 @@ export default async function ContactPage({
 
   return (
     <main className="bg-white text-black">
-      <div className="w-full px-4 pb-24 pt-28 sm:px-6 lg:px-8 lg:pb-32 lg:pt-[8.5rem]">
+      <div className="w-full px-4 pb-24 pt-10 sm:px-6 lg:px-8 lg:pb-32 lg:pt-16">
         <section aria-labelledby="contact-heading">
           <p className="text-[13px] uppercase leading-[1.4] tracking-[0.04em]">{contact.eyebrow}</p>
           <h1
@@ -69,7 +69,7 @@ export default async function ContactPage({
         </section>
 
         <div className="mt-20 border-t border-black/55 pt-14 lg:mt-20 lg:pt-16">
-          <section aria-label="Contact methods" className="grid gap-10 md:grid-cols-3 md:gap-8">
+          <section aria-label="Contact methods" className="grid gap-10 md:grid-cols-2 md:gap-8">
             <ContactMethod
               icon={<Phone aria-hidden="true" className="size-5 stroke-[1.25]" />}
               title="Call us"
@@ -86,14 +86,7 @@ export default async function ContactPage({
               <p>{contact.email}</p>
               <p className="text-black/55">{contact.emailResponse}</p>
             </ContactMethod>
-            <ContactMethod
-              icon={<MessageCircle aria-hidden="true" className="size-5 stroke-[1.25]" />}
-              title="Live chat"
-              className="md:justify-self-end"
-            >
-              <p>{contact.chatLabel}</p>
-              <p className="text-black/55">{contact.chatHours}</p>
-            </ContactMethod>
+
           </section>
 
           <div className="mt-24 grid gap-20 lg:mt-28 lg:grid-cols-2 lg:gap-28">

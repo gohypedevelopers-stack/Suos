@@ -11,7 +11,7 @@ function SplitPanel({ banner, width }: { banner: HomeEditorialBanner; width: str
   const focus = bannerFocusProps(banner.desktopFocus, banner.mobileFocus, "md")
 
   const media = (
-    <div data-reveal="zoom" data-parallax className="hover-zoom relative aspect-[4/5] h-full w-full overflow-hidden bg-[#f3f0ea] md:aspect-auto">
+    <div data-reveal="zoom" data-parallax className="hover-zoom relative aspect-[4/5] w-full overflow-hidden bg-[#f3f0ea] md:aspect-[720/777]">
       {banner.mobileImageUrl ? (
         <>
           <BannerMedia
@@ -88,7 +88,7 @@ export function SplitBannerSection({ banners }: { banners?: HomeEditorialBanner[
   if (!left || !right) return null
 
   return (
-    <section className="reveal-stagger grid w-full grid-cols-1 bg-white md:aspect-[1440/777] md:grid-cols-2">
+    <section className="reveal-stagger grid w-full grid-cols-1 bg-white md:grid-cols-2">
       <h2 className="sr-only">Editorial</h2>
       <SplitPanel banner={left} width="50vw" />
       <SplitPanel banner={right} width="50vw" />
