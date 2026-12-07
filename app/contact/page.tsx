@@ -5,8 +5,8 @@ import { ContactSubjectSelect } from "@/components/storefront/contact-subject-se
 import { getSiteContent } from "@/lib/server/dal/site-content"
 
 export const metadata = {
-  title: "Contact Us | SUOS",
-  description: "Get in touch with the SUOS client services team for orders, styling assistance, and general inquiries.",
+  title: "Contact Us | SUOS India — Customer Support",
+  description: "Reach SUOS customer support for orders, returns & styling help. Email info@suos.in or call us.",
 }
 
 export const dynamic = "force-dynamic"

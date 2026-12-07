@@ -11,9 +11,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: siteUrl, lastModified: now, changeFrequency: "daily", priority: 1 },
-    { url: `${siteUrl}/collections`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${siteUrl}/shop`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${siteUrl}/new-arrivals`, lastModified: now, changeFrequency: "daily", priority: 0.85 },
+    { url: `${siteUrl}/bestsellers`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${siteUrl}/contact`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
-    { url: `${siteUrl}/size-guide`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${siteUrl}/size-guide`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${siteUrl}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
     { url: `${siteUrl}/returns`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
     { url: `${siteUrl}/returns-policy`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
     { url: `${siteUrl}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
@@ -23,7 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const prisma = getPrisma()
-    const [products, collections] = await Promise.all([
+    const [products, collections, categories] = await Promise.all([
       prisma.product.findMany({
         where: { status: "ACTIVE" },
         select: { slug: true, updatedAt: true },
@@ -35,6 +38,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         select: { slug: true, updatedAt: true },
         take: 1000,
       }),
+      prisma.category.findMany({
+        where: { status: "ACTIVE", visible: true },
+        select: { slug: true, updatedAt: true },
+        take: 500,
+      }),
     ])
 
     return [
@@ -44,6 +52,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: collection.updatedAt,
         changeFrequency: "weekly" as const,
         priority: 0.8,
+      })),
+      ...categories.map((category) => ({
+        url: `${siteUrl}/categories/${category.slug}`,
+        lastModified: category.updatedAt,
+        changeFrequency: "weekly" as const,
+        priority: 0.75,
       })),
       ...products.map((product) => ({
         url: `${siteUrl}/products/${product.slug}`,

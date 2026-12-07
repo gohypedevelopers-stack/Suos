@@ -1,3 +1,4 @@
+import { JsonLd } from "@/components/seo/JsonLd"
 import { getPrisma } from "@/lib/server/db"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -12,8 +13,8 @@ import { parseSort, sortProducts } from "@/components/collection/productSort"
 import { listPublishedProducts } from "@/lib/server/dal/products"
 
 export const metadata: Metadata = {
-  title: "Shop All | SUOS",
-  description: "Shop every SUOS piece — denim, shirts and essentials for men.",
+  title: "Shop Men's Jeans Online | SUOS India",
+  description: "Browse the full SUOS jeans collection — bootcut, straight-fit, relaxed & more. Premium denim made in India. Free shipping above ₹2,900.",
 }
 
 export const dynamic = "force-dynamic"
@@ -159,6 +160,14 @@ export default async function Page({
 
   return (
     <main className="flex-1 bg-white">
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: "https://suosindia.com/" },
+          { "@type": "ListItem", position: 2, name: "Shop Jeans", item: "https://suosindia.com/shop" },
+        ],
+      }} />
       {heroSlides.length > 0 ? <ShopHero slides={heroSlides} /> : null}
 
       <ProductListing

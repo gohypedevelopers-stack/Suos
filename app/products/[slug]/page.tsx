@@ -4,6 +4,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ChevronRight } from "lucide-react"
 
+import { JsonLd } from "@/components/seo/JsonLd"
 import { CollectionBanner } from "@/components/collection/CollectionBanner"
 import { ProductGallery } from "@/components/product/ProductGallery"
 import { ProductHighlightsSection } from "@/components/product/ProductHighlightsSection"
@@ -64,6 +65,35 @@ export default async function Page(props: PageProps) {
 
   return (
     <main className="flex-1 bg-white text-black w-full min-w-0 overflow-x-clip">
+      {product.isDraft ? null : (
+        <>
+        <JsonLd data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: product.breadcrumb.map((crumb, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: crumb.label,
+            ...(crumb.href ? { item: `https://suosindia.com${crumb.href}` } : {}),
+          })),
+        }} />
+        <JsonLd data={{
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: product.title,
+          description: product.description,
+          image: product.gallery[0]?.src,
+          brand: { "@type": "Brand", name: "SUOS" },
+          offers: {
+            "@type": "Offer",
+            url: `https://suosindia.com/products/${product.slug}`,
+            priceCurrency: "INR",
+            price: product.priceValue,
+            availability: "https://schema.org/InStock",
+          },
+        }} />
+        </>
+      )}
       {product.isDraft ? (
         <p className="bg-amber-100 px-4 py-2 text-center text-caption text-amber-900">
           Preview of a Draft product: only staff can see this page until it is set to Active.

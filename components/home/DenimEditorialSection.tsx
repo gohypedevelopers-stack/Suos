@@ -150,7 +150,7 @@ export function DenimEditorialSection({
 
   return (
     <section className="w-full bg-white text-black">
-      <h2 className="sr-only">Skinny denims editorial</h2>
+      <h2 className="sr-only">Denim editorial</h2>
 
       <div className="reveal-stagger grid grid-cols-1 gap-0 bg-white md:grid-cols-2">
         <DenimPanel

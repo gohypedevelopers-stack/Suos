@@ -13,6 +13,7 @@ import { LoginPanel } from "@/components/auth/LoginPanel"
 export const metadata: Metadata = {
   title: "Login | SUOS",
   description: "Sign in to your SUOS account to manage orders, track deliveries, and access your profile.",
+  robots: { index: false, follow: true },
 }
 
 export default async function LoginPage() {

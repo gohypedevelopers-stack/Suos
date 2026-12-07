@@ -7,8 +7,8 @@ import { getSiteContent } from "@/lib/server/dal/site-content"
 import { trackOrderLookupSchema } from "@/lib/validations/contact"
 
 export const metadata = {
-  title: "Track Your Order | SUOS",
-  description: "Track your SUOS order status and shipment delivery in real-time.",
+  title: "Track Your Order | SUOS India",
+  description: "Track your SUOS order status and shipment delivery in real-time. Enter your order ID to see the latest updates.",
 }
 
 export const dynamic = "force-dynamic"

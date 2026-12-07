@@ -16,20 +16,10 @@ import { getSiteContent } from "@/lib/server/dal/site-content";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://suosindia.com"),
-  title: "SUOS | Luxury Menswear & Premium Denim",
+  title: "Stylish & Trendy Jeans for Men | Made in India | SUOS",
   description:
-    "Discover SUOS — contemporary luxury menswear, artisanal denim, and tailored essentials crafted in India.",
+    "Shop stylish jeans for men at SUOS. Bootcut, straight-fit & relaxed denim — crafted in India with premium fabrics. Free shipping above ₹2,900.",
   applicationName: "SUOS",
-  keywords: [
-    "SUOS",
-    "SUOS India",
-    "Luxury Menswear",
-    "Premium Denim",
-    "Designer Jeans",
-    "Men's Luxury Fashion",
-    "Contemporary Menswear",
-    "Indian Luxury Brand",
-  ],
   authors: [{ name: "SUOS" }],
   creator: "SUOS",
   publisher: "SUOS",
@@ -39,9 +29,9 @@ export const metadata: Metadata = {
     apple: "/logo.svg",
   },
   openGraph: {
-    title: "SUOS | Luxury Menswear & Premium Denim",
+    title: "Stylish & Trendy Jeans for Men | Made in India | SUOS",
     description:
-      "Contemporary luxury menswear, artisanal denim, and tailored essentials crafted in India.",
+      "Shop stylish jeans for men at SUOS. Bootcut, straight-fit & relaxed denim — crafted in India with premium fabrics.",
     url: "https://suosindia.com",
     siteName: "SUOS",
     locale: "en_IN",
@@ -49,9 +39,12 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "SUOS | Luxury Menswear & Premium Denim",
+    title: "Stylish & Trendy Jeans for Men | Made in India | SUOS",
     description:
-      "Contemporary luxury menswear, artisanal denim, and tailored essentials crafted in India.",
+      "Shop stylish jeans for men at SUOS. Bootcut, straight-fit & relaxed denim — crafted in India with premium fabrics.",
+  },
+  alternates: {
+    canonical: "/",
   },
   robots: {
     index: true,
@@ -71,7 +64,7 @@ export default async function RootLayout({
 
   return (
     <html
-      lang="en"
+      lang="en-IN"
       className={cn(
         "h-full",
         "antialiased",
@@ -83,6 +76,24 @@ export default async function RootLayout({
       {/* Browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to
           <body> before React loads; ignore those attribute mismatches on this tag only. */}
       <body className="min-h-full flex flex-col bg-white text-black" suppressHydrationWarning>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: "SUOS",
+              url: "https://suosindia.com",
+              logo: "https://suosindia.com/logo.svg",
+              sameAs: ["https://www.instagram.com/suos.india/"],
+              contactPoint: {
+                "@type": "ContactPoint",
+                email: "info@suos.in",
+                contactType: "customer service",
+              },
+            }),
+          }}
+        />
         <Toaster position="bottom-right" />
         <AnalyticsBeacon />
         <RevealObserver />

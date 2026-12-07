@@ -707,6 +707,7 @@ export async function getProductBySlug(slug: string, options: { preview?: boolea
     ],
     originalPrice: variant?.compareAtPrice ? formatRupees(variant.compareAtPrice) : null,
     price: variant ? formatRupees(variant.price) : "N/A",
+    priceValue: variant ? Number(variant.price) : 0,
     // Real units sold, only when switched on for the product. Ratings need a reviews system first.
     sold: pageContent.showSoldCount && sold > 0 ? `${sold.toLocaleString("en-IN")} Sold` : undefined,
     description: product.description || "",

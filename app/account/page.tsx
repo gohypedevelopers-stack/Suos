@@ -7,6 +7,7 @@ import { AccountDashboard, type CustomerOrder } from "@/components/account/Accou
 export const metadata: Metadata = {
   title: "My Account | SUOS",
   description: "View your order history, delivery details, and account settings.",
+  robots: { index: false, follow: true },
 }
 
 export default async function AccountPage() {
