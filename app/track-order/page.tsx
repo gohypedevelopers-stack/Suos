@@ -9,6 +9,7 @@ import { trackOrderLookupSchema } from "@/lib/validations/contact"
 export const metadata = {
   title: "Track Your Order | SUOS India",
   description: "Track your SUOS order status and shipment delivery in real-time. Enter your order ID to see the latest updates.",
+  robots: { index: false, follow: false },
 }
 
 export const dynamic = "force-dynamic"

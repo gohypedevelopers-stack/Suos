@@ -267,8 +267,8 @@ export const PAGE_DEFS = {
       ] },
       { id: "benefits", label: "Benefits bar", hint: "Shown on the Collections page and each collection page. Leave a title empty to drop that benefit.", hideable: true, fields: [
         text("title1", "Benefit 1 title", "FREE SHIPPING"),
-        text("text1", "Benefit 1 text", "On orders above ₹2,900"),
-        text("short1", "Benefit 1 text on phones", "Over ₹2,900"),
+        text("text1", "Benefit 1 text", "On all orders"),
+        text("short1", "Benefit 1 text on phones", "All orders"),
         text("title2", "Benefit 2 title", "FREE RETURNS"),
         text("text2", "Benefit 2 text", "On full priced items only"),
         text("short2", "Benefit 2 text on phones", "Full price only"),

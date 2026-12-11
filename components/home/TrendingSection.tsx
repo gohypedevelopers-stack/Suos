@@ -274,7 +274,7 @@ export function ProductCardView({
               <Image
                 key={`${product.id}-${idx}`}
                 src={imgSrc}
-                alt={product.alt || product.title}
+                alt={product.lineName ? `${product.lineName} by SUOS, ${product.title.toLowerCase()}` : product.alt || product.title}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                 quality={90}
@@ -562,7 +562,7 @@ export function TrendingSection({ products = [] }: { products?: ProductCard[] })
       className="w-full scroll-mt-[var(--main-navbar-height)] bg-white px-3 sm:px-6 lg:px-8 py-10 md:py-16 text-black"
     >
       <h2 data-reveal="up" className="type-title">
-        Our Favourite
+        Our Favourite Jeans for Men
       </h2>
 
       <div className="reveal-stagger mt-6 sm:mt-8 grid grid-cols-2 gap-0.5 sm:gap-1 md:grid-cols-2 lg:grid-cols-4 items-start">

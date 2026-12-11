@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic"
 export async function generateMetadata(): Promise<Metadata> {
   const { shippingPolicy } = await getSiteContent()
   return {
-    title: shippingPolicy.metaTitle || "Shipping, Returns & Exchange Policy | SUOS",
-    description: shippingPolicy.metaDescription,
+    title: shippingPolicy.metaTitle || "Shipping, Returns & Exchange Policy for Jeans | SUOS India",
+    description: shippingPolicy.metaDescription || "Free shipping on all SUOS jeans orders across India. Easy 7-day returns and exchanges — read our full shipping and return policy.",
   }
 }
 

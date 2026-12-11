@@ -227,13 +227,24 @@ export const SITE_CONTENT_LABELS: Record<SiteContentKey, string> = {
 /** Footer columns from the footer design. Empty URLs are hidden until filled in the admin. */
 export const DEFAULT_FOOTER_COLUMNS: FooterColumn[] = [
   {
+    title: "Shop Jeans",
+    links: [
+      { label: "All Jeans", href: "/shop" },
+      { label: "Straight Fit", href: "/collections/straight-fit-jeans-men" },
+      { label: "Bootcut", href: "/collections/bootcut-jeans-men" },
+      { label: "Regular Fit", href: "/collections/regular-fit-jeans-men" },
+      { label: "Cargo", href: "/collections/cargo-jeans-men" },
+      { label: "Relaxed Fit", href: "/collections/relaxed-fit-jeans-men" },
+      { label: "Slim Fit", href: "/collections/slim-fit-jeans-men" },
+    ],
+  },
+  {
     title: "SUOS",
     links: [
       { label: "About Us", href: "" },
-      { label: "Men", href: "/shop" },
-      { label: "New arrivals", href: "/new-arrivals" },
+      { label: "New Arrivals", href: "/new-arrivals" },
       { label: "Bestsellers", href: "/bestsellers" },
-      { label: "Size guide", href: "/size-guide" },
+      { label: "Size Guide", href: "/size-guide" },
     ],
   },
   {

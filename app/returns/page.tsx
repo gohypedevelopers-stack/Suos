@@ -7,6 +7,7 @@ import { getSiteContent } from "@/lib/server/dal/site-content"
 export const metadata = {
   title: "Returns & Exchanges | SUOS India",
   description: "Easy returns and exchanges on SUOS jeans. Learn about our return policy, timelines and how to initiate a return.",
+  robots: { index: false, follow: false },
 }
 
 export const dynamic = "force-dynamic"

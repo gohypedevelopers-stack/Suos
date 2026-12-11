@@ -14,7 +14,7 @@ import { listPublishedProducts } from "@/lib/server/dal/products"
 
 export const metadata: Metadata = {
   title: "Shop Men's Jeans Online | SUOS India",
-  description: "Browse the full SUOS jeans collection — bootcut, straight-fit, relaxed & more. Premium denim made in India. Free shipping above ₹2,900.",
+  description: "Browse the full SUOS jeans collection — bootcut, straight-fit, relaxed & more. Premium denim made in India. Free shipping on all orders.",
 }
 
 export const dynamic = "force-dynamic"
@@ -165,8 +165,24 @@ export default async function Page({
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: "https://suosindia.com/" },
-          { "@type": "ListItem", position: 2, name: "Shop Jeans", item: "https://suosindia.com/shop" },
+          { "@type": "ListItem", position: 2, name: "Jeans for Men", item: "https://suosindia.com/shop" },
         ],
+      }} />
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: "Shop Men's Jeans Online",
+        description: "Browse the full SUOS jeans collection — bootcut, straight-fit, relaxed & more. Premium denim made in India.",
+        url: "https://suosindia.com/shop",
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: sorted.slice(0, 20).map((product, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            url: `https://suosindia.com/products/${product.slug}`,
+            name: product.title,
+          })),
+        },
       }} />
       {heroSlides.length > 0 ? <ShopHero slides={heroSlides} /> : null}
 

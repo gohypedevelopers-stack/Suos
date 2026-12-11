@@ -1,12 +1,13 @@
 import { Mail, Phone } from "lucide-react"
 
 import { submitContactAction } from "@/app/actions/contact"
+import { JsonLd } from "@/components/seo/JsonLd"
 import { ContactSubjectSelect } from "@/components/storefront/contact-subject-select"
 import { getSiteContent } from "@/lib/server/dal/site-content"
 
 export const metadata = {
-  title: "Contact Us | SUOS India — Customer Support",
-  description: "Reach SUOS customer support for orders, returns & styling help. Email info@suos.in or call us.",
+  title: "Contact SUOS India — Customer Support for Jeans Orders",
+  description: "Get in touch with SUOS customer support. Email support@suosindia.in or call for help with jeans orders, returns, exchanges and styling advice.",
 }
 
 export const dynamic = "force-dynamic"
@@ -49,6 +50,15 @@ export default async function ContactPage({
 
   return (
     <main className="bg-white text-black">
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: contact.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      }} />
       <div className="w-full px-4 pb-24 pt-10 sm:px-6 lg:px-8 lg:pb-32 lg:pt-16">
         <section aria-labelledby="contact-heading">
           <p className="text-[13px] uppercase leading-[1.4] tracking-[0.04em]">{contact.eyebrow}</p>

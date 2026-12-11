@@ -96,11 +96,11 @@ export function DenimCarousel({ slides }: { slides?: HomeCarouselSlide[] }) {
 
   return (
     <section className="w-full bg-white">
-      <h2 className="sr-only">Shop by collection</h2>
+      <h2 className="sr-only">Shop Jeans by Edit</h2>
       <div
         ref={viewportRef}
         className="continuous-carousel-viewport"
-        aria-label="Shop by collection"
+        aria-label="Shop Jeans by Edit"
         onPointerEnter={onPointerEnter}
         onPointerLeave={onPointerLeave}
         onPointerDown={onPointerDown}

@@ -2,8 +2,8 @@ import { SizeGuideView } from "@/components/size-guide/SizeGuideView"
 import { getSiteContent } from "@/lib/server/dal/site-content"
 
 export const metadata = {
-  title: "Men's Jeans Size Guide & Fit Chart | SUOS India",
-  description: "Find your perfect fit with the SUOS jeans size guide. Waist, hip & inseam measurements for bootcut, straight and relaxed fits — sizes 28 to 36.",
+  title: "Men's Jeans Size Chart – Waist, Inseam & Fit Guide | SUOS",
+  description: "Use the SUOS jeans size chart to find your perfect fit. Detailed waist, hip and inseam measurements for every cut — bootcut, straight and relaxed — in sizes 28 to 36.",
 }
 
 export const dynamic = "force-dynamic"

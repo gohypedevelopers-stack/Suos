@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://suosindia.com"),
   title: "Stylish & Trendy Jeans for Men | Made in India | SUOS",
   description:
-    "Shop stylish jeans for men at SUOS. Bootcut, straight-fit & relaxed denim — crafted in India with premium fabrics. Free shipping above ₹2,900.",
+    "Shop stylish jeans for men at SUOS. Bootcut, straight-fit & relaxed denim — crafted in India with premium fabrics. Free shipping on all orders.",
   applicationName: "SUOS",
   authors: [{ name: "SUOS" }],
   creator: "SUOS",
@@ -36,6 +36,14 @@ export const metadata: Metadata = {
     siteName: "SUOS",
     locale: "en_IN",
     type: "website",
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "SUOS — Premium Denim Jeans for Men, Made in India",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -81,16 +89,33 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "Organization",
-              name: "SUOS",
-              url: "https://suosindia.com",
-              logo: "https://suosindia.com/logo.svg",
-              sameAs: ["https://www.instagram.com/suos.india/"],
-              contactPoint: {
-                "@type": "ContactPoint",
-                email: "info@suos.in",
-                contactType: "customer service",
-              },
+              "@graph": [
+                {
+                  "@type": "Organization",
+                  name: "SUOS",
+                  url: "https://suosindia.com",
+                  logo: "https://suosindia.com/logo.svg",
+                  sameAs: [
+                    "https://www.instagram.com/suos_india/",
+                    "https://www.youtube.com/@suosindia",
+                  ],
+                  contactPoint: {
+                    "@type": "ContactPoint",
+                    email: "support@suosindia.in",
+                    contactType: "customer service",
+                  },
+                },
+                {
+                  "@type": "WebSite",
+                  name: "SUOS",
+                  url: "https://suosindia.com",
+                  potentialAction: {
+                    "@type": "SearchAction",
+                    target: "https://suosindia.com/search?q={search_term_string}",
+                    "query-input": "required name=search_term_string",
+                  },
+                },
+              ],
             }),
           }}
         />

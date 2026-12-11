@@ -90,8 +90,43 @@ export default async function Page({
   const banner = pickCollectionBanner(collection, collections)
 
 
+  const collectionJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: collection.title,
+    description: collection.description || `Browse the ${collection.title} collection at SUOS.`,
+    url: `https://suosindia.com/collections/${slug}`,
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: products.slice(0, 20).map((product, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        url: `https://suosindia.com/products/${product.slug}`,
+        name: product.title,
+      })),
+    },
+  }
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://suosindia.com/" },
+      { "@type": "ListItem", position: 2, name: "Jeans for Men", item: "https://suosindia.com/shop" },
+      { "@type": "ListItem", position: 3, name: collection.title, item: `https://suosindia.com/collections/${slug}` },
+    ],
+  }
+
   return (
     <main className="flex-1 bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
       <CollectionHero
         image={heroImage}
         alt={collection.alt}

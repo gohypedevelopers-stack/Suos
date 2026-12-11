@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic"
 export const metadata: Metadata = {
   title: "Stylish & Trendy Jeans for Men | Made in India | SUOS",
   description:
-    "Shop stylish jeans for men at SUOS. Bootcut, straight-fit & relaxed denim — crafted in India with premium fabrics. Free shipping above ₹2,900.",
+    "Shop stylish jeans for men at SUOS. Bootcut, straight-fit & relaxed denim — crafted in India with premium fabrics. Free shipping on all orders.",
 }
 
 export default async function Home() {
@@ -42,6 +42,7 @@ export default async function Home() {
   // feature banner aren't in that frame; both stay hidden unless switched on in admin.
   return (
     <main className="flex-1 bg-black">
+      <h1 className="text-center text-[11px] uppercase tracking-[0.08em] text-white/70 pt-2 pb-1">Stylish Jeans for Men, Made in India</h1>
       <Hero banners={banners.hero} />
       {after("hero")}
       <SplitBannerSection banners={banners.split} />

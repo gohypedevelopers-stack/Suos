@@ -83,6 +83,10 @@ export default async function Page(props: PageProps) {
           name: product.title,
           description: product.description,
           image: product.gallery[0]?.src,
+          sku: product.slug,
+          material: "Denim",
+          color: product.colorName || undefined,
+          itemCondition: "https://schema.org/NewCondition",
           brand: { "@type": "Brand", name: "SUOS" },
           offers: {
             "@type": "Offer",
@@ -90,6 +94,23 @@ export default async function Page(props: PageProps) {
             priceCurrency: "INR",
             price: product.priceValue,
             availability: "https://schema.org/InStock",
+            seller: { "@type": "Organization", name: "SUOS" },
+            hasMerchantReturnPolicy: {
+              "@type": "MerchantReturnPolicy",
+              applicableCountry: "IN",
+              returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+              merchantReturnDays: 7,
+            },
+            shippingDetails: {
+              "@type": "OfferShippingDetails",
+              shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
+              deliveryTime: {
+                "@type": "ShippingDeliveryTime",
+                handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" },
+                transitTime: { "@type": "QuantitativeValue", minValue: 2, maxValue: 4, unitCode: "DAY" },
+              },
+              shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "INR" },
+            },
           },
         }} />
         </>

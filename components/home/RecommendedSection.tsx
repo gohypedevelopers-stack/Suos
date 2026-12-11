@@ -89,13 +89,13 @@ export function RecommendedSection({
     <section className="w-full bg-white py-10 md:py-16 text-black">
       <div className="w-full px-3 sm:px-6 lg:px-8">
         <h2 data-reveal="up" className="type-title max-md:!text-[16px] max-md:!leading-none">
-          You May Also Like
+          New Jeans for Men
         </h2>
       </div>
 
       <ScrollRow
         className="reveal-stagger mt-6 sm:mt-8 items-start gap-0.5 overscroll-x-contain px-3 sm:gap-1 sm:px-6 lg:px-8"
-        label="You may also like"
+        label="New jeans for men"
       >
         {displayProducts.map((product) => (
           // Fixed widths so every card is the same size (never sized by its title).
