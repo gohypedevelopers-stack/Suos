@@ -16,9 +16,9 @@ import { getSiteContent } from "@/lib/server/dal/site-content";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://suosindia.com"),
-  title: "Stylish & Trendy Jeans for Men | Made in India | SUOS",
+  title: "Stylish & Trendy Jeans for Men, Made in India | SUOS",
   description:
-    "Shop stylish jeans for men at SUOS. Bootcut, straight-fit & relaxed denim — crafted in India with premium fabrics. Free shipping on all orders.",
+    "SUOS makes stylish jeans for men in India. Shop straight, bootcut, cargo and regular fits in 28 fresh washes, sizes 28 to 36, with easy exchanges.",
   applicationName: "SUOS",
   authors: [{ name: "SUOS" }],
   creator: "SUOS",
@@ -29,9 +29,9 @@ export const metadata: Metadata = {
     apple: "/logo.svg",
   },
   openGraph: {
-    title: "Stylish & Trendy Jeans for Men | Made in India | SUOS",
+    title: "Stylish & Trendy Jeans for Men, Made in India | SUOS",
     description:
-      "Shop stylish jeans for men at SUOS. Bootcut, straight-fit & relaxed denim — crafted in India with premium fabrics.",
+      "SUOS makes stylish jeans for men in India. Shop straight, bootcut, cargo and regular fits in 28 fresh washes, sizes 28 to 36, with easy exchanges.",
     url: "https://suosindia.com",
     siteName: "SUOS",
     locale: "en_IN",
@@ -47,9 +47,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Stylish & Trendy Jeans for Men | Made in India | SUOS",
+    title: "Stylish & Trendy Jeans for Men, Made in India | SUOS",
     description:
-      "Shop stylish jeans for men at SUOS. Bootcut, straight-fit & relaxed denim — crafted in India with premium fabrics.",
+      "SUOS makes stylish jeans for men in India. Shop straight, bootcut, cargo and regular fits in 28 fresh washes, sizes 28 to 36, with easy exchanges.",
   },
   alternates: {
     canonical: "/",
@@ -92,6 +92,7 @@ export default async function RootLayout({
               "@graph": [
                 {
                   "@type": "Organization",
+                  "@id": "https://suosindia.com/#organization",
                   name: "SUOS",
                   url: "https://suosindia.com",
                   logo: "https://suosindia.com/logo.svg",
@@ -104,11 +105,15 @@ export default async function RootLayout({
                     email: "support@suosindia.in",
                     contactType: "customer service",
                   },
+                  areaServed: "IN",
+                  availableLanguage: ["en", "hi"],
                 },
                 {
                   "@type": "WebSite",
+                  "@id": "https://suosindia.com/#website",
                   name: "SUOS",
                   url: "https://suosindia.com",
+                  publisher: { "@id": "https://suosindia.com/#organization" },
                   potentialAction: {
                     "@type": "SearchAction",
                     target: "https://suosindia.com/search?q={search_term_string}",

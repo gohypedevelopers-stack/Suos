@@ -6,7 +6,7 @@ import { ContactSubjectSelect } from "@/components/storefront/contact-subject-se
 import { getSiteContent } from "@/lib/server/dal/site-content"
 
 export const metadata = {
-  title: "Contact SUOS India — Customer Support for Jeans Orders",
+  title: "Contact SUOS: Orders, Exchanges & Size Help | SUOS",
   description: "Get in touch with SUOS customer support. Email support@suosindia.in or call for help with jeans orders, returns, exchanges and styling advice.",
 }
 

@@ -19,9 +19,9 @@ import { CustomHomeSections } from "@/components/home/CustomHomeSections"
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Stylish & Trendy Jeans for Men | Made in India | SUOS",
+  title: "Stylish & Trendy Jeans for Men, Made in India | SUOS",
   description:
-    "Shop stylish jeans for men at SUOS. Bootcut, straight-fit & relaxed denim — crafted in India with premium fabrics. Free shipping on all orders.",
+    "SUOS makes stylish jeans for men in India. Shop straight, bootcut, cargo and regular fits in 28 fresh washes, sizes 28 to 36, with easy exchanges.",
 }
 
 export default async function Home() {
