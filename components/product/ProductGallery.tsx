@@ -72,7 +72,8 @@ function MagnifiedFigure({
         alt={image.alt}
         fill
         priority={index < 2}
-        sizes="(max-width: 1023px) 50vw, 30vw"
+        sizes="(max-width: 1023px) 50vw, 40vw"
+        quality={90}
         style={imageStyle(image)}
         className="object-cover"
       />
@@ -91,7 +92,7 @@ function MagnifiedFigure({
       >
         <div ref={zoomRef} className="absolute left-0 top-0">
           {lensReady ? (
-            <Image src={image.src} alt="" fill sizes="1600px" quality={90} style={imageStyle(image)} className="object-cover" />
+            <Image src={image.src} alt="" fill sizes="2400px" quality={100} style={imageStyle(image)} className="object-cover" />
           ) : null}
         </div>
       </div>
@@ -254,6 +255,7 @@ export function ProductGallery({
                 fill
                 priority={index === 0}
                 sizes="100vw"
+                quality={90}
                 style={imageStyle(image)}
                 className="object-cover"
               />
