@@ -12,6 +12,7 @@ const HEADERS = [
   { full: "Garment Hip", short: "Hip" },
   { full: "Inseam", short: "Inseam" },
   { full: "Full Length", short: "Length" },
+  { full: "Bottom Opening", short: "Opening" },
 ]
 
 /** Inches / CM toggle, the measurement table for one fit, and the fit note (Figma "Size Guide"). */
@@ -68,6 +69,7 @@ export function SizeChartTable({ fit, compact = false }: { fit: FitType; compact
                 <td className={cn("border border-black/30", cell)}>{row.hip}</td>
                 <td className={cn("border border-black/30", cell)}>{row.inseam}</td>
                 <td className={cn("border border-black/30", cell)}>{row.length}</td>
+                <td className={cn("border border-black/30", cell)}>{row.bottomOpening}</td>
               </tr>
             ))}
           </tbody>

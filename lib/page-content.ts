@@ -189,7 +189,7 @@ export const PAGE_DEFS = {
         text("text", "Text before the email address", "A confirmation receipt and tracking updates have been dispatched to"),
       ] },
       { id: "footerLinks", label: "Policy links at the bottom", hideable: true, fields: [
-        text("returns", "Text before the Return Policy link", "30 day returns", "Make sure this matches the real returns policy."),
+        text("returns", "Text before the Return Policy link", "7 day returns", "Make sure this matches the real returns policy."),
       ] },
     ],
   },

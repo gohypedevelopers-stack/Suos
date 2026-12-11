@@ -271,13 +271,13 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   ...(Object.fromEntries(PAGE_KEYS.map((key) => [key, EMPTY_PAGE_CONTENT])) as Record<PageKey, StoredPageContent>),
   announcements: {
     left: "International Shipping Available",
-    center: "Free Shipping on Orders above Rs 2,900 | Launch Offer 30% off",
-    right: "Easy Exchange and Returns",
+    center: "Free Shipping on All Orders | 10% Off with Code LAUNCH10",
+    right: "Easy 7-Day Returns & Exchanges",
     mobile: [
-      "Free Shipping on Orders above Rs 2,900",
-      "Launch Offer — 30% Off",
+      "Free Shipping on All Orders",
+      "10% Off with Code LAUNCH10",
       "International Shipping Available",
-      "Easy Exchanges & Returns",
+      "Easy 7-Day Returns & Exchanges",
     ],
   },
   navigation: {
@@ -421,7 +421,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     returnsBadge: "Easy 7 Days Returns",
     exchangesBadge: "Easy Exchanges",
     shipping: [
-      "Products are shipped from the warehouse within 4 working days from order confirmation.",
+      "Products are shipped from the warehouse within 2 working days from order confirmation.",
       "Orders are typically delivered within 10 working days from the date of shipment.",
     ].join("\n"),
     returns: [
@@ -633,7 +633,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
         blocks: [
           list(
             "A Cash on Delivery (COD) charge of ₹100 is applicable on COD orders below ₹3,000.",
-            "Products are shipped from the warehouse within 4 working days from order confirmation.",
+            "Products are shipped from the warehouse within 2 working days from order confirmation.",
             "Orders are typically delivered within 10 working days from the date of shipment.",
             "Once shipped, the order tracking number will be shared via email or SMS.",
             "For international orders, customs duties or import taxes may be levied by the destination country at the time of delivery. Such charges are the responsibility of the customer.",
