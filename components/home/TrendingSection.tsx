@@ -257,7 +257,7 @@ export function ProductCardView({
         data-row-media
         data-card-zoom
         className={cn(
-          "relative w-full overflow-hidden bg-[#d6d1cb] touch-pan-y select-none",
+          "relative w-full overflow-hidden bg-white touch-pan-y select-none",
           // Compact on phones: Figma's 150×195 card image.
           isCompact ? "aspect-[150/195] sm:aspect-[234/342]" : "aspect-[2/3] sm:aspect-[330/440]"
         )}
@@ -284,8 +284,7 @@ export function ProductCardView({
                   "card-photo object-cover object-center md:group-hover:scale-[1.025]",
                   isActive ? "is-active z-10" : "z-0 pointer-events-none"
                 )}
-                priority={idx < 2}
-                loading={idx < 2 ? "eager" : "lazy"}
+                loading="lazy"
               />
             )
           })
@@ -565,7 +564,7 @@ export function TrendingSection({ products = [] }: { products?: ProductCard[] })
         Our Favourite Jeans for Men
       </h2>
 
-      <div className="reveal-stagger mt-6 sm:mt-8 grid grid-cols-2 gap-0.5 sm:gap-1 md:grid-cols-2 lg:grid-cols-4 items-start">
+      <div className="reveal-stagger mt-6 sm:mt-8 grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 items-start">
         {products.map((product) => (
           <ProductCardView key={product.id} product={product} />
         ))}

@@ -73,7 +73,7 @@ export function FullWidthBanner({
   const focus = bannerFocusProps(banner.desktopFocus, banner.mobileFocus)
 
   const content = (
-    <section data-unfold={animateOnScroll ? "" : undefined} className={cn("group/banner relative w-full overflow-hidden bg-black", animateOnScroll && "hover-zoom", className)}>
+    <section data-reveal={animateOnScroll ? "up" : undefined} className={cn("group/banner relative w-full overflow-hidden bg-black", animateOnScroll && "hover-zoom", className)}>
       {banner.mobileImageUrl ? (
         <>
           <div className="absolute inset-0 sm:hidden">

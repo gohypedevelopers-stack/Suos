@@ -18,6 +18,7 @@ export function FeatureBannerSection({
       banner={banner}
       fallbackSrc="/home-page-content/hero-2.png"
       defaultAlt="SUOS featured banner"
+      textPosition="bottom-left"
       className={cn(
         "sm:aspect-[16/7]",
         banner.mobileImageUrl ? "aspect-[4/5]" : "aspect-[16/9]"

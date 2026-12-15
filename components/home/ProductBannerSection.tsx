@@ -13,6 +13,7 @@ export function ProductBannerSection({
       banner={banner}
       fallbackSrc="/images/products/product15.png"
       defaultAlt="SUOS denim editorial banner"
+      textPosition="bottom-left"
       className="aspect-[16/7] sm:aspect-[1440/449] min-h-[150px] sm:min-h-0"
     />
   )

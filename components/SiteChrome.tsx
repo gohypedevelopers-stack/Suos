@@ -19,7 +19,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       {isMinimalChrome ? null : <SiteHeader />}
       <div
         className={cn(
-          "flex flex-1 flex-col",
+          "flex flex-1 flex-col bg-white",
           !isMinimalChrome && "pt-[var(--header-stack-height)]"
         )}
       >

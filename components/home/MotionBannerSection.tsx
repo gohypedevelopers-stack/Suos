@@ -13,6 +13,7 @@ export function MotionBannerSection({
       banner={banner}
       fallbackSrc="/home-page-content/hero-2.png"
       defaultAlt="Editorial fashion banner"
+      textPosition="bottom-left"
       className="aspect-[4/3] sm:aspect-[2/1]"
     />
   )

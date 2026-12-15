@@ -32,7 +32,7 @@ export function ResponsibleDenimSection() {
     <section className="grid w-full bg-white text-black lg:grid-cols-2">
       {/* Left: stays in view (desktop) while the right column scrolls past. */}
       <div className="relative aspect-[4/5] w-full sm:aspect-[4/3] lg:aspect-auto">
-        <div data-reveal="zoom" className="relative h-full w-full overflow-hidden bg-neutral-100 lg:sticky lg:top-0 lg:h-[100svh]">
+        <div data-reveal="up" className="relative h-full w-full overflow-hidden bg-neutral-100 lg:sticky lg:top-0 lg:h-[100svh]">
           <Image
             src="/responsible-denim/hand-denim.png"
             alt="Hand touching responsibly finished denim"
@@ -55,7 +55,7 @@ export function ResponsibleDenimSection() {
         <ul className="reveal-stagger mt-10 grid grid-cols-2 gap-x-0.5 gap-y-8 sm:gap-x-1 sm:mt-12 sm:gap-y-10">
           {features.map((feature, index) => (
             <li key={feature.title} data-reveal="up">
-              <div data-scroll-zoom className="hover-zoom relative aspect-[4/3] w-full overflow-hidden bg-neutral-100">
+              <div className="hover-zoom relative aspect-[4/3] w-full overflow-hidden bg-neutral-100">
                 <Image
                   src={feature.image}
                   alt={feature.title}

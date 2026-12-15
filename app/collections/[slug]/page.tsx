@@ -148,9 +148,7 @@ export default async function Page({
         }
       />
 
-      <div className="mt-0.5">
-        <CollectionBanner {...banner} />
-      </div>
+      <CollectionBanner {...banner} />
     </main>
   )
 }

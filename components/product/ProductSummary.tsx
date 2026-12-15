@@ -362,13 +362,13 @@ export function ProductSummary({
 
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-body-lg text-ink-400 max-md:text-[13px]">
+            <p className="text-body text-ink-400 max-md:text-[13px]">
               Size: <span className="text-ink-900">{selectedSize}</span>
             </p>
             <SizeChartModal fitType={product.fitType} image={product.gallery[0]}>
               <button
                 type="button"
-                className="cursor-pointer text-body-lg leading-none text-ink-650 underline underline-offset-[4px] transition-colors hover:text-black max-md:text-[13px]"
+                className="cursor-pointer text-body text-ink-650 underline underline-offset-[4px] transition-colors hover:text-black max-md:text-[13px]"
               >
                 Discover your Size
               </button>

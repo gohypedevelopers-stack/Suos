@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
-import { permanentRedirect } from "next/navigation"
+
+import { CollectionsHub } from "@/components/collection/CollectionsHub"
 
 export const metadata: Metadata = {
   title: "Men's Jeans Collections — Shop by Fit, Colour & Edit | SUOS",
@@ -9,5 +10,5 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic"
 
 export default function Page() {
-  permanentRedirect("/shop")
+  return <CollectionsHub />
 }

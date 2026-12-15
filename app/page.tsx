@@ -41,8 +41,8 @@ export default async function Home() {
   // Order follows the Revised_Home Page Figma frame. The launch offer bar and
   // feature banner aren't in that frame; both stay hidden unless switched on in admin.
   return (
-    <main className="flex-1 bg-black">
-      <h1 className="text-center text-[11px] uppercase tracking-[0.08em] text-white/70 pt-2 pb-1">Stylish Jeans for Men, Made in India</h1>
+    <main className="flex-1 bg-white">
+      <h1 className="bg-black text-center text-[11px] uppercase tracking-[0.08em] text-white/70 pt-2 pb-1">Stylish Jeans for Men, Made in India</h1>
       <Hero banners={banners.hero} />
       {after("hero")}
       <SplitBannerSection banners={banners.split} />

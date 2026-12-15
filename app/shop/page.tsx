@@ -195,7 +195,7 @@ export default async function Page({
         emptyState={<EmptyShop page={page} hasFilters={Boolean(categorySlug || filter)} />}
       />
 
-      <div className="px-4 sm:px-6 lg:px-8">
+      <div className="-mt-px px-4 sm:px-6 lg:px-8">
         <CollectionRecommendations products={recommendations} />
       </div>
 

@@ -40,7 +40,7 @@ export function SizeChartModal({
 
           <div className={image?.src ? "overflow-y-auto p-5 pt-12 sm:p-7 sm:pt-12" : "overflow-y-auto p-5 pt-12 sm:p-7 sm:pt-12 md:col-span-2"}>
             <SizeChartTable fit={fitType} compact />
-            <JeansDiagram compact className="mx-auto mt-6 max-w-[260px]" />
+            <JeansDiagram fit={fitType} compact className="mx-auto mt-6 w-full max-w-[400px]" />
             <Link
               href="/size-guide"
               onClick={() => setOpen(false)}

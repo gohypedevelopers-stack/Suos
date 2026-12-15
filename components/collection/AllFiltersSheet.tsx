@@ -62,15 +62,17 @@ function FilterGroupSection({
       if (!container || !section) return
       const containerBox = container.getBoundingClientRect()
       const sectionTop = section.getBoundingClientRect().top
-      // Measure the fully open height now, so the scroll runs alongside the
-      // opening animation instead of waiting for it.
+      // Wait for the expansion so the browser can scroll through the full height.
       const header = section.firstElementChild as HTMLElement | null
       const openHeight = (header?.offsetHeight ?? 0) + (optionsRef.current?.scrollHeight ?? 0)
       const overflowBelow = sectionTop + openHeight - containerBox.bottom
       if (overflowBelow <= 0) return
       const roomAbove = sectionTop - containerBox.top
-      container.scrollBy({ top: Math.min(overflowBelow + 8, roomAbove), behavior: "smooth" })
-    }, 40)
+      container.scrollBy({
+        top: Math.max(0, Math.min(overflowBelow + 8, roomAbove)),
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      })
+    }, ACCORDION_MS)
     return () => window.clearTimeout(timer)
   }, [isOpen, scrollContainerRef])
 
@@ -291,9 +293,9 @@ export function AllFiltersSheet({
       <SheetContent
         side="right"
         showCloseButton={false}
-        overlayClassName="bg-black/55 duration-500 ease-out supports-backdrop-filter:backdrop-blur-[2px]"
+        overlayClassName="filter-drawer-overlay bg-black/55 supports-backdrop-filter:backdrop-blur-[2px]"
         // Glides in from fully off-screen (not a short 40px hop), easing to a soft stop.
-        className="gap-0 overflow-hidden border-l border-white/10 bg-black p-0 text-white shadow-[0_0_80px_rgba(0,0,0,0.45)] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] data-open:fade-in-100! data-closed:fade-out-100! data-closed:duration-300 data-closed:ease-[cubic-bezier(0.7,0,0.84,0)] data-[side=right]:data-open:slide-in-from-right! data-[side=right]:data-closed:slide-out-to-right!"
+        className="filter-drawer-panel gap-0 overflow-hidden border-l border-white/10 bg-black p-0 text-white shadow-[0_0_80px_rgba(0,0,0,0.45)]"
         style={{ width: "min(100vw, max(480px, 32vw))", maxWidth: "none" }}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-white/15 px-6 py-5">

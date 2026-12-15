@@ -1,6 +1,4 @@
 import type { NextConfig } from "next";
-import path from "node:path";
-
 const nextConfig: NextConfig = {
   output: "standalone",
   async redirects() {
@@ -9,15 +7,10 @@ const nextConfig: NextConfig = {
       { source: "/products", destination: "/shop", permanent: false },
     ];
   },
-  turbopack: {
-    root: path.resolve(__dirname),
-  },
   images: {
-    // Locally, browsers load photos straight from storage. The dev server would
-    // otherwise download each one first and give up after 7 s on the slow
-    // r2.dev address ("TimeoutError ... _next/image 500"). Production unchanged.
     unoptimized: process.env.NODE_ENV === "development",
     qualities: [75],
+    minimumCacheTTL: 86400,
     remotePatterns: [
       ...(process.env.R2_PUBLIC_URL
         ? [

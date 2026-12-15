@@ -37,7 +37,7 @@ export function BannerSlider({ banners }: { banners: HomeBannerSectionItem[] }) 
       aria-roledescription="carousel"
       data-reveal="up"
       data-no-text-reveal
-      className="campaign-banner relative w-full bg-black"
+      className="campaign-banner relative w-full bg-white"
       onFocusCapture={() => { paused.current = true }}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) paused.current = false

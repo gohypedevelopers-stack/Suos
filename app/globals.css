@@ -499,6 +499,36 @@
   background-color: rgba(255, 255, 255, 0.42);
 }
 
+/* Match the hamburger menu's easing, entering from the right. */
+@keyframes filter-drawer-in {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes filter-drawer-out {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(100%, 0, 0); }
+}
+@keyframes filter-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes filter-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.filter-drawer-panel[data-state="open"] {
+  animation: filter-drawer-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.filter-drawer-panel[data-state="closed"] {
+  animation: filter-drawer-out 0.38s cubic-bezier(0.7, 0, 0.84, 0) both;
+}
+.filter-drawer-overlay[data-state="open"] {
+  animation: filter-overlay-in 0.4s ease-out both;
+}
+.filter-drawer-overlay[data-state="closed"] {
+  animation: filter-overlay-out 0.38s ease-in both;
+}
+
 /* Filter panel: staggered entry for each section when the sheet opens. */
 @keyframes filter-section-in {
   from { opacity: 0; transform: translate3d(0, 12px, 0); }
@@ -517,6 +547,12 @@
 .filter-stagger > :nth-child(8) { animation-delay: 0.54s; }
 @media (prefers-reduced-motion: reduce) {
   [data-state="open"] .filter-stagger > * { animation: none !important; }
+  .filter-drawer-panel[data-state],
+  .filter-drawer-overlay[data-state] { animation: none !important; }
+  .filter-drawer-panel * {
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
 }
 
 .filters-panel-scrollbar {

@@ -32,7 +32,7 @@ export function SizeGuideView({ initialFit = "bootcut" }: { initialFit?: FitType
       </div>
 
       <div className="mt-10 grid items-start gap-10 md:mt-12 md:grid-cols-[minmax(0,5fr)_minmax(0,9fr)] lg:gap-16">
-        <JeansDiagram className="mx-auto max-w-[300px] md:max-w-[340px]" />
+        <JeansDiagram fit={fit} className="mx-auto max-w-[300px] md:max-w-[340px]" />
         <div role="tabpanel" aria-label={`${FIT_OPTIONS.find((option) => option.id === fit)?.label} fit sizes`}>
           <SizeChartTable fit={fit} />
         </div>

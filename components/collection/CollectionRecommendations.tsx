@@ -42,7 +42,7 @@ export function CollectionRecommendations({
   return (
     <section
       aria-labelledby="collection-recommendations-heading"
-      className="w-full overflow-hidden border-t border-black/10 bg-white py-12 text-black sm:py-14"
+      className="w-full overflow-hidden bg-white py-12 text-black sm:py-14"
     >
       <div>
         <div className="flex items-center justify-between gap-6">

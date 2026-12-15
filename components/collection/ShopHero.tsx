@@ -31,7 +31,7 @@ export function ShopHero({ slides }: { slides: ShopHeroSlide[] }) {
   }, [slides.length])
 
   return (
-    <section className="relative h-[62svh] min-h-[380px] w-full overflow-hidden bg-[#1a1a1a] sm:h-[70vh]">
+    <section className="relative h-[62svh] min-h-[380px] w-full overflow-hidden bg-[#1a1a1a] sm:h-[38vw] sm:max-h-[551px]">
       {slides.map((slide, index) => {
         const isActive = index === active
         const link = slide.href?.trim()
@@ -59,20 +59,24 @@ export function ShopHero({ slides }: { slides: ShopHeroSlide[] }) {
             )}
 
             {(slide.heading || (slide.buttonText && link)) && (
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-4 pb-8 pt-24 text-white sm:px-6 sm:pb-10 lg:px-8 lg:pb-12">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-4 pb-8 pt-24 text-white sm:hidden">
                 {slide.heading ? (
-                  <h2 className="max-w-[276px] font-heading text-[32px] font-normal uppercase leading-[1.3] tracking-normal sm:max-w-[16ch] sm:text-[52px] sm:leading-[1.02] lg:text-[64px]">
+                  <h2 className="max-w-[276px] font-heading text-[36px] font-normal uppercase leading-[1.3] tracking-normal">
                     {keepShortWordsWithNext(slide.heading)}
                   </h2>
                 ) : null}
                 {slide.buttonText && link ? (
-                  <Link
-                    href={link}
-                    className="pointer-events-auto mt-2 inline-flex h-8 items-center border border-white px-2 text-[10px] font-normal uppercase leading-none tracking-[0.01em] transition-colors hover:bg-white hover:text-black sm:mt-6 sm:h-11 sm:px-4 sm:text-[16px] sm:tracking-normal"
-                  >
+                  <Link href={link} className="pointer-events-auto mt-2 inline-flex h-8 items-center border border-white px-2 text-[10px] font-normal uppercase leading-none tracking-[0.01em] transition-colors hover:bg-white hover:text-black">
                     {slide.buttonText}
                   </Link>
                 ) : null}
+              </div>
+            )}
+            {slide.buttonText && link && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden items-center justify-center pb-8 lg:pb-10 sm:flex">
+                <Link href={link} className="pointer-events-auto inline-flex h-11 items-center border border-white px-4 text-[16px] font-normal uppercase leading-none tracking-normal text-white transition-colors hover:bg-white hover:text-black">
+                  {slide.buttonText}
+                </Link>
               </div>
             )}
           </div>
