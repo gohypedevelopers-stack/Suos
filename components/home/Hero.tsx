@@ -17,7 +17,7 @@ const defaultFallbackBanner: HomeHeroBanner = {
   desktopImageUrl: "/home-page-content/hero-1.png",
   mobileImageUrl: "/home-page-content/hero-mobile.jpg",
   ctaText: "Explore Collection",
-  ctaLink: "/collections",
+  ctaLink: "/shop",
   textAlignment: "CENTER",
   overlayOpacity: 15,
 }
@@ -158,7 +158,7 @@ export function Hero({ banners }: { banners?: HomeHeroBanner[] }) {
 
                 {slide.ctaText && (
                   <Link
-                    href={slide.ctaLink || "/collections"}
+                    href={!slide.ctaLink || slide.ctaLink.replace(/\/$/, "") === "/collections" ? "/shop" : slide.ctaLink}
                     className="pointer-events-auto mt-3 inline-block cursor-pointer text-[12px] font-medium uppercase leading-none tracking-[0.04em] text-white underline underline-offset-[5px] transition-opacity hover:opacity-75 sm:mt-4 sm:text-[13px]"
                   >
                     Shop Now

@@ -200,7 +200,7 @@ export const featuredProduct: ProductDetail = {
   title: "BOOTCUT DENIM",
   breadcrumb: [
     { label: "Homepage", href: "/" },
-    { label: "Collections", href: "/collections" },
+    { label: "Collections", href: "/shop" },
     { label: "Bootcut Denim" },
     { label: "Royal Brown, 8" },
   ],

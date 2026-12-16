@@ -278,7 +278,7 @@ export function SearchSidebar({ open, onOpenChange }: SearchSidebarProps) {
                       {results?.categories.map((cat) => (
                         <Link
                           key={cat.id}
-                          href="/collections"
+                          href="/shop"
                           onClick={() => onOpenChange(false)}
                           className="inline-flex items-center gap-1.5 border border-white/20 bg-white/[0.04] px-3.5 py-2 text-[13px] uppercase leading-[1.4] tracking-[0.04em] text-white transition-colors hover:border-white hover:bg-white/10"
                         >
@@ -449,11 +449,11 @@ export function SearchSidebar({ open, onOpenChange }: SearchSidebarProps) {
                   </p>
                   <div className="mt-3 space-y-2">
                     <Link
-                      href="/collections"
+                      href="/shop"
                       onClick={() => onOpenChange(false)}
                       className="flex items-center justify-between border border-white/10 bg-white/[0.02] px-4 py-4 text-[14px] uppercase leading-[1.4] tracking-[0.04em] text-white transition-colors hover:border-white/40 hover:bg-white/[0.06]"
                     >
-                      <span>All Denim Collections</span>
+                      <span>Shop All Denim</span>
                       <ArrowRight className="size-4 text-white/60" />
                     </Link>
                     <Link

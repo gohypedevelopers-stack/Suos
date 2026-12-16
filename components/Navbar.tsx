@@ -270,7 +270,7 @@ function MenuCard({
   return (
     <motion.div variants={megaMenuCardVariants} className="shrink-0">
     <Link
-      href={href || "/collections"}
+      href={!href || href.replace(/\/$/, "") === "/collections" ? "/shop" : href}
       tabIndex={open ? 0 : -1}
       onClick={onClose}
       style={{ height: NAV_CARD_HEIGHT }}
@@ -362,11 +362,11 @@ export function Navbar({
   ]
   // Link columns per mega menu; the mobile drawer reuses the same structure.
   const menuGroups: Record<MegaMenuKey, { title: string; items: NavMenuLink[] }[]> = {
-    collections: [{ title: "Edits", items: navigation.edits }],
+    collections: [{ title: "Edits", items: navigation.edits.filter((item) => item.href.replace(/\/$/, "") !== "/collections") }],
     men: [
-      { title: "Collection", items: navigation.menCollections },
-      { title: "Categories", items: navigation.categories },
-      { title: "Featured", items: navigation.menFeatured },
+      { title: "Collection", items: navigation.menCollections.filter((item) => item.href.replace(/\/$/, "") !== "/collections") },
+      { title: "Categories", items: navigation.categories.filter((item) => item.href.replace(/\/$/, "") !== "/collections") },
+      { title: "Featured", items: navigation.menFeatured.filter((item) => item.href.replace(/\/$/, "") !== "/collections") },
     ],
   }
   // Collections: image 1 left, images 2-3 right. Men: images 2-3 right.

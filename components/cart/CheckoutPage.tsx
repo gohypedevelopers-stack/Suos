@@ -907,7 +907,7 @@ export function CheckoutPage() {
               View Order in Account
             </Link>
             <Link
-              href="/collections"
+              href="/shop"
               className="inline-flex h-12 w-full items-center justify-center border border-black px-8 text-[14px] uppercase tracking-[0.04em] text-black transition-colors hover:bg-black hover:text-white sm:w-auto"
             >
               Continue Shopping

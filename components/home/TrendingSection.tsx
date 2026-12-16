@@ -73,7 +73,7 @@ function cardToProductDetail(card: ProductCard): ProductDetail {
     title: card.title,
     breadcrumb: [
       { label: "Homepage", href: "/" },
-      { label: "Collections", href: "/collections" },
+      { label: "Collections", href: "/shop" },
       { label: card.title },
     ],
     originalPrice: card.compareAtPrice || null,

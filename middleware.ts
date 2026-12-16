@@ -4,7 +4,6 @@ import type { NextRequest } from "next/server"
 const PRODUCT_REDIRECTS: Record<string, string> = {
   "/products/freedom-off-grid": "/products/off-grid-black-cargo-jeans",
   "/products/freedom-uncharted": "/products/uncharted-olive-cargo-jeans",
-  "/products/timeless-graphite": "/products/graphite-black-straight-fit-jeans",
   "/products/timeless-cobalt": "/products/cobalt-blue-straight-fit-jeans",
   "/products/timeless-slate": "/products/slate-grey-straight-fit-jeans",
   "/products/timeless-obsidian": "/products/obsidian-black-straight-fit-jeans",

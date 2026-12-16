@@ -462,7 +462,7 @@ function EmptyBagState() {
         {page.text("empty", "text")}
       </p>
       <Link
-        href="/collections"
+        href="/shop"
         className="mt-8 inline-flex h-12 items-center bg-black px-8 text-[14px] uppercase tracking-[0.04em] text-white transition-opacity hover:opacity-90"
       >
         {page.text("empty", "button")}
@@ -491,7 +491,7 @@ function BeforeYouGoSection() {
           </p>
         </div>
         <Link
-          href="/collections"
+          href="/shop"
           className="shrink-0 whitespace-nowrap pt-0.5 text-body text-ink-650 underline underline-offset-[5px] transition-colors hover:text-black sm:pt-0"
         >
           View all
@@ -502,7 +502,7 @@ function BeforeYouGoSection() {
         {recommendations.map((prod, idx) => (
           <Link
             key={prod.id || idx}
-            href={prod.slug ? `/products/${prod.slug}` : "/collections"}
+            href={prod.slug ? `/products/${prod.slug}` : "/shop"}
             className="group flex flex-col"
           >
             <div className="relative aspect-[3/4] w-full overflow-hidden bg-neutral-100">

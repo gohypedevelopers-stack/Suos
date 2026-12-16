@@ -25,7 +25,7 @@ export async function LaunchOfferBar() {
           />
 
           <Link
-            href={launchOffer.ctaHref || "/collections"}
+            href={!launchOffer.ctaHref || launchOffer.ctaHref.replace(/\/$/, "") === "/collections" ? "/shop" : launchOffer.ctaHref}
             className="inline-flex h-9 shrink-0 items-center justify-center border border-white/70 px-3 text-[12px] font-normal uppercase leading-none tracking-[0.01em] transition-colors hover:bg-white/10 sm:min-w-[7rem] sm:px-4 sm:text-[13px] md:h-10 md:min-w-[8.5rem] md:px-6 md:text-[14px]"
           >
             {launchOffer.ctaText}

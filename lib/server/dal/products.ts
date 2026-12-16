@@ -700,7 +700,7 @@ export async function getProductBySlug(slug: string, options: { preview?: boolea
     breadcrumb: [
       { label: "Homepage", href: "/" },
       ...(genderLabel ? [{ label: genderLabel, href: pageContent.gender === "MEN" ? "/shop" : undefined }] : [
-        { label: "Collections", href: "/collections" },
+        { label: "Collections", href: "/shop" },
       ]),
       ...(product.category?.name ? [{ label: product.category.name }] : []),
       { label: product.title },
