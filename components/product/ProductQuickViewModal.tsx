@@ -2,8 +2,8 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { Star, X } from "lucide-react"
-import { useEffect, useState } from "react"
+import { ArrowDown, Star, X } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 import type { ButtonHTMLAttributes, UIEvent } from "react"
 
 import {
@@ -101,6 +101,7 @@ export function ProductQuickViewModal({
     Math.min(initialImageIndex, Math.max(gallery.length - 1, 0))
   )
   const [activeSlide, setActiveSlide] = useState(0)
+  const galleryRef = useRef<HTMLDivElement>(null)
   const [selectedColor, setSelectedColor] = useState(product.colorName)
   const [selectedSize, setSelectedSize] = useState(
     product.sizes[1] ?? product.sizes[0] ?? ""
@@ -162,12 +163,27 @@ export function ProductQuickViewModal({
 
   const handleGalleryScroll = (e: UIEvent<HTMLDivElement>) => {
     const target = e.currentTarget
-    if (target.clientWidth > 0) {
-      const newIndex = Math.round(target.scrollLeft / target.clientWidth)
+    const vertical = window.matchMedia("(min-width: 1024px)").matches
+    const slideSize = vertical ? target.clientHeight : target.clientWidth
+    if (slideSize > 0) {
+      const newIndex = Math.round((vertical ? target.scrollTop : target.scrollLeft) / slideSize)
       if (newIndex !== activeSlide && newIndex >= 0 && newIndex < scrollableGallery.length) {
         setActiveSlide(newIndex)
       }
     }
+  }
+
+  const showNextImage = () => {
+    const gallery = galleryRef.current
+    if (!gallery) return
+    const nextIndex = Math.min(
+      Math.round(gallery.scrollTop / gallery.clientHeight) + 1,
+      scrollableGallery.length - 1
+    )
+    gallery.scrollTo({
+      top: nextIndex * gallery.clientHeight,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    })
   }
 
   return (
@@ -199,6 +215,7 @@ export function ProductQuickViewModal({
           {/* Gallery: horizontal swipe on mobile, vertical stack on desktop */}
           <div className="relative w-full shrink-0 bg-white lg:h-full lg:overflow-hidden">
             <div
+              ref={galleryRef}
               aria-label={`${product.title} image gallery`}
               onScroll={handleGalleryScroll}
               className="quick-view-gallery flex flex-row overflow-x-auto snap-x snap-mandatory scrollbar-none lg:h-full lg:flex-col lg:snap-y lg:overflow-y-auto lg:overscroll-contain"
@@ -220,6 +237,18 @@ export function ProductQuickViewModal({
                 </figure>
               ))}
             </div>
+
+            {scrollableGallery.length > 1 && (
+              <button
+                type="button"
+                aria-label="Show next product image"
+                onClick={showNextImage}
+                disabled={activeSlide >= scrollableGallery.length - 1}
+                className="quick-view-next-image absolute bottom-2 left-1/2 hidden size-10 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full border-0 bg-white/80 text-black transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:pointer-events-none disabled:opacity-0 lg:inline-flex"
+              >
+                <ArrowDown aria-hidden="true" className="size-5 stroke-[1.5]" />
+              </button>
+            )}
 
             {/* Mobile swipe pagination dots */}
             {scrollableGallery.length > 1 && (

@@ -410,6 +410,18 @@
   display: none;
 }
 
+@keyframes quick-view-arrow-down {
+  0%, 100% { transform: translateY(-2px); }
+  50% { transform: translateY(3px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .quick-view-next-image:hover svg,
+  .quick-view-next-image:focus-visible svg {
+    animation: quick-view-arrow-down 1.6s ease-in-out infinite;
+  }
+}
+
 .recommendation-track {
   display: flex;
   width: max-content;

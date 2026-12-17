@@ -220,20 +220,25 @@ export async function listPublishedProducts(
       })
     ))
 
-    const swatches = Array.from(new Set(
-      product.variants.flatMap(v => {
+    const cardColorMap = new Map<string, string>()
+    product.variants.forEach(v => {
         const opts = variantOptionValues(v.optionValues)
         const colorOpt = opts["Color"] || opts["color"]
-        if (!colorOpt) return []
-        if (typeof colorOpt === "object" && colorOpt !== null && "value" in colorOpt) {
-          return [resolveColorHex(String(colorOpt.value))]
+        if (typeof colorOpt === "object" && colorOpt !== null) {
+          const name = String(colorOpt.name || colorOpt.label || content.colourName || "").trim()
+          if (name) cardColorMap.set(name, resolveColorHex(String(colorOpt.value || colorOpt.hex || name)))
+        } else if (typeof colorOpt === "string") {
+          for (const part of colorOpt.split(",")) {
+            const name = part.trim()
+            if (name) cardColorMap.set(name, resolveColorHex(name))
+          }
         }
-        if (typeof colorOpt === "string") {
-          return colorOpt.split(",").map(c => resolveColorHex(c.trim())).filter(Boolean)
-        }
-        return []
-      })
-    ))
+    })
+    if (cardColorMap.size === 0 && content.colourName) {
+      cardColorMap.set(content.colourName, resolveColorHex(content.colourName))
+    }
+    const colors = Array.from(cardColorMap, ([name, value]) => ({ name, value }))
+    const swatches = Array.from(new Set(colors.map(color => color.value)))
     
     // Card gallery: lifestyle shots are left out; a chosen hover image comes second.
     const cardImages = product.images.filter(
@@ -265,6 +270,8 @@ export async function listPublishedProducts(
       gallery: gallery.length > 0 ? gallery : (image ? [imageUrl(image.objectKey) ?? ""] : []),
       sizes: sortSizes(sizes),
       swatches: swatches.length > 0 ? swatches : ["#171717"],
+      colorName: content.colourName || colors[0]?.name || "Not specified",
+      colors,
       // Real values only (no placeholders), for the collection filters.
       filterSizes: sortSizes(sizes),
       filterColors: colorNames,

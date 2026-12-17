@@ -25,6 +25,8 @@ export type ProductCard = {
   badge?: string
   sizes: string[]
   swatches: string[]
+  colorName?: string
+  colors?: ProductDetail["colors"]
   gallery: string[]
   price: string | null
   compareAtPrice?: string | null
@@ -91,9 +93,9 @@ function cardToProductDetail(card: ProductCard): ProductDetail {
       "Free exchange within 14 days.",
       "Cash on delivery available on select pin codes.",
     ],
-    colorName: "Selected",
-    colors: card.swatches.map((swatch, idx) => ({
-      name: `Color ${idx + 1}`,
+    colorName: card.colorName || card.colors?.[0]?.name || card.filterColors?.[0] || "Not specified",
+    colors: card.colors ?? card.swatches.map((swatch, idx) => ({
+      name: card.filterColors?.[idx] || card.colorName || "Not specified",
       value: swatch,
     })),
     sizes: card.sizes?.length ? card.sizes : ["28", "32", "36", "42"],
