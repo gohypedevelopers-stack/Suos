@@ -283,7 +283,7 @@ export function ProductCardView({
                 src={imgSrc}
                 alt={product.lineName ? `${product.lineName} by SUOS, ${product.title.toLowerCase()}` : product.alt || product.title}
                 fill
-                sizes="(max-width: 768px) 100vw, 672px"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                 quality={75}
                 // Fade-through (globals.css): the shown photo fades out fully,
                 // then the next one fades in, so two photos never overlap.
@@ -571,7 +571,7 @@ export function TrendingSection({ products = [] }: { products?: ProductCard[] })
         Our Favourite Jeans for Men
       </h2>
 
-      <div className="reveal-stagger mt-6 sm:mt-8 flex flex-col gap-6 sm:gap-8 max-w-2xl mx-auto">
+      <div className="reveal-stagger mt-6 sm:mt-8 grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 items-start">
         {products.map((product) => (
           <ProductCardView key={product.id} product={product} />
         ))}
