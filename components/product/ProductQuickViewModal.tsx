@@ -193,7 +193,7 @@ export function ProductQuickViewModal({
         overlayClassName="bg-black/80 backdrop-blur-[1px]"
         onClick={(event) => event.stopPropagation()}
         onPointerDown={(event) => event.stopPropagation()}
-        className="!w-[94vw] sm:!w-[90vw] lg:!w-[860px] !max-w-none max-h-[92dvh] lg:h-[410px] overflow-hidden rounded-none border border-black/15 bg-white p-0 text-black shadow-2xl ring-0"
+        className="group/quick-view !w-[94vw] sm:!w-[90vw] lg:!w-[860px] !max-w-none max-h-[92dvh] lg:h-[410px] overflow-hidden rounded-none border border-black/15 bg-white p-0 text-black shadow-2xl ring-0"
       >
         <DialogTitle className="sr-only">{product.title} quick view</DialogTitle>
         <DialogDescription className="sr-only">
@@ -244,7 +244,7 @@ export function ProductQuickViewModal({
                 aria-label="Show next product image"
                 onClick={showNextImage}
                 disabled={activeSlide >= scrollableGallery.length - 1}
-                className="quick-view-next-image absolute bottom-2 left-1/2 hidden size-10 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full border-0 bg-white/80 text-black transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:pointer-events-none disabled:opacity-0 lg:inline-flex"
+                className="quick-view-next-image pointer-events-none absolute bottom-2 left-2 hidden size-10 cursor-pointer items-center justify-center rounded-full border-0 bg-white/80 text-black opacity-0 transition-opacity duration-200 group-hover/quick-view:enabled:pointer-events-auto group-hover/quick-view:enabled:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:pointer-events-none disabled:opacity-0 lg:inline-flex"
               >
                 <ArrowDown aria-hidden="true" className="size-5 stroke-[1.5]" />
               </button>

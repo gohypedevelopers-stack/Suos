@@ -416,8 +416,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .quick-view-next-image:hover svg,
-  .quick-view-next-image:focus-visible svg {
+  .quick-view-next-image:not(:disabled) svg {
     animation: quick-view-arrow-down 1.6s ease-in-out infinite;
   }
 }
