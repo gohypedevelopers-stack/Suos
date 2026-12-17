@@ -511,7 +511,7 @@ export function ProductPageContentSection({
             <p className="text-xs text-black/55">Website crop preview. Adjust the position below, then Save the product to apply it.</p>
             {(["Desktop", "Mobile"] as const).map((device) => (
               <div key={device} className="space-y-2">
-                <p className="text-sm font-medium">{device}</p>
+                <p className="text-sm font-medium">{device} <span className="text-xs font-normal text-black/40">{device === "Desktop" ? "Recommended: 1920 × 960 px" : "Recommended: 1080 × 720 px"}</span></p>
                 <div className={cn("relative overflow-hidden rounded-lg border border-black/10 bg-neutral-50", device === "Desktop" ? "aspect-[2/1] w-full" : "aspect-[3/2] w-full max-w-[375px]")}>
                   <Image
                     src={media.find((image) => image.objectKey === value.lifestyleImageKey)!.url!}
