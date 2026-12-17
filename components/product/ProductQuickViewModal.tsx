@@ -177,7 +177,7 @@ export function ProductQuickViewModal({
         overlayClassName="bg-black/80 backdrop-blur-[1px]"
         onClick={(event) => event.stopPropagation()}
         onPointerDown={(event) => event.stopPropagation()}
-        className="!w-[94vw] sm:!w-[90vw] lg:!w-[920px] !max-w-none max-h-[92dvh] lg:h-[580px] overflow-hidden rounded-none border border-black/15 bg-white p-0 text-black shadow-2xl ring-0"
+        className="!w-[94vw] sm:!w-[90vw] lg:!w-[860px] !max-w-none max-h-[92dvh] lg:h-[410px] overflow-hidden rounded-none border border-black/15 bg-white p-0 text-black shadow-2xl ring-0"
       >
         <DialogTitle className="sr-only">{product.title} quick view</DialogTitle>
         <DialogDescription className="sr-only">
@@ -188,34 +188,33 @@ export function ProductQuickViewModal({
           <button
             type="button"
             aria-label="Close quick view"
-            className="absolute right-3 top-3 z-50 inline-flex size-8 items-center justify-center bg-white/90 hover:bg-white text-black backdrop-blur-sm border border-black/10 transition-colors shadow-sm cursor-pointer"
+            className="absolute right-2 top-2 z-50 inline-flex size-8 cursor-pointer items-center justify-center border-0 bg-transparent text-black shadow-none transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
           >
             <X className="size-4 stroke-2" />
           </button>
         </DialogClose>
 
-        {/* Desktop: photos scroll on the left; the details on the right always fit
-            without scrolling. Phones: the whole sheet scrolls. */}
-        <div className="flex h-full max-h-[92dvh] flex-col overflow-y-auto lg:grid lg:h-[580px] lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-8 lg:overflow-hidden">
+        {/* Desktop: each column scrolls when needed. Phones: the whole sheet scrolls. */}
+        <div className="flex h-full min-h-0 max-h-[92dvh] flex-col overflow-y-auto lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-6 lg:overflow-hidden">
           {/* Gallery: horizontal swipe on mobile, vertical stack on desktop */}
           <div className="relative w-full shrink-0 bg-white lg:h-full lg:overflow-hidden">
             <div
               aria-label={`${product.title} image gallery`}
               onScroll={handleGalleryScroll}
-              className="quick-view-gallery flex flex-row overflow-x-auto snap-x snap-mandatory scrollbar-none lg:h-full lg:flex-col lg:gap-1 lg:overflow-y-auto lg:overscroll-contain"
+              className="quick-view-gallery flex flex-row overflow-x-auto snap-x snap-mandatory scrollbar-none lg:h-full lg:flex-col lg:snap-y lg:overflow-y-auto lg:overscroll-contain"
               tabIndex={0}
             >
               {scrollableGallery.map((image, index) => (
                 <figure
                   key={`${image}-${index}`}
-                  className="relative aspect-[3/4] max-h-[380px] w-full shrink-0 snap-center overflow-hidden bg-[#f2f2f2] sm:max-h-[440px] lg:aspect-[353/452] lg:h-auto lg:max-h-none"
+                  className="relative aspect-[3/4] max-h-[380px] w-full shrink-0 snap-center overflow-hidden bg-[#f2f2f2] sm:max-h-[440px] lg:aspect-auto lg:h-full lg:max-h-none"
                 >
                   <Image
                     src={image}
                     alt={`${product.title} view ${index + 1}`}
                     fill
                     priority={index === 0}
-                    sizes="(max-width: 1024px) 94vw, 360px"
+                    sizes="(max-width: 1024px) 94vw, 320px"
                     className="object-cover object-center"
                   />
                 </figure>
@@ -238,8 +237,8 @@ export function ProductQuickViewModal({
           </div>
 
           {/* Details, laid out like the product page (no long description). */}
-          <div className="quick-view-details flex-1 px-4 py-5 sm:p-6 lg:flex lg:h-full lg:flex-col lg:justify-center lg:overflow-hidden lg:py-8 lg:pl-0 lg:pr-12">
-            <div className="w-full space-y-5">
+          <div className="quick-view-details min-h-0 flex-1 px-4 py-4 sm:p-5 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:py-5 lg:pl-0 lg:pr-10">
+            <div className="w-full space-y-4">
               <div>
                 {product.editLabel ? (
                   <p className="text-[12px] uppercase leading-[1.4] text-ink-400">{product.editLabel}</p>
