@@ -33,7 +33,7 @@ function MagnifiedFigure({
   const figureRef = useRef<HTMLElement>(null)
   const lensRef = useRef<HTMLDivElement>(null)
   const zoomRef = useRef<HTMLDivElement>(null)
-  // The zoomed copy only loads once someone actually hovers.
+  // Load the original only on hover so fine details are not recompressed for zoom.
   const [lensReady, setLensReady] = useState(false)
 
   const moveLens = (event: React.PointerEvent<HTMLElement>) => {
@@ -72,8 +72,8 @@ function MagnifiedFigure({
         alt={image.alt}
         fill
         priority={index < 2}
-        sizes="(max-width: 1023px) 50vw, 40vw"
-        quality={90}
+        sizes="(max-width: 1023px) 100vw, 50vw"
+        quality={100}
         style={imageStyle(image)}
         className="object-cover"
       />
@@ -92,7 +92,15 @@ function MagnifiedFigure({
       >
         <div ref={zoomRef} className="absolute left-0 top-0">
           {lensReady ? (
-            <Image src={image.src} alt="" fill sizes="2400px" quality={100} style={imageStyle(image)} className="object-cover" />
+            <Image
+              src={image.src}
+              alt=""
+              fill
+              unoptimized
+              loading="eager"
+              style={imageStyle(image)}
+              className="object-cover"
+            />
           ) : null}
         </div>
       </div>
@@ -190,7 +198,7 @@ function Lightbox({
                 alt={image.alt || `Product image ${i + 1}`}
                 fill
                 sizes="100vw"
-                quality={90}
+                quality={100}
                 priority={i === startIndex}
                 className="object-contain"
               />
@@ -255,7 +263,7 @@ export function ProductGallery({
                 fill
                 priority={index === 0}
                 sizes="100vw"
-                quality={90}
+                quality={100}
                 style={imageStyle(image)}
                 className="object-cover"
               />

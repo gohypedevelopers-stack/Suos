@@ -150,6 +150,8 @@ export const productPageContentSchema = z.object({
   highlights: z.array(productHighlightSchema).max(PRODUCT_HIGHLIGHT_COUNT).default([]),
   /** Full-width image below "You May Also Like". */
   lifestyleImageKey: optionalText(512),
+  lifestylePositionX: z.number().min(0).max(100).default(50),
+  lifestylePositionY: z.number().min(0).max(100).default(50),
 
   /* Shared text overrides (empty = use Website content → Product page) */
   shippingOverride: optionalText(3000),

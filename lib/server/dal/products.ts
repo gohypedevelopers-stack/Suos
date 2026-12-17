@@ -739,6 +739,7 @@ export async function getProductBySlug(slug: string, options: { preview?: boolea
     lifestyleImage: pageContent.lifestyleImageKey
       ? imageUrl(pageContent.lifestyleImageKey)
       : null,
+    lifestyleObjectPosition: `${pageContent.lifestylePositionX}% ${pageContent.lifestylePositionY}%`,
     moreFrom: primaryCollection && moreFromProducts.length > 0
       ? {
           title: primaryCollection.title,

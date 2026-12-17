@@ -1,8 +1,8 @@
 "use client"
 
 import Image from "next/image"
-import { useState, type ReactNode } from "react"
-import { ChevronDown, ImageOff } from "lucide-react"
+import { useState, useRef, type ReactNode } from "react"
+import { ChevronDown, ImageOff, Upload } from "lucide-react"
 
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -92,12 +92,15 @@ function MediaPicker({
   media,
   value,
   onChange,
+  onUpload,
 }: {
   label: string
   media: MediaOption[]
   value: string
   onChange: (objectKey: string) => void
+  onUpload?: (files: File[]) => Promise<void>
 }) {
+  const fileInputRef = useRef<HTMLInputElement>(null)
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
       <button
@@ -126,6 +129,29 @@ function MediaPicker({
           </button>
         )
       })}
+      {onUpload ? (
+        <>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="flex size-14 cursor-pointer items-center justify-center rounded-md border border-dashed border-black/25 text-black/40 hover:border-black/50 hover:text-black/60 transition-colors"
+            title="Upload new image"
+          >
+            <Upload className="size-4" />
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/avif,image/jpeg,image/png,image/webp"
+            className="hidden"
+            onChange={(e) => {
+              const files = Array.from(e.target.files ?? [])
+              e.target.value = ""
+              if (files.length) onUpload(files)
+            }}
+          />
+        </>
+      ) : null}
     </div>
   )
 }
@@ -210,6 +236,7 @@ export function ProductPageContentSection({
   productOptions,
   discountCodes,
   onChange,
+  onUpload,
 }: {
   value: ProductPageContent
   media: MediaOption[]
@@ -218,9 +245,12 @@ export function ProductPageContentSection({
   productOptions: ProductOption[]
   discountCodes: DiscountCodeOption[]
   onChange: (next: ProductPageContent) => void
+  onUpload?: (files: File[]) => Promise<void>
 }) {
   const set = <K extends keyof ProductPageContent>(key: K, next: ProductPageContent[K]) =>
     onChange({ ...value, [key]: next })
+  const lifestylePositionX = value.lifestylePositionX ?? 50
+  const lifestylePositionY = value.lifestylePositionY ?? 50
 
   const highlights: ProductHighlight[] = Array.from(
     { length: PRODUCT_HIGHLIGHT_COUNT },
@@ -419,7 +449,7 @@ export function ProductPageContentSection({
           </Labeled>
           <div className="grid gap-1.5">
             <p className="text-sm text-black/75">Card hover image</p>
-            <MediaPicker label="Card hover image" media={media} value={keyOrEmpty(value.hoverImageKey)} onChange={(k) => set("hoverImageKey", k)} />
+            <MediaPicker label="Card hover image" media={media} value={keyOrEmpty(value.hoverImageKey)} onChange={(k) => set("hoverImageKey", k)} onUpload={onUpload} />
           </div>
         </div>
       </Panel>
@@ -475,10 +505,33 @@ export function ProductPageContentSection({
 
       <Panel title="Image above Recently Viewed" hint="Choose the full-width photo shown below You May Also Like and above Recently Viewed on this product’s page." defaultOpen>
         <p className="text-xs text-black/55">Select a photo below, then click Save at the top of the product editor. To use a new photo, add it to Media first. Choose No image to hide this section. A landscape photo works best.</p>
-        <MediaPicker label="Image above Recently Viewed" media={media} value={keyOrEmpty(value.lifestyleImageKey)} onChange={(key) => set("lifestyleImageKey", key)} />
+        <MediaPicker label="Image above Recently Viewed" media={media} value={keyOrEmpty(value.lifestyleImageKey)} onChange={(key) => set("lifestyleImageKey", key)} onUpload={onUpload} />
         {media.find((image) => image.objectKey === value.lifestyleImageKey)?.url ? (
-          <div className="relative aspect-[2/1] w-full overflow-hidden rounded-lg border border-black/10 bg-neutral-50">
-            <Image src={media.find((image) => image.objectKey === value.lifestyleImageKey)!.url!} alt="Selected image above Recently Viewed" fill sizes="(max-width: 768px) 100vw, 700px" className="object-contain" />
+          <div className="space-y-4">
+            <p className="text-xs text-black/55">Website crop preview. Adjust the position below, then Save the product to apply it.</p>
+            {(["Desktop", "Mobile"] as const).map((device) => (
+              <div key={device} className="space-y-2">
+                <p className="text-sm font-medium">{device}</p>
+                <div className={cn("relative overflow-hidden rounded-lg border border-black/10 bg-neutral-50", device === "Desktop" ? "aspect-[2/1] w-full" : "aspect-[3/2] w-full max-w-[375px]")}>
+                  <Image
+                    src={media.find((image) => image.objectKey === value.lifestyleImageKey)!.url!}
+                    alt={`${device} website crop`}
+                    fill
+                    sizes={device === "Desktop" ? "(max-width: 768px) 100vw, 700px" : "375px"}
+                    style={{ objectPosition: `${lifestylePositionX}% ${lifestylePositionY}%` }}
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+            ))}
+            <label className="block space-y-2 text-sm">
+              <span>Horizontal position: {lifestylePositionX}% (left to right)</span>
+              <input type="range" min="0" max="100" step="1" value={lifestylePositionX} onChange={(event) => set("lifestylePositionX", Number(event.target.value))} className="block w-full accent-black" />
+            </label>
+            <label className="block space-y-2 text-sm">
+              <span>Vertical position: {lifestylePositionY}% (top to bottom)</span>
+              <input type="range" min="0" max="100" step="1" value={lifestylePositionY} onChange={(event) => set("lifestylePositionY", Number(event.target.value))} className="block w-full accent-black" />
+            </label>
           </div>
         ) : <p className="text-xs text-black/50">No image selected. This section is hidden on the product page.</p>}
       </Panel>
@@ -490,7 +543,7 @@ export function ProductPageContentSection({
         {highlights.map((highlight, index) => (
           <div key={index} className="grid gap-2 rounded-lg border border-black/10 p-3">
             <p className="text-xs font-semibold text-black/60">Detail {String(index + 1).padStart(2, "0")}</p>
-            <MediaPicker label={`Image for detail ${index + 1}`} media={media} value={keyOrEmpty(highlight.imageKey)} onChange={(imageKey) => setHighlight(index, { imageKey })} />
+            <MediaPicker label={`Image for detail ${index + 1}`} media={media} value={keyOrEmpty(highlight.imageKey)} onChange={(imageKey) => setHighlight(index, { imageKey })} onUpload={onUpload} />
             <div className="grid gap-2 sm:grid-cols-[minmax(140px,0.6fr)_minmax(0,1.4fr)]">
               <Input aria-label={`Title for detail ${index + 1}`} value={highlight.title} onChange={(e) => setHighlight(index, { title: e.target.value })} placeholder="The Bootcut" className={fieldClass} />
               <Textarea aria-label={`Text for detail ${index + 1}`} value={highlight.text} onChange={(e) => setHighlight(index, { text: e.target.value })} placeholder="A clean upper leg opens gradually towards the hem." className={`min-h-9 resize-y py-2 ${fieldClass}`} />

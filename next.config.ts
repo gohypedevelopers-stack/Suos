@@ -8,8 +8,7 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    unoptimized: process.env.NODE_ENV === "development",
-    qualities: [75],
+    qualities: [75, 90, 100],
     minimumCacheTTL: 86400,
     remotePatterns: [
       ...(process.env.R2_PUBLIC_URL

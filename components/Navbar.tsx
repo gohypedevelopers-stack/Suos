@@ -375,8 +375,8 @@ export function Navbar({
   const collectionsLeftCard = navCards[0]
   const collectionsRightCards = navCards.slice(1, 3)
   const menCards = navCards.length > 2 ? navCards.slice(1, 3) : navCards.slice(0, 2)
-  // See-through navbar over a full-bleed hero: homepage and collection pages.
-  const isOverlay = pathname === "/" || Boolean(pathname?.startsWith("/collections/"))
+  // See-through navbar over the homepage, shop and collection heroes.
+  const isOverlay = pathname === "/" || pathname === "/shop" || Boolean(pathname?.startsWith("/collections/"))
   const { wishlist, isLoaded, setIsSidebarOpen } = useWishlist()
   const { isCartOpen, setIsCartOpen, totalItems } = useCart()
   const { data: session } = authClient.useSession()

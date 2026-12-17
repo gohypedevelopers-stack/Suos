@@ -924,6 +924,7 @@ export function ProductEditor({
               productOptions={productOptions}
               discountCodes={discountCodes}
               onChange={(next) => { setPageContent(next); markChanged() }}
+              onUpload={uploadFiles}
             />
 
             <Card

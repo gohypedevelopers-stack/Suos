@@ -127,6 +127,7 @@ export function ProductCardView({
   const isCompact = variant === "compact"
   const gallery = product.gallery?.length ? product.gallery : [product.image]
   const [activeImageIndex, setActiveImageIndex] = useState(0)
+  const [visitedImageIndices, setVisitedImageIndices] = useState(() => new Set([0]))
   const [isExpanded, setIsExpanded] = useState(expanded)
   const [selectedSize, setSelectedSize] = useState<string | null>(null)
   const [quickViewOpen, setQuickViewOpen] = useState(false)
@@ -138,6 +139,7 @@ export function ProductCardView({
 
   const changeImage = (newIndex: number) => {
     if (newIndex !== activeImageIndex && newIndex >= 0 && newIndex < gallery.length) {
+      setVisitedImageIndices((visited) => visited.has(newIndex) ? visited : new Set([...visited, newIndex]))
       setActiveImageIndex(newIndex)
     }
   }
@@ -261,7 +263,7 @@ export function ProductCardView({
         className={cn(
           "relative w-full overflow-hidden bg-white touch-pan-y select-none",
           // Compact on phones: Figma's 150×195 card image.
-          isCompact ? "aspect-[150/195] sm:aspect-[234/342]" : "aspect-[2/3] sm:aspect-[330/440]"
+          isCompact ? "aspect-[150/195] sm:aspect-[234/342]" : "aspect-[3/4] sm:aspect-[3/4]"
         )}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
@@ -270,6 +272,9 @@ export function ProductCardView({
       >
         {gallery.length > 0 ? (
           gallery.map((imgSrc, idx) => {
+            // Hidden images still download when layered in the viewport. Mount
+            // them only after interaction, retaining visited photos for fades.
+            if (!visitedImageIndices.has(idx)) return null
             const isActive = idx === activeImageIndex
 
             return (
@@ -278,8 +283,8 @@ export function ProductCardView({
                 src={imgSrc}
                 alt={product.lineName ? `${product.lineName} by SUOS, ${product.title.toLowerCase()}` : product.alt || product.title}
                 fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                quality={90}
+                sizes="(max-width: 768px) 100vw, 672px"
+                quality={75}
                 // Fade-through (globals.css): the shown photo fades out fully,
                 // then the next one fades in, so two photos never overlap.
                 className={cn(
@@ -566,7 +571,7 @@ export function TrendingSection({ products = [] }: { products?: ProductCard[] })
         Our Favourite Jeans for Men
       </h2>
 
-      <div className="reveal-stagger mt-6 sm:mt-8 grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 items-start">
+      <div className="reveal-stagger mt-6 sm:mt-8 flex flex-col gap-6 sm:gap-8 max-w-2xl mx-auto">
         {products.map((product) => (
           <ProductCardView key={product.id} product={product} />
         ))}

@@ -164,12 +164,13 @@ export default async function Page(props: PageProps) {
       <ProductHighlightsSection intro={product.highlightsIntro} highlights={product.highlights} />
       <YouMayAlsoLikeSection excludeProductId={product.id} pickedIds={product.alsoLikeIds} />
       {product.lifestyleImage ? (
-        <section data-reveal="zoom" data-scroll-zoom className="relative aspect-[3/2] w-full overflow-hidden bg-[#efefef] sm:aspect-[1440/720]">
+        <section className="relative aspect-[3/2] w-full overflow-hidden bg-[#efefef] sm:aspect-[1440/720]">
           <Image
             src={product.lifestyleImage}
             alt={`${product.title} lifestyle`}
             fill
-            sizes="100vw"
+            unoptimized
+            style={{ objectPosition: product.lifestyleObjectPosition ?? "50% 50%" }}
             className="object-cover"
           />
         </section>

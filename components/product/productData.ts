@@ -51,6 +51,7 @@ export type ProductDetail = {
   highlightsIntro?: string
   highlights?: Array<{ src: string; title: string; text: string }>
   lifestyleImage?: string | null
+  lifestyleObjectPosition?: string
   moreFrom?: {
     title: string
     href: string | null
