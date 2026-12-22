@@ -55,20 +55,16 @@ function ProgressPreview({ milestones }: { milestones: CartOfferBarMilestone[] }
 export function CartOfferBarEditor({
   initial,
   discountCodes,
+  automaticMilestones,
 }: {
   initial: CartOfferBarMilestone[]
   discountCodes: AdminDiscountCodeOption[]
+  /** What the bar shows when no milestones are saved here. */
+  automaticMilestones: CartOfferBarMilestone[]
 }) {
-  const [milestones, setMilestones] = useState<CartOfferBarMilestone[]>(
-    initial.length > 0
-      ? initial
-      : [
-          { amount: 4500, label: "SHOP ₹4,500", reward: "10% OFF" },
-          { amount: 12000, label: "SHOP ₹12,000", reward: "15% OFF" },
-          { amount: 15000, label: "SHOP ₹15,000", reward: "VIP PRIVILEGE" },
-        ]
-  )
+  const [milestones, setMilestones] = useState<CartOfferBarMilestone[]>(initial)
   const [isPending, startTransition] = useTransition()
+  const usingAutomatic = milestones.length === 0
 
   const update = (index: number, patch: Partial<CartOfferBarMilestone>) => {
     setMilestones((prev) => prev.map((m, i) => (i === index ? { ...m, ...patch } : m)))
@@ -100,7 +96,7 @@ export function CartOfferBarEditor({
         return
       }
       setMilestones(sorted)
-      toast.success("Cart offer bar updated.")
+      toast.success(sorted.length ? "Cart offer bar updated." : "The cart bar now shows your automatic discounts.")
     })
   }
 
@@ -137,16 +133,54 @@ export function CartOfferBarEditor({
                 Each milestone appears as a dot on the cart progress bar. Customers see the next milestone they need to reach.
               </p>
 
+              {usingAutomatic ? (
+                <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs leading-5 text-emerald-950">
+                  <p className="font-semibold">Showing your automatic discounts</p>
+                  {automaticMilestones.length ? (
+                    <>
+                      <p className="mt-1">
+                        No custom milestones are saved, so the bar shows the automatic discounts from{" "}
+                        <Link href="/dashboard/discounts" className="font-semibold underline">Discounts</Link>.
+                        It always matches what checkout gives:
+                      </p>
+                      <ul className="mt-1.5 space-y-0.5">
+                        {automaticMilestones.map((m) => (
+                          <li key={m.amount}>• {m.label} → {m.reward}</li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : (
+                    <p className="mt-1">
+                      You have no active automatic discount with a minimum order amount, so the cart bar is hidden. Create one under{" "}
+                      <Link href="/dashboard/discounts" className="font-semibold underline">Discounts</Link>{" "}
+                      (method: Automatic) and it appears here by itself.
+                    </p>
+                  )}
+                  <p className="mt-1.5 text-emerald-900/75">Only add milestones below if you want different text on the bar.</p>
+                </div>
+              ) : (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-950">
+                  <p className="min-w-0 flex-1">
+                    These milestones replace your automatic discounts on the bar. Keep the amounts and rewards in line with your real discounts, or customers may expect an offer checkout doesn&apos;t give.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setMilestones([])}
+                    className="h-8 shrink-0 rounded-md border border-amber-300 bg-white px-2.5 font-medium transition hover:bg-amber-100"
+                  >
+                    Use automatic discounts instead
+                  </button>
+                </div>
+              )}
+
               <div className="mt-4 space-y-4">
                 {milestones.map((m, i) => (
                   <div key={i} className="rounded-lg border border-black/10 bg-black/[0.015] p-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-black/60">Milestone {i + 1}</span>
-                      {milestones.length > 1 ? (
-                        <button type="button" onClick={() => removeMilestone(i)} className="grid size-7 place-items-center rounded-md text-black/45 transition hover:bg-black/[0.06] hover:text-red-600">
-                          <Trash2 className="size-3.5" />
-                        </button>
-                      ) : null}
+                      <button type="button" onClick={() => removeMilestone(i)} aria-label={`Remove milestone ${i + 1}`} className="grid size-7 place-items-center rounded-md text-black/45 transition hover:bg-black/[0.06] hover:text-red-600">
+                        <Trash2 className="size-3.5" />
+                      </button>
                     </div>
                     <div className="mt-3 grid gap-3 sm:grid-cols-3">
                       <label className="grid gap-1.5 text-xs font-medium">
@@ -216,7 +250,7 @@ export function CartOfferBarEditor({
               <h2 className="text-sm font-semibold">Live preview</h2>
               <p className="mt-1 text-xs text-black/55">How the progress bar looks in the cart sidebar.</p>
               <div className="mt-3">
-                <ProgressPreview milestones={milestones} />
+                <ProgressPreview milestones={usingAutomatic ? automaticMilestones : milestones} />
               </div>
             </section>
 
@@ -225,10 +259,11 @@ export function CartOfferBarEditor({
               <ul className="mt-2 space-y-2 text-xs leading-5 text-black/60">
                 <li>• Each milestone shows as a dot on the progress bar</li>
                 <li>• Customers see how much more they need to spend</li>
-                <li>• The <strong>label</strong> appears below the dot (e.g. "SHOP ₹4,500")</li>
+                <li>• The <strong>label</strong> appears below the dot (e.g. "SHOP ₹2,999")</li>
                 <li>• The <strong>reward text</strong> appears in the headline (e.g. "TO GET 10% OFF")</li>
                 <li>• Link a <strong>discount code</strong> to auto-apply it at checkout when the milestone is reached</li>
                 <li>• Leave label blank to auto-generate from the amount</li>
+                <li>• With no milestones saved, the bar shows your <strong>automatic discounts</strong> instead</li>
               </ul>
             </section>
           </aside>

@@ -1,5 +1,7 @@
 import "server-only"
 
+import type { Prisma } from "@/generated/prisma/client"
+import { describeValue, formatRupees, type AutomaticOffer } from "@/lib/checkout-rules"
 import { requirePermission } from "@/lib/server/dal/auth"
 import { getPrisma } from "@/lib/server/db"
 
@@ -158,10 +160,6 @@ export type StorefrontOffer = {
   detail: string | null
 }
 
-function formatRupees(value: number) {
-  return `₹${Math.round(value).toLocaleString("en-IN")}`
-}
-
 /**
  * Coupon codes to advertise on product pages. Mirrors what checkout will
  * actually accept (see resolvePromoCode): active CODE discounts inside their
@@ -228,6 +226,64 @@ export async function listStorefrontOffers(limit = 3, codes: string[] = []): Pro
   }
 }
 
+type DiscountReader = Pick<Prisma.TransactionClient, "discount">
+
+/**
+ * Active order-wide "Automatic" discounts from Admin > Discounts, the only
+ * source of automatic offers. Checkout applies them inside its transaction;
+ * the bag and the cart bar show the same list.
+ */
+export async function loadAutomaticOffers(db: DiscountReader = getPrisma()): Promise<AutomaticOffer[]> {
+  const now = new Date()
+  const rows = await db.discount.findMany({
+    where: {
+      method: "AUTOMATIC",
+      status: "ACTIVE",
+      type: { in: ["ORDER", "PRODUCT"] },
+      appliesTo: "ALL",
+      valueType: { in: ["PERCENTAGE", "FIXED"] },
+      value: { not: null },
+      startsAt: { lte: now },
+      OR: [{ endsAt: null }, { endsAt: { gt: now } }],
+    },
+    orderBy: { createdAt: "asc" },
+    take: 20,
+    select: {
+      id: true,
+      title: true,
+      valueType: true,
+      value: true,
+      minimumType: true,
+      minimumAmount: true,
+      minimumQuantity: true,
+      usageLimit: true,
+      usageCount: true,
+    },
+  })
+
+  return rows
+    .filter((row) => row.usageLimit === null || row.usageCount < row.usageLimit)
+    .map((row) => ({
+      id: row.id,
+      title: row.title,
+      valueType: row.valueType as AutomaticOffer["valueType"],
+      value: Number(row.value),
+      minimumAmount: row.minimumType === "AMOUNT" && row.minimumAmount ? Number(row.minimumAmount) : null,
+      minimumQuantity: row.minimumType === "QUANTITY" && row.minimumQuantity ? row.minimumQuantity : null,
+    }))
+    .filter((offer) => offer.value > 0)
+}
+
+/** Storefront read: never throws, so a discounts problem can't break the bag. */
+export async function listAutomaticOffers(): Promise<AutomaticOffer[]> {
+  try {
+    return await loadAutomaticOffers()
+  } catch (error) {
+    console.error("Error loading automatic offers:", error)
+    return []
+  }
+}
+
 export type CartOfferMilestone = {
   amount: number
   label: string
@@ -235,49 +291,18 @@ export type CartOfferMilestone = {
   discountCode?: string | null
 }
 
+/** Automatic offers with a minimum order amount, as cart-bar milestones. */
 export async function listCartOfferMilestones(): Promise<CartOfferMilestone[]> {
-  try {
-    const now = new Date()
-    const discounts = await getPrisma().discount.findMany({
-      where: {
-        status: "ACTIVE",
-        method: "AUTOMATIC",
-        type: { in: ["ORDER", "PRODUCT"] },
-        minimumType: "AMOUNT",
-        minimumAmount: { not: null },
-        startsAt: { lte: now },
-        OR: [{ endsAt: null }, { endsAt: { gt: now } }],
-      },
-      orderBy: { minimumAmount: "asc" },
-      take: 5,
-      select: {
-        title: true,
-        valueType: true,
-        value: true,
-        minimumAmount: true,
-      },
-    })
-
-    return discounts
-      .filter((d) => d.minimumAmount)
-      .map((d) => {
-        const amount = Number(d.minimumAmount)
-        const value = d.value ? Number(d.value) : 0
-        const reward =
-          d.valueType === "PERCENTAGE"
-            ? `${value}% OFF`
-            : d.valueType === "FIXED"
-              ? `₹${Math.round(value).toLocaleString("en-IN")} OFF`
-              : d.title.toUpperCase()
-        return {
-          amount,
-          label: `SHOP ₹${Math.round(amount).toLocaleString("en-IN")}`,
-          reward,
-        }
-      })
-  } catch {
-    return []
-  }
+  const offers = await listAutomaticOffers()
+  return offers
+    .filter((offer) => offer.minimumAmount !== null)
+    .sort((a, b) => a.minimumAmount! - b.minimumAmount!)
+    .slice(0, 5)
+    .map((offer) => ({
+      amount: offer.minimumAmount!,
+      label: `SHOP ${formatRupees(offer.minimumAmount!)}`,
+      reward: describeValue(offer.valueType, offer.value).toUpperCase(),
+    }))
 }
 
 export type AdminDiscountCodeOption = { code: string; title: string; isActive: boolean }

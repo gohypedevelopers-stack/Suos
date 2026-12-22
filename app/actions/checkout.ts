@@ -51,6 +51,8 @@ export type ValidatePromoCodeActionResult =
       valueType: string
       value: number
       description: string
+      minimumAmount: number | null
+      minimumQuantity: number | null
     }
   | {
       success: false
@@ -81,6 +83,8 @@ export async function validatePromoCodeAction(
       valueType: result.valueType,
       value: result.value,
       description: result.description,
+      minimumAmount: result.minimumAmount,
+      minimumQuantity: result.minimumQuantity,
     }
   } catch (error) {
     console.error("[checkout] validatePromoCodeAction failed", error)

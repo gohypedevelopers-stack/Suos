@@ -2,14 +2,13 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import {
   ChevronDown,
   Check,
   LoaderCircle,
   Tag,
   ShoppingBag,
-  HelpCircle,
   CreditCard,
   QrCode,
   Building2,
@@ -26,24 +25,11 @@ import {
   placeOrderAction,
   createRazorpayOrderAction,
   confirmRazorpayOrderAction,
-  validatePromoCodeAction,
 } from "@/app/actions/checkout"
-import { getAutoApplyDiscountCodeAction } from "@/app/actions/discounts"
-import { automaticDiscountFor } from "@/lib/checkout-rules"
+import { describeCode, forgetSavedPromoCode, useOrderDiscount, type OrderDiscount } from "@/lib/use-order-discount"
 import { loadRazorpayCheckoutScript } from "@/lib/razorpay-client"
 import { getSessionId, track } from "@/lib/analytics-client"
 import { usePageContent } from "@/lib/site-content-context"
-
-export type AppliedPromo = {
-  code: string
-  title: string
-  amount: number
-  freeShipping: boolean
-  discountType: string
-  valueType: string
-  value: number
-  description: string
-}
 
 /* ─────────────────────────────────────────────
    Helpers & Options
@@ -122,6 +108,7 @@ function FloatingField({
   onChange,
   className = "",
   rightBadge,
+  inputProps,
 }: {
   id: string
   label: string
@@ -131,6 +118,10 @@ function FloatingField({
   onChange: (v: string) => void
   className?: string
   rightBadge?: React.ReactNode
+  inputProps?: Pick<
+    React.InputHTMLAttributes<HTMLInputElement>,
+    "inputMode" | "pattern" | "title" | "autoComplete"
+  >
 }) {
   return (
     <div className={`relative ${className}`}>
@@ -141,6 +132,7 @@ function FloatingField({
         placeholder=" "
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        {...inputProps}
         className="peer h-[54px] w-full border border-black/25 bg-white px-3.5 pt-4 text-[14px] font-normal tracking-[0.01em] text-black placeholder-transparent outline-none transition focus:border-black"
       />
       <label
@@ -324,32 +316,19 @@ function PaymentSection({
 type CheckoutRightSummaryProps = {
   subtotal: number
   shippingCost: number
-  automaticDiscount: number
-  promoDiscount: number
-  appliedPromo: AppliedPromo | null
-  onApplyPromo: (code: string) => Promise<boolean>
-  onRemovePromo: () => void
-  isApplyingPromo: boolean
+  pricing: OrderDiscount
 }
 
-function CheckoutRightSummary({
-  subtotal,
-  shippingCost,
-  automaticDiscount,
-  promoDiscount,
-  appliedPromo,
-  onApplyPromo,
-  onRemovePromo,
-  isApplyingPromo,
-}: CheckoutRightSummaryProps) {
+function CheckoutRightSummary({ subtotal, shippingCost, pricing }: CheckoutRightSummaryProps) {
   const page = usePageContent("checkoutPage")
   const { cart } = useCart()
   const [bagOpen, setBagOpen] = useState(true)
-  const [promoOpen, setPromoOpen] = useState(Boolean(appliedPromo))
+  const [promoOpen, setPromoOpen] = useState(false)
   const [inputCode, setInputCode] = useState("")
+  const appliedPromo = pricing.code
+  const isApplyingPromo = pricing.isApplying
 
-  const isFreeShippingOnly = appliedPromo ? appliedPromo.freeShipping && promoDiscount === 0 : false
-  const totalDiscount = appliedPromo && !isFreeShippingOnly ? promoDiscount : Math.max(promoDiscount, automaticDiscount)
+  const totalDiscount = pricing.discount
   const total = Math.max(0, subtotal - totalDiscount + shippingCost)
   const installment = Math.round(total / 4)
 
@@ -358,9 +337,15 @@ function CheckoutRightSummary({
   const handleApplyClick = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!inputCode.trim() || isApplyingPromo) return
-    const success = await onApplyPromo(inputCode.trim())
-    if (success) {
+    const result = await pricing.applyCode(inputCode)
+    if (result.ok) {
+      toast.success(result.message)
       setInputCode("")
+    } else if (result.info) {
+      toast.info(result.message)
+      setInputCode("")
+    } else {
+      toast.error(result.message)
     }
   }
 
@@ -426,24 +411,24 @@ function CheckoutRightSummary({
           <span>{formatPrice(subtotal)}</span>
         </div>
 
-        {(!appliedPromo || (appliedPromo.freeShipping && promoDiscount === 0)) && automaticDiscount > 0 && (
-          <div className="flex items-center justify-between text-black font-normal">
-            <span className="uppercase tracking-[0.04em]">Extra 10% off ₹2,999+</span>
-            <span>-{formatPrice(automaticDiscount)}</span>
+        {pricing.automatic ? (
+          <div className="flex items-center justify-between gap-3 text-black font-normal">
+            <span className="min-w-0 uppercase tracking-[0.04em]">{pricing.automatic.offer.title}</span>
+            <span className="shrink-0">-{formatPrice(pricing.automatic.amount)}</span>
           </div>
-        )}
+        ) : null}
 
-        {appliedPromo && promoDiscount > 0 && (
+        {appliedPromo && pricing.used === "code" && (
           <div className="flex items-center justify-between text-black font-normal">
             <span className="flex items-center gap-1.5 uppercase tracking-[0.04em]">
               <Tag className="size-3" />
               Coupon ({appliedPromo.code})
             </span>
-            <span className="text-black">-{formatPrice(promoDiscount)}</span>
+            <span className="text-black">-{formatPrice(pricing.codeAmount)}</span>
           </div>
         )}
 
-        {appliedPromo && appliedPromo.freeShipping && (
+        {appliedPromo && pricing.freeShipping && (
           <div className="flex items-center justify-between text-black font-normal">
             <span className="flex items-center gap-1.5 uppercase tracking-[0.04em]">
               <Tag className="size-3" />
@@ -487,7 +472,7 @@ function CheckoutRightSummary({
             />
           </button>
 
-          {promoOpen && (
+          {(promoOpen || appliedPromo) && (
             <div className="mt-3">
               {appliedPromo ? (
                 <div className="flex items-center justify-between border border-black/25 bg-neutral-50 px-3.5 py-3">
@@ -498,13 +483,16 @@ function CheckoutRightSummary({
                         {appliedPromo.code}
                       </p>
                       <p className="text-[11px] text-black/60">
-                        {appliedPromo.description}
+                        {pricing.codeNote ?? describeCode(appliedPromo)}
                       </p>
                     </div>
                   </div>
                   <button
                     type="button"
-                    onClick={onRemovePromo}
+                    onClick={() => {
+                      pricing.removeCode()
+                      toast.info("Coupon removed.")
+                    }}
                     className="text-[13px] text-ink-650 underline underline-offset-[5px] hover:text-black"
                   >
                     Remove
@@ -603,8 +591,6 @@ export function CheckoutPage() {
   const [orderComplete, setOrderComplete] = useState(false)
   const [orderId, setOrderId] = useState("")
   const [billingSame, setBillingSame] = useState(true)
-  const [appliedPromo, setAppliedPromo] = useState<AppliedPromo | null>(null)
-  const [isApplyingPromo, setIsApplyingPromo] = useState(false)
 
   useEffect(() => {
     if (cart.length > 0) {
@@ -624,59 +610,9 @@ export function CheckoutPage() {
     0
   )
   const totalQuantity = cart.reduce((sum, item) => sum + item.quantity, 0)
-  const automaticDiscount = automaticDiscountFor(subtotal)
-  const promoDiscount = appliedPromo
-    ? appliedPromo.valueType === "PERCENTAGE"
-      ? Math.round((subtotal * appliedPromo.value) / 100)
-      : Math.min(subtotal, Math.round(appliedPromo.value))
-    : 0
-  const promoIsFreeShippingOnly = appliedPromo ? appliedPromo.freeShipping && promoDiscount === 0 : false
-  const totalDiscount = appliedPromo && !promoIsFreeShippingOnly ? promoDiscount : Math.max(promoDiscount, automaticDiscount)
-  const shippingCost = appliedPromo?.freeShipping ? 0 : selectedShipping.price
-  const finalTotal = Math.max(0, subtotal - totalDiscount + shippingCost)
-
-  const handleApplyPromo = async (code: string): Promise<boolean> => {
-    setIsApplyingPromo(true)
-    try {
-      const res = await validatePromoCodeAction(code, subtotal, totalQuantity)
-      if (!res.success) {
-        toast.error(res.message)
-        setIsApplyingPromo(false)
-        return false
-      }
-      setAppliedPromo(res)
-      toast.success(`Coupon "${res.code}" applied!`)
-      setIsApplyingPromo(false)
-      return true
-    } catch (err: any) {
-      toast.error(err?.message || "Failed to apply coupon.")
-      setIsApplyingPromo(false)
-      return false
-    }
-  }
-
-  const handleRemovePromo = () => {
-    setAppliedPromo(null)
-    setAutoAppliedCode(null)
-    toast.info("Coupon removed.")
-  }
-
-  const [autoAppliedCode, setAutoAppliedCode] = useState<string | null>(null)
-  const autoApplyDone = useRef(false)
-  useEffect(() => {
-    if (subtotal <= 0 || autoApplyDone.current) return
-    if (appliedPromo && !promoIsFreeShippingOnly) return
-    autoApplyDone.current = true
-    let cancelled = false
-    getAutoApplyDiscountCodeAction(subtotal).then(async (code) => {
-      if (cancelled || !code) return
-      const res = await validatePromoCodeAction(code, subtotal, totalQuantity)
-      if (cancelled || !res.success) return
-      setAppliedPromo(res)
-      setAutoAppliedCode(code)
-    })
-    return () => { cancelled = true }
-  }, [subtotal, totalQuantity])
+  const pricing = useOrderDiscount(subtotal, totalQuantity)
+  const shippingCost = pricing.freeShipping ? 0 : selectedShipping.price
+  const finalTotal = Math.max(0, subtotal - pricing.discount + shippingCost)
 
   const handleContinueToPayment = (e: React.FormEvent) => {
     e.preventDefault()
@@ -715,7 +651,7 @@ export function CheckoutPage() {
       country: "India",
       shippingMethod: shippingMethodId,
       paymentMethod: finalTotal === 0 ? "FREE_PROMO" : "razorpay",
-      promoCode: appliedPromo?.code ? appliedPromo.code : undefined,
+      promoCode: pricing.orderCode,
       giftMessage: giftNote && giftMessage ? giftMessage : undefined,
       newsletter,
       analyticsSessionId: getSessionId(),
@@ -743,6 +679,7 @@ export function CheckoutPage() {
         setIsSubmitting(false)
         setOrderComplete(true)
         clearCart()
+        forgetSavedPromoCode()
         toast.success("Order confirmed successfully!")
         return
       } catch (err: any) {
@@ -817,6 +754,7 @@ export function CheckoutPage() {
             setIsSubmitting(false)
             setOrderComplete(true)
             clearCart()
+            forgetSavedPromoCode()
             toast.success("Payment verified! Order confirmed.")
           } catch (err) {
             console.error("Payment confirmation failed:", err)
@@ -1097,11 +1035,6 @@ export function CheckoutPage() {
                         required
                         value={city}
                         onChange={setCity}
-                        rightBadge={
-                          <span className="flex items-center gap-1 text-[11px] text-black/40">
-                            APO / FPO <HelpCircle className="size-3" />
-                          </span>
-                        }
                       />
                       <FloatingSelect
                         id="state"
@@ -1112,11 +1045,17 @@ export function CheckoutPage() {
                         options={INDIAN_STATES}
                       />
                       <FloatingField
-                        id="zipcode"
-                        label="Zip Code *"
+                        id="pincode"
+                        label="PIN Code *"
                         required
                         value={pincode}
-                        onChange={setPincode}
+                        onChange={(next) => setPincode(next.replace(/\D/g, "").slice(0, 6))}
+                        inputProps={{
+                          inputMode: "numeric",
+                          pattern: "[1-9][0-9]{5}",
+                          title: "Enter your 6-digit PIN code",
+                          autoComplete: "postal-code",
+                        }}
                       />
                     </div>
 
@@ -1233,12 +1172,7 @@ export function CheckoutPage() {
           <CheckoutRightSummary
             subtotal={subtotal}
             shippingCost={shippingCost}
-            automaticDiscount={automaticDiscount}
-            promoDiscount={promoDiscount}
-            appliedPromo={appliedPromo}
-            onApplyPromo={handleApplyPromo}
-            onRemovePromo={handleRemovePromo}
-            isApplyingPromo={isApplyingPromo}
+            pricing={pricing}
           />
         </div>
       </div>

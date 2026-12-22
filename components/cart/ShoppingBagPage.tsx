@@ -2,12 +2,13 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { Minus, Plus, ChevronDown, ShoppingBag, Tag, Trash2 } from "lucide-react"
+import { Minus, Plus, ChevronDown, CheckCircle2, LoaderCircle, ShoppingBag, Tag } from "lucide-react"
 import { useState } from "react"
 
 import { useCart, type CartItem } from "@/lib/cart-context"
 import { trendingProducts } from "@/components/product/productData"
 import { usePageContent } from "@/lib/site-content-context"
+import { describeCode, useOrderDiscount, type OrderDiscount } from "@/lib/use-order-discount"
 
 /* ─────────────────────────────────────────────
    Price & number formatting
@@ -214,17 +215,19 @@ function CartItemRow({ item }: { item: CartItem }) {
 /* ─────────────────────────────────────────────
    Promo code row
 ───────────────────────────────────────────── */
-function PromoCodeAccordion() {
+function PromoCodeAccordion({ pricing }: { pricing: OrderDiscount }) {
   const page = usePageContent("cartPage")
   const [open, setOpen] = useState(false)
   const [code, setCode] = useState("")
-  const [applied, setApplied] = useState(false)
+  const [message, setMessage] = useState<{ tone: "ok" | "info" | "error"; text: string } | null>(null)
+  const applied = pricing.code
 
-  const handleApply = (e: React.FormEvent) => {
+  const handleApply = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (code.trim().toUpperCase() === "SUOS10" || code.trim().length > 3) {
-      setApplied(true)
-    }
+    if (!code.trim() || pricing.isApplying) return
+    const result = await pricing.applyCode(code)
+    setMessage({ tone: result.ok ? "ok" : result.info ? "info" : "error", text: result.message })
+    if (result.ok || result.info) setCode("")
   }
 
   return (
@@ -245,33 +248,60 @@ function PromoCodeAccordion() {
         />
       </button>
 
-      {open && (
-        <form onSubmit={handleApply} className="mt-3">
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value.toUpperCase())
-                setApplied(false)
-              }}
-              placeholder="e.g. SUOS10"
-              className="flex-1 border border-black/25 bg-white px-3 py-2 text-[12px] uppercase tracking-[0.04em] placeholder:normal-case placeholder:tracking-normal placeholder:text-black/35 focus:border-black focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="border border-black bg-black px-4 text-[12px] uppercase tracking-[0.04em] text-white transition-colors hover:bg-black/80"
-            >
-              Apply
-            </button>
-          </div>
-          {applied && (
-            <p className="mt-2 text-[11px] uppercase tracking-[0.04em] text-black font-normal">
-              ✓ Promo code applied: 10% off
-            </p>
+      {open || applied ? (
+        <div className="mt-3">
+          {applied ? (
+            <div className="flex items-center justify-between gap-3 border border-black/15 bg-neutral-50 px-3.5 py-3">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <CheckCircle2 className="size-4 shrink-0 text-black" />
+                <div className="min-w-0">
+                  <p className="text-[12px] uppercase tracking-[0.04em] text-black">{applied.code}</p>
+                  <p className="text-[11px] text-black/60">{pricing.codeNote ?? describeCode(applied)}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  pricing.removeCode()
+                  setMessage(null)
+                }}
+                className="shrink-0 cursor-pointer text-[13px] text-ink-650 underline underline-offset-[5px] hover:text-black"
+              >
+                Remove
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleApply}>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={code}
+                  onChange={(e) => {
+                    setCode(e.target.value.toUpperCase())
+                    setMessage(null)
+                  }}
+                  placeholder="Enter promo code"
+                  aria-label="Promo code"
+                  disabled={pricing.isApplying}
+                  className="min-w-0 flex-1 border border-black/25 bg-white px-3 py-2 text-[12px] uppercase tracking-[0.04em] placeholder:normal-case placeholder:tracking-normal placeholder:text-black/35 focus:border-black focus:outline-none disabled:opacity-50"
+                />
+                <button
+                  type="submit"
+                  disabled={pricing.isApplying || !code.trim()}
+                  className="flex min-w-[72px] cursor-pointer items-center justify-center border border-black bg-black px-4 text-[12px] uppercase tracking-[0.04em] text-white transition-colors hover:bg-black/80 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {pricing.isApplying ? <LoaderCircle className="size-3.5 animate-spin" /> : "Apply"}
+                </button>
+              </div>
+            </form>
           )}
-        </form>
-      )}
+          {message ? (
+            <p role="status" className={`mt-2 text-[11px] leading-[1.5] ${message.tone === "error" ? "text-red-700" : "text-black/70"}`}>
+              {message.text}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -307,13 +337,14 @@ function SuosRewardsCard({ subtotal }: { subtotal: number }) {
 function ShoppingBagSummary({
   subtotal,
   itemCount,
+  pricing,
 }: {
   subtotal: number
   itemCount: number
+  pricing: OrderDiscount
 }) {
   const page = usePageContent("cartPage")
-  const discount = subtotal >= 2999 ? Math.round(subtotal * 0.1) : 0
-  const finalTotal = subtotal - discount
+  const finalTotal = Math.max(0, subtotal - pricing.discount)
   const installment = Math.round(finalTotal / 4)
 
   return (
@@ -334,12 +365,22 @@ function ShoppingBagSummary({
             <span>{formatPrice(subtotal)}</span>
           </div>
 
-          {discount > 0 && (
-            <div className="flex items-center justify-between text-black font-normal">
-              <span className="uppercase tracking-[0.04em]">Special 10% Privilege</span>
-              <span>-{formatPrice(discount)}</span>
+          {pricing.automatic ? (
+            <div className="flex items-center justify-between gap-3 text-black font-normal">
+              <span className="min-w-0 uppercase tracking-[0.04em]">{pricing.automatic.offer.title}</span>
+              <span className="shrink-0">-{formatPrice(pricing.automatic.amount)}</span>
             </div>
-          )}
+          ) : null}
+
+          {pricing.code && pricing.used === "code" ? (
+            <div className="flex items-center justify-between gap-3 text-black font-normal">
+              <span className="flex min-w-0 items-center gap-1.5 uppercase tracking-[0.04em]">
+                <Tag className="size-3 shrink-0" />
+                Coupon ({pricing.code.code})
+              </span>
+              <span className="shrink-0">-{formatPrice(pricing.codeAmount)}</span>
+            </div>
+          ) : null}
 
           <div className="flex items-center justify-between text-black/80">
             <span className="uppercase tracking-[0.04em]">GST (Taxes)</span>
@@ -355,7 +396,7 @@ function ShoppingBagSummary({
         {/* Promo Code Accordion */}
         {page.show("promo") ? (
           <div className="mt-5">
-            <PromoCodeAccordion />
+            <PromoCodeAccordion pricing={pricing} />
           </div>
         ) : null}
 
@@ -545,8 +586,8 @@ export function ShoppingBagPage() {
     (sum, item) => sum + parseAmount(item.price) * item.quantity,
     0
   )
-  const discount = subtotal >= 2999 ? Math.round(subtotal * 0.1) : 0
-  const finalTotal = subtotal - discount
+  const pricing = useOrderDiscount(subtotal, totalItems)
+  const finalTotal = Math.max(0, subtotal - pricing.discount)
 
   return (
     <main className="min-h-screen bg-white text-black">
@@ -603,7 +644,7 @@ export function ShoppingBagPage() {
               </section>
 
               {/* Right Column: Sticky Summary & Checkout */}
-              <ShoppingBagSummary subtotal={subtotal} itemCount={totalItems} />
+              <ShoppingBagSummary subtotal={subtotal} itemCount={totalItems} pricing={pricing} />
             </div>
 
             {/* "Before You Go" Recommendations */}

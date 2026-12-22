@@ -5,7 +5,7 @@ import { CartOfferBarEditor } from "@/components/admin-dashboard/cart-offer-bar-
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { getCartOfferBarConfig } from "@/lib/server/dal/cart-offer-bar"
-import { listDiscountCodeOptionsForAdmin } from "@/lib/server/dal/discounts"
+import { listCartOfferMilestones, listDiscountCodeOptionsForAdmin } from "@/lib/server/dal/discounts"
 
 export const metadata: Metadata = {
   title: "Cart offer bar | SUOS Admin",
@@ -13,16 +13,17 @@ export const metadata: Metadata = {
 }
 
 export default async function CartOfferBarPage() {
-  const [milestones, discountCodes] = await Promise.all([
+  const [milestones, discountCodes, automaticMilestones] = await Promise.all([
     getCartOfferBarConfig(),
     listDiscountCodeOptionsForAdmin(),
+    listCartOfferMilestones(),
   ])
   return (
     <TooltipProvider>
       <SidebarProvider className="min-h-svh">
         <AppSidebar />
         <SidebarInset>
-          <CartOfferBarEditor initial={milestones} discountCodes={discountCodes} />
+          <CartOfferBarEditor initial={milestones} discountCodes={discountCodes} automaticMilestones={automaticMilestones} />
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>

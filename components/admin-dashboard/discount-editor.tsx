@@ -201,7 +201,7 @@ export function DiscountEditor({
                   <input id="discount-code" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} placeholder="SUMMER10" className={`${inputClass()} mt-1.5 font-mono`} required />
                   <p className="mt-1.5 text-xs text-black/55">Customers enter this exact code at checkout.</p>
                 </div>
-              ) : <p className="mt-4 text-xs text-black/55">Eligible carts receive this offer automatically.</p>}
+              ) : <p className="mt-4 text-xs text-black/55">Eligible carts receive this offer automatically. Customers see the title above in their bag and at checkout. If a customer also enters a code, they get whichever saves more. The two don&apos;t combine.</p>}
             </Card>
 
             {!isShipping ? <Card title="Discount value">

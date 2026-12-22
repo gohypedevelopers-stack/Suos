@@ -25,7 +25,10 @@ export const checkoutInputSchema = z.object({
   address2: z.string().trim().max(200).default(""),
   city: z.string().trim().min(1, "Enter your city.").max(100),
   state: z.string().trim().min(1, "Select your state.").max(100),
-  postalCode: z.string().trim().min(3, "Enter your PIN code.").max(12),
+  postalCode: z
+    .string()
+    .trim()
+    .regex(/^[1-9]\d{5}$/, "Enter a valid 6-digit PIN code."),
   country: z.string().trim().min(1).max(60).default("India"),
   shippingMethod: z.enum(["standard", "second-day", "next-day"]).default("standard"),
   paymentMethod: z.string().trim().min(1).max(32).default("upi"),

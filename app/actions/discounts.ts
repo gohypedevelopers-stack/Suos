@@ -9,7 +9,7 @@ import {
   setDiscountStatus,
   updateDiscount,
 } from "@/lib/server/services/discounts"
-import { listCartOfferMilestones } from "@/lib/server/dal/discounts"
+import { listAutomaticOffers, listCartOfferMilestones } from "@/lib/server/dal/discounts"
 import { getCartOfferBarConfig, saveCartOfferBarConfig } from "@/lib/server/dal/cart-offer-bar"
 import {
   discountIdsSchema,
@@ -86,10 +86,19 @@ export async function setDiscountStatusAction(input: unknown) {
   }
 }
 
+/**
+ * The cart bar: the milestones saved under Discounts > Cart offer bar, or,
+ * when none are saved, the automatic discounts that checkout really applies.
+ */
 export async function getCartOfferMilestonesAction() {
   const custom = await getCartOfferBarConfig()
   if (custom.length > 0) return custom
   return listCartOfferMilestones()
+}
+
+/** Active automatic offers, so the bag shows the discount checkout will give. */
+export async function getAutomaticOffersAction() {
+  return listAutomaticOffers()
 }
 
 export async function getCartOfferBarConfigAction() {

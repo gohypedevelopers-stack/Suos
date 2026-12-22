@@ -139,14 +139,15 @@ export default async function TrackOrderPage({
             />
 
             <label className="sr-only" htmlFor="shipping-postcode">
-              Shipping ZIP code
+              Shipping PIN code
             </label>
             <input
               id="shipping-postcode"
               name="postcode"
               type="text"
+              inputMode="numeric"
               autoComplete="postal-code"
-              placeholder="Shipping Zip Code*"
+              placeholder="Shipping PIN Code*"
               className={inputClassName}
             />
 

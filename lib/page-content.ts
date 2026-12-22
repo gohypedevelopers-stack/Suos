@@ -162,7 +162,7 @@ export const PAGE_DEFS = {
       ] },
       { id: "shipping", label: "Address step", hideable: false, fields: [
         text("heading", "Heading", "Shipping To"),
-        text("note", "Note", "Sorry we cannot ship to P.O. Boxes."),
+        text("note", "Note", "", "Optional line under the heading. Leave empty to show nothing."),
       ] },
       { id: "gift", label: "Gift note option", hideable: true, fields: [
         text("label", "Tick-box label", "Add a free gift note"),

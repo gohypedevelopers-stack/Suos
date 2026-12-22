@@ -207,9 +207,7 @@ export function CartSidebar({ open, onOpenChange }: CartSidebarProps) {
           <div className="cart-item-scrollbar min-h-0 flex-1 overflow-y-auto">
             {/* Cart Offer Progress */}
             {page.show("offerProgress") ? (
-              <div className="border-b border-white/10 px-6 py-5">
-                <CartOfferProgress />
-              </div>
+              <CartOfferProgress className="border-b border-white/10 px-6 py-5" />
             ) : null}
 
             {/* Cart Items List */}

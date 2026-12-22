@@ -1,9 +1,10 @@
 import "server-only"
 
 import { Prisma } from "@/generated/prisma/client"
-import { automaticDiscountFor, SHIPPING_METHODS } from "@/lib/checkout-rules"
+import { bestAutomaticOffer, pickDiscount, SHIPPING_METHODS } from "@/lib/checkout-rules"
 import { markRecordingConverted } from "@/lib/server/analytics/recordings"
 import { getCurrentUser } from "@/lib/server/dal/auth"
+import { loadAutomaticOffers } from "@/lib/server/dal/discounts"
 import { calculateGst } from "@/lib/server/dal/taxes"
 import { getPrisma } from "@/lib/server/db"
 import { clearUserCart, resolveCartLines } from "@/lib/server/services/cart"
@@ -86,6 +87,27 @@ async function resolvePromoCode(
   return { id: discount.id, code: discount.code, amount, freeShipping: false }
 }
 
+/**
+ * The single discount an order gets: the customer's code or the best
+ * automatic offer from Admin > Discounts, whichever saves more. A
+ * free-shipping code sits alongside the automatic offer.
+ */
+export async function resolveOrderDiscount(
+  tx: Prisma.TransactionClient,
+  code: string | undefined,
+  subtotal: number,
+  quantity: number,
+) {
+  const promo = await resolvePromoCode(tx, code, subtotal, quantity)
+  const automatic = bestAutomaticOffer(await loadAutomaticOffers(tx), subtotal, quantity)
+  const used = pickDiscount(automatic?.amount ?? 0, promo?.amount ?? 0)
+  const discount = used === "code" ? promo!.amount : used === "automatic" ? automatic!.amount : 0
+  const freeShipping = Boolean(promo?.freeShipping)
+  // The code counts as used when it lowered the price or gave free shipping.
+  const appliedCode = promo && (used === "code" || freeShipping) ? promo : null
+  return { automatic: used === "automatic" ? automatic : null, appliedCode, used, discount, freeShipping }
+}
+
 export type PromoValidationResult =
   | {
       valid: true
@@ -98,6 +120,8 @@ export type PromoValidationResult =
       valueType: string
       value: number
       description: string
+      minimumAmount: number | null
+      minimumQuantity: number | null
     }
   | {
       valid: false
@@ -182,8 +206,14 @@ export async function verifyPromoCode(
     return { valid: false, message: "This discount code applies only to selected items." }
   }
 
+  const minimums = {
+    minimumAmount: discount.minimumType === "AMOUNT" && discount.minimumAmount ? Number(discount.minimumAmount) : null,
+    minimumQuantity: discount.minimumType === "QUANTITY" && discount.minimumQuantity ? discount.minimumQuantity : null,
+  }
+
   if (discount.type === "FREE_SHIPPING") {
     return {
+      ...minimums,
       valid: true,
       id: discount.id,
       code: discount.code,
@@ -210,6 +240,7 @@ export async function verifyPromoCode(
   }
 
   return {
+    ...minimums,
     valid: true,
     id: discount.id,
     code: discount.code,
@@ -303,15 +334,15 @@ export async function placeStorefrontOrder(
     )
     const totalQuantity = [...merged.values()].reduce((sum, { quantity }) => sum + quantity, 0)
 
-    const promo = await resolvePromoCode(tx, input.promoCode, subtotal, totalQuantity)
-    const promoDiscount = promo?.amount ?? 0
-    const promoIsFreeShippingOnly = promo ? promo.freeShipping && promoDiscount === 0 : false
-    const automatic = promo && !promoIsFreeShippingOnly ? 0 : automaticDiscountFor(subtotal)
-    const discount = promo && !promoIsFreeShippingOnly ? promoDiscount : Math.max(promoDiscount, automatic)
-    const discountSource = promo ?? null
+    const { automatic, appliedCode, used, discount, freeShipping } = await resolveOrderDiscount(
+      tx,
+      input.promoCode,
+      subtotal,
+      totalQuantity,
+    )
 
     const shippingRule = SHIPPING_METHODS[input.shippingMethod]
-    const shipping = promo?.freeShipping ? 0 : shippingRule.price
+    const shipping = freeShipping ? 0 : shippingRule.price
     const total = Math.max(0, subtotal - discount + shipping)
 
     // Spread the discount across lines so GST is computed on what was paid.
@@ -393,14 +424,15 @@ export async function placeStorefrontOrder(
           originState,
           destinationState: input.state,
           priceInclusive,
-          automaticDiscount: automatic,
-          codeDiscount: promo?.amount ?? 0,
+          automaticDiscount: automatic?.amount ?? 0,
+          automaticOffer: automatic ? { id: automatic.offer.id, title: automatic.offer.title } : null,
+          codeDiscount: used === "code" ? discount : 0,
           payment: options?.paymentDetails ?? null,
         },
         shippingAddress,
         paymentMethod: options?.paymentMethod ?? input.paymentMethod,
         shippingMethod: shippingRule.label,
-        discountCode: discountSource?.code ?? (promo?.freeShipping ? promo.code : null),
+        discountCode: appliedCode?.code ?? null,
         customerNote: input.giftMessage || null,
         analyticsSessionId: input.analyticsSessionId ?? null,
         items: { create: items },
@@ -419,9 +451,11 @@ export async function placeStorefrontOrder(
       }
     }
 
-    if (discountSource || promo?.freeShipping) {
-      await tx.discount.update({
-        where: { id: promo!.id },
+    // Count a use only for the discounts this order actually received.
+    const usedDiscountIds = [appliedCode?.id, automatic?.offer.id].filter((id): id is string => Boolean(id))
+    if (usedDiscountIds.length) {
+      await tx.discount.updateMany({
+        where: { id: { in: usedDiscountIds } },
         data: { usageCount: { increment: 1 } },
       })
     }
@@ -538,14 +572,10 @@ export async function calculateCheckoutSummary(
     )
     const totalQuantity = [...merged.values()].reduce((sum, { quantity }) => sum + quantity, 0)
 
-    const promo = await resolvePromoCode(tx, input.promoCode, subtotal, totalQuantity)
-    const promoDiscount = promo?.amount ?? 0
-    const promoIsFreeShippingOnly2 = promo ? promo.freeShipping && promoDiscount === 0 : false
-    const automatic = promo && !promoIsFreeShippingOnly2 ? 0 : automaticDiscountFor(subtotal)
-    const discount = promo && !promoIsFreeShippingOnly2 ? promoDiscount : Math.max(promoDiscount, automatic)
+    const { discount, freeShipping } = await resolveOrderDiscount(tx, input.promoCode, subtotal, totalQuantity)
 
     const shippingRule = SHIPPING_METHODS[input.shippingMethod]
-    const shipping = promo?.freeShipping ? 0 : shippingRule.price
+    const shipping = freeShipping ? 0 : shippingRule.price
     const total = Math.max(0, subtotal - discount + shipping)
 
     const factor = subtotal > 0 ? (subtotal - discount) / subtotal : 1
