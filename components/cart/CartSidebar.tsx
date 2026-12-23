@@ -18,6 +18,15 @@ import {
 } from "@/components/ui/sheet"
 import { useCart, type CartItem } from "@/lib/cart-context"
 import { usePageContent } from "@/lib/site-content-context"
+import { useOrderDiscount } from "@/lib/use-order-discount"
+
+function priceOf(item: CartItem) {
+  return parseFloat((item.price || "0").replace(/[^\d.]/g, "")) || 0
+}
+
+function rupees(amount: number) {
+  return `₹${Math.round(amount).toLocaleString("en-IN")}`
+}
 
 
 /**
@@ -61,7 +70,8 @@ function useCartRecommendations(productIds: string[], enabled: boolean) {
 
 function CartItemRow({ item }: { item: CartItem }) {
   const { removeFromCart, updateQuantity } = useCart()
-  
+  const unitPrice = priceOf(item)
+
   return (
     <article className="grid grid-cols-[104px_minmax(0,1fr)] gap-5 border-b border-white/10 pb-6 last:border-b-0 last:pb-0">
       <Link
@@ -123,9 +133,15 @@ function CartItemRow({ item }: { item: CartItem }) {
             </button>
           </div>
 
-          <p className="text-[14px] font-normal uppercase tracking-[0.04em] text-white/95">
-            {item.price || "₹2,200"}
-          </p>
+          {/* Line total, like the bag and checkout; the unit price shows when there's more than one. */}
+          <div className="text-right">
+            <p className="text-[14px] font-normal uppercase tracking-[0.04em] text-white/95">
+              {unitPrice > 0 ? rupees(unitPrice * item.quantity) : item.price}
+            </p>
+            {item.quantity > 1 && unitPrice > 0 ? (
+              <p className="mt-0.5 text-[11px] tracking-[0.02em] text-white/50">{rupees(unitPrice)} each</p>
+            ) : null}
+          </div>
         </div>
       </div>
     </article>
@@ -144,6 +160,44 @@ function PromoMarqueeRow({ text: promoStripText }: { text: string }) {
   )
 }
 
+/**
+ * Subtotal, the discount checkout will give (automatic offer or the code
+ * applied in the bag) and the total, so the drawer matches the bag and
+ * checkout. Only mounted while the drawer is open.
+ */
+function CartSidebarTotals({ subtotal, quantity }: { subtotal: number; quantity: number }) {
+  const pricing = useOrderDiscount(subtotal, quantity)
+  const label =
+    pricing.used === "code" && pricing.code
+      ? `Coupon (${pricing.code.code})`
+      : pricing.automatic
+        ? pricing.automatic.offer.title
+        : null
+
+  return (
+    <div className="mb-4 space-y-2 text-[13px] uppercase tracking-[0.04em]">
+      <div className="flex items-center justify-between">
+        <span className="text-white/70">Subtotal</span>
+        <span className={pricing.discount > 0 ? "text-white/70" : "text-[14px] font-normal text-white"}>
+          {rupees(subtotal)}
+        </span>
+      </div>
+      {pricing.discount > 0 && label ? (
+        <>
+          <div className="flex items-center justify-between gap-3">
+            <span className="min-w-0 truncate text-white/70">{label}</span>
+            <span className="shrink-0 text-white">-{rupees(pricing.discount)}</span>
+          </div>
+          <div className="flex items-center justify-between border-t border-white/10 pt-2">
+            <span className="text-white">Total</span>
+            <span className="text-[14px] font-normal text-white">{rupees(subtotal - pricing.discount)}</span>
+          </div>
+        </>
+      ) : null}
+    </div>
+  )
+}
+
 type CartSidebarProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -157,12 +211,7 @@ export function CartSidebar({ open, onOpenChange }: CartSidebarProps) {
     open && page.show("sideRecommendations"),
   )
 
-  const subtotal = cart.reduce((acc, item) => {
-    const raw = (item.price || "0").replace(/[^\d.]/g, "")
-    const num = parseFloat(raw) || 0
-    return acc + num * (item.quantity || 1)
-  }, 0)
-  const subtotalFormatted = `₹${subtotal.toLocaleString("en-IN")}`
+  const subtotal = cart.reduce((acc, item) => acc + priceOf(item) * (item.quantity || 1), 0)
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -254,10 +303,7 @@ export function CartSidebar({ open, onOpenChange }: CartSidebarProps) {
 
           {/* Fixed Bottom Checkout Footer */}
           <div className="flex-none mt-auto border-t border-white/10 bg-black px-6 pb-[max(20px,env(safe-area-inset-bottom))] pt-5">
-            <div className="mb-4 flex items-center justify-between text-[13px] uppercase tracking-[0.04em]">
-              <span className="text-white/70">Subtotal</span>
-              <span className="text-[14px] font-normal tracking-[0.04em] text-white">{subtotalFormatted}</span>
-            </div>
+            <CartSidebarTotals subtotal={subtotal} quantity={totalItems} />
 
             {totalItems > 0 ? (
               <Link

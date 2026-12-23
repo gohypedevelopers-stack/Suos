@@ -78,6 +78,44 @@ export async function getTaxSettings(): Promise<TaxSettingData> {
   }
 }
 
+export type StorefrontTaxRates = {
+  priceInclusive: boolean
+  originState: string
+  defaultRate: number
+  /** GST % per product id, as checkout applies it. */
+  rates: Record<string, number>
+}
+
+/**
+ * The GST rates checkout uses for these products (each product's own rate,
+ * 0 if tax-exempt, else the store default), so the bag can show the same GST
+ * the order will record. Rates aren't private, so no sign-in is needed.
+ */
+export async function getStorefrontTaxRates(productIds: string[]): Promise<StorefrontTaxRates> {
+  const prisma = getPrisma()
+  const [setting, products] = await Promise.all([
+    prisma.taxSetting.findFirst({ select: { defaultGstRate: true, priceInclusive: true, originState: true } }),
+    productIds.length
+      ? prisma.product.findMany({
+          where: { id: { in: productIds } },
+          select: { id: true, taxRate: true, isTaxExempt: true },
+        })
+      : Promise.resolve([]),
+  ])
+  const defaultRate = setting?.defaultGstRate ? Number(setting.defaultGstRate) : 12
+  return {
+    priceInclusive: setting?.priceInclusive ?? true,
+    originState: setting?.originState ?? "Delhi",
+    defaultRate,
+    rates: Object.fromEntries(
+      products.map((product) => [
+        product.id,
+        product.isTaxExempt ? 0 : product.taxRate !== null ? Number(product.taxRate) : defaultRate,
+      ]),
+    ),
+  }
+}
+
 export async function updateTaxSettings(input: {
   originState?: string
   gstin?: string

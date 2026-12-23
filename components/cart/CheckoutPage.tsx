@@ -18,13 +18,16 @@ import {
   CheckCircle2,
 } from "lucide-react"
 
-import { useCart } from "@/lib/cart-context"
+import { useCart, type CartItem } from "@/lib/cart-context"
+import type { StorefrontTaxRates } from "@/lib/server/dal/taxes"
+import { calculateGst } from "@/lib/taxes"
 import { toast } from "sonner"
 
 import {
   placeOrderAction,
   createRazorpayOrderAction,
   confirmRazorpayOrderAction,
+  getBagTaxRatesAction,
 } from "@/app/actions/checkout"
 import { describeCode, forgetSavedPromoCode, useOrderDiscount, type OrderDiscount } from "@/lib/use-order-discount"
 import { loadRazorpayCheckoutScript } from "@/lib/razorpay-client"
@@ -310,6 +313,40 @@ function PaymentSection({
   )
 }
 
+/**
+ * GST included in the bag, worked out like the order will be: each product's
+ * own rate from admin (not a fixed 12%), applied to what's paid after the
+ * discount. Null until the rates have loaded.
+ */
+function useBagGst(cart: CartItem[], subtotal: number, discount: number) {
+  const productKey = Array.from(new Set(cart.map((item) => item.id))).sort().join(",")
+  const [rates, setRates] = useState<StorefrontTaxRates | null>(null)
+
+  useEffect(() => {
+    if (!productKey) return
+    let live = true
+    getBagTaxRatesAction(productKey.split(","))
+      .then((result) => {
+        if (live) setRates(result)
+      })
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [productKey])
+
+  if (!rates || subtotal <= 0) return null
+  const factor = (subtotal - discount) / subtotal
+  let gst = 0
+  for (const item of cart) {
+    const taxable = Number((parseAmount(item.price) * item.quantity * factor).toFixed(2))
+    const rate = rates.rates[item.id] ?? rates.defaultRate
+    gst += calculateGst(taxable, rate, rates.priceInclusive, rates.originState).totalGst
+  }
+  // Same rounding as the order: to paise first (as stored), then to whole rupees for display.
+  return Math.max(0, Math.round(Number(gst.toFixed(2))))
+}
+
 /* ─────────────────────────────────────────────
    Right Column: Sticky SUOS Order Summary
 ───────────────────────────────────────────── */
@@ -333,6 +370,7 @@ function CheckoutRightSummary({ subtotal, shippingCost, pricing }: CheckoutRight
   const installment = Math.round(total / 4)
 
   const totalItemCount = cart.reduce((s, i) => s + i.quantity, 0)
+  const gst = useBagGst(cart, subtotal, totalDiscount)
 
   const handleApplyClick = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -441,7 +479,7 @@ function CheckoutRightSummary({ subtotal, shippingCost, pricing }: CheckoutRight
         <div className="flex items-center justify-between text-black/80">
           <span className="uppercase tracking-[0.04em]">GST (Taxes)</span>
           <span className="text-black/60 font-mono text-[12px]">
-            Included ({formatPrice(Math.max(0, Math.round(((subtotal - totalDiscount) * 12) / 112)))})
+            {gst === null ? "Included" : `Included (${formatPrice(gst)})`}
           </span>
         </div>
 

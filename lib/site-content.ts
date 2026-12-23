@@ -404,7 +404,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       {
         question: "What is the return policy?",
         answer:
-          "Unworn items with original tags can be returned within 14 days of delivery. Please refer to our returns policy for full details.",
+          "Unworn items with original tags can be returned or exchanged within 7 days of delivery. Please refer to our returns policy for full details.",
       },
       {
         question: "Do you offer alterations?",

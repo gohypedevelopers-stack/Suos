@@ -139,15 +139,19 @@ function CartItemRow({ item }: { item: CartItem }) {
           </div>
 
           {/* Price row */}
-          <div className="mt-1 flex items-baseline gap-2 text-[13px] sm:text-[14px]">
+          {/* Line total, matching checkout; the unit price shows when there's more than one. */}
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[13px] sm:text-[14px]">
             {comparePrice && comparePrice > itemPrice && (
               <span className="text-neutral-400 line-through text-[12px]">
-                {formatPrice(comparePrice)}
+                {formatPrice(comparePrice * item.quantity)}
               </span>
             )}
             <span className="font-normal text-black">
-              {formatPrice(itemPrice > 0 ? itemPrice : item.price)}
+              {itemPrice > 0 ? formatPrice(itemPrice * item.quantity) : formatPrice(item.price)}
             </span>
+            {item.quantity > 1 && itemPrice > 0 ? (
+              <span className="text-[12px] text-neutral-500">({formatPrice(itemPrice)} each)</span>
+            ) : null}
           </div>
 
           {/* Attributes (Color & Size) */}

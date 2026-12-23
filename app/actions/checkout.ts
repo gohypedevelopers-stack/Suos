@@ -6,6 +6,7 @@ import { z } from "zod"
 
 import { formatOrderReference } from "@/lib/checkout-rules"
 import { notifyOrderEvent } from "@/lib/server/notifications"
+import { getStorefrontTaxRates, type StorefrontTaxRates } from "@/lib/server/dal/taxes"
 import {
   calculateCheckoutSummary,
   CheckoutError,
@@ -92,6 +93,20 @@ export async function validatePromoCodeAction(
       success: false,
       message: "Unable to validate coupon code. Please try again.",
     }
+  }
+}
+
+const bagProductIdsSchema = z.array(z.string().trim().min(1).max(64)).max(50)
+
+/** GST rates for the products in the bag, so checkout shows the GST the order will record. */
+export async function getBagTaxRatesAction(productIds: unknown): Promise<StorefrontTaxRates | null> {
+  const parsed = bagProductIdsSchema.safeParse(productIds)
+  if (!parsed.success) return null
+  try {
+    return await getStorefrontTaxRates([...new Set(parsed.data)])
+  } catch (error) {
+    console.error("[checkout] getBagTaxRatesAction failed", error)
+    return null
   }
 }
 

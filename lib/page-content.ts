@@ -182,7 +182,7 @@ export const PAGE_DEFS = {
       ] },
       { id: "installments", label: "“4 payments of …” line", hint: "No instalment option is connected; hide this unless there is one.", hideable: true, fields: [] },
       { id: "trust", label: "Trust lines", hideable: true, fields: [
-        area("lines", "Lines", "Encrypted 256-bit Secure Checkout\n100% Authentic SUOS Atelier Guarantee\nComplimentary 30-Day Returns", "One per line. The first gets a lock icon."),
+        area("lines", "Lines", "Encrypted 256-bit Secure Checkout\n100% Authentic SUOS Atelier Guarantee\nEasy 7-Day Returns & Exchanges", "One per line. The first gets a lock icon. Keep the returns line in line with the returns policy (7 days)."),
       ] },
       { id: "thankYou", label: "Order confirmation", hideable: false, fields: [
         text("heading", "Heading", "Thank You For Your Order"),
