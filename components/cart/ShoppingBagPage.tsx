@@ -30,10 +30,11 @@ function parseAmount(price: string | null | undefined): number {
   return parseFloat(raw) || 0
 }
 
+// Only for bag items saved before the colour name was kept with the item.
+// #171717 is left out: the store uses it for any colour it can't name.
 const COLOR_NAME_MAP: Record<string, string> = {
   "#191970": "Midnight Blue",
   "#000000": "Black",
-  "#171717": "Washed Black",
   "#1a1a1a": "Jet Black",
   "#ffffff": "White",
   "#f5f5f5": "Off White",
@@ -52,16 +53,19 @@ const COLOR_NAME_MAP: Record<string, string> = {
   "#a16207": "Olive",
 }
 
-function resolveColorInfo(rawColor?: string | null): { label: string; hex?: string } {
-  if (!rawColor) return { label: "Natural / Signature" }
-  if (rawColor.startsWith("#")) {
-    const hex = rawColor.toLowerCase()
-    return {
-      label: COLOR_NAME_MAP[hex] || "Signature Color",
-      hex: rawColor,
-    }
+/** The colour the shopper picked; null when the bag doesn't know it. */
+function resolveColorInfo(item: CartItem): { label: string; hex?: string } | null {
+  const swatch = item.swatches?.[0]
+  const name = item.colorName?.trim()
+  if (name && name.toLowerCase() !== "not specified") {
+    const colors = (item as { colors?: Array<{ name: string; value: string }> }).colors
+    const hex = colors?.find((color) => color.name.toLowerCase() === name.toLowerCase())?.value ?? swatch
+    // #171717 also stands for "unknown colour"; don't paint a black dot next to "Rust".
+    const showDot = hex && (hex.toLowerCase() !== "#171717" || /black/i.test(name))
+    return { label: name, hex: showDot ? hex : undefined }
   }
-  return { label: rawColor }
+  const label = swatch ? COLOR_NAME_MAP[swatch.toLowerCase()] : undefined
+  return label ? { label, hex: swatch } : null
 }
 
 /* ─────────────────────────────────────────────
@@ -72,10 +76,7 @@ function CartItemRow({ item }: { item: CartItem }) {
   const itemPrice = parseAmount(item.price)
   const comparePrice = item.compareAtPrice ? parseAmount(item.compareAtPrice) : null
 
-  const rawColor =
-    (item as any).color ||
-    (item.swatches && item.swatches.length > 0 ? item.swatches[0] : null)
-  const colorInfo = resolveColorInfo(rawColor)
+  const colorInfo = resolveColorInfo(item)
 
   return (
     <article className="border-b border-black/15 py-5 sm:py-6">
@@ -156,17 +157,19 @@ function CartItemRow({ item }: { item: CartItem }) {
 
           {/* Attributes (Color & Size) */}
           <div className="mt-1.5 space-y-0.5 text-[12px] font-normal text-neutral-600">
-            <p className="flex items-center gap-1.5">
-              <span>Color:</span>
-              {colorInfo.hex && (
-                <span
-                  className="size-2.5 rounded-full border border-black/20 shrink-0"
-                  style={{ backgroundColor: colorInfo.hex }}
-                  aria-hidden="true"
-                />
-              )}
-              <span className="text-black">{colorInfo.label}</span>
-            </p>
+            {colorInfo ? (
+              <p className="flex items-center gap-1.5">
+                <span>Color:</span>
+                {colorInfo.hex && (
+                  <span
+                    className="size-2.5 rounded-full border border-black/20 shrink-0"
+                    style={{ backgroundColor: colorInfo.hex }}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="text-black">{colorInfo.label}</span>
+              </p>
+            ) : null}
 
             {item.size && (
               <p>

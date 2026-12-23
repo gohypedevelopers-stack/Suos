@@ -76,7 +76,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       price: product.price && product.price !== "N/A" ? product.price : "₹2,200",
       image: product.image || "/images/products/product1.png",
     }
-    const resolvedSize = size || (product.sizes && product.sizes.length > 0 ? product.sizes[0] : "M")
+    // Callers pass the size the shopper chose; only a one-size product is filled in.
+    const resolvedSize = size || (product.sizes?.length === 1 ? product.sizes[0] : "")
 
     track("ADD_TO_CART", {
       name: resolvedProduct.title,

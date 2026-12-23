@@ -268,12 +268,13 @@ export function ProductSummary({
     alt: product.title,
     sizes: product.sizes,
     swatches: product.colors.map((c) => c.value),
+    colorName: selectedColor,
     gallery: product.gallery.map((g) => g.src),
     price: product.price,
   }
 
   const handleAddToCart = () => {
-    addToCart(productCard, selectedSize || product.sizes[0] || "M")
+    addToCart(productCard, selectedSize || product.sizes[0] || "")
     setIsCartOpen(true)
   }
 

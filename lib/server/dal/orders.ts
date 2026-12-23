@@ -2,7 +2,8 @@ import "server-only"
 
 import { requirePermission } from "@/lib/server/dal/auth"
 import { getPrisma } from "@/lib/server/db"
-import { calculateGst, getTaxSettings, type TaxSettingData } from "@/lib/server/dal/taxes"
+import { getTaxSettings, type TaxSettingData } from "@/lib/server/dal/taxes"
+import { orderLineGst, orderPaidShare } from "@/lib/taxes"
 
 type OrderStatus = "PENDING" | "CONFIRMED" | "FULFILLED" | "CANCELLED"
 
@@ -202,25 +203,30 @@ export async function getOrderForAdmin(
   const isIntraState =
     destinationState.toLowerCase() === taxSettings.originState.toLowerCase()
 
+  // GST on each line is on what was paid after the order discount, matching
+  // the order's saved GST total (a ₹2,700 bag bought for ₹27 is taxed on ₹27).
+  const paidShare = orderPaidShare(Number(order.subtotal), Number(order.discount))
   const mappedItems = order.items.map((item) => {
     const product = item.variant?.product
-    const itemRate = product?.isTaxExempt
-      ? 0
-      : item.taxRate !== null && item.taxRate !== undefined
-      ? Number(item.taxRate)
-      : product?.taxRate !== null && product?.taxRate !== undefined
-      ? Number(product.taxRate)
-      : taxSettings.defaultGstRate
     const hsnCode = item.hsnCode || product?.hsnCode || taxSettings.defaultHsn
     const itemTotal = Number(item.total)
 
-    const itemCalc = calculateGst(
-      itemTotal,
-      itemRate,
-      taxSettings.priceInclusive,
-      taxSettings.originState,
+    const itemCalc = orderLineGst(
+      {
+        total: itemTotal,
+        taxRate: item.taxRate !== null && item.taxRate !== undefined ? Number(item.taxRate) : null,
+        product: product
+          ? {
+              taxRate: product.taxRate !== null && product.taxRate !== undefined ? Number(product.taxRate) : null,
+              isTaxExempt: product.isTaxExempt,
+            }
+          : null,
+      },
+      paidShare,
+      taxSettings,
       destinationState,
     )
+    const itemRate = itemCalc.gstRate
 
     return {
       id: item.id,

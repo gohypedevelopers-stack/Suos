@@ -131,7 +131,11 @@ export function resolveColorHex(colorInput: string): string {
     return trimmed
   }
   const normalized = trimmed.toLowerCase()
-  return COLOR_SWATCH_MAP[normalized] ?? "#171717"
+  if (COLOR_SWATCH_MAP[normalized]) return COLOR_SWATCH_MAP[normalized]
+  // Two-word names ("Olive Green", "Light Grey", "Washed Black"): the first
+  // word we know wins, so Olive Green is olive rather than plain green.
+  const known = normalized.split(/[\s/-]+/).find((word) => COLOR_SWATCH_MAP[word])
+  return known ? COLOR_SWATCH_MAP[known] : "#171717"
 }
 
 export async function listPublishedProducts(

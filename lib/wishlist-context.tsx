@@ -17,6 +17,26 @@ type WishlistContextType = {
 
 const WishlistContext = createContext<WishlistContextType | null>(null)
 
+/** Product pages live at /products/<slug>; older saved items may only have an id. */
+export function wishlistProductHref(item: ProductCard) {
+  return `/products/${item.slug || item.id}`
+}
+
+/** The saved selling price, or nothing (never a made-up figure). */
+export function wishlistPrice(item: ProductCard) {
+  return item.price && item.price !== "N/A" ? item.price : ""
+}
+
+export function wishlistColor(item: ProductCard) {
+  const name = item.colorName?.trim()
+  return name && name.toLowerCase() !== "not specified" ? name : ""
+}
+
+/** True when the shopper has to pick a size before it can go in the bag. */
+export function needsSizeChoice(item: ProductCard) {
+  return (item.sizes?.length ?? 0) > 1
+}
+
 export function WishlistProvider({ children }: { children: React.ReactNode }) {
   const [wishlist, setWishlist] = useState<ProductCard[]>([])
   const [isLoaded, setIsLoaded] = useState(false)

@@ -149,6 +149,44 @@ export function calculateGst(
   }
 }
 
+/**
+ * Share of each line's price the customer actually paid after the order
+ * discount (checkout spreads the discount across lines the same way). A
+ * ₹2,700 bag bought for ₹27 gives 0.01, so GST is charged on ₹27, not ₹2,700.
+ */
+export function orderPaidShare(subtotal: number, discount: number): number {
+  if (!(subtotal > 0)) return 1
+  return Math.min(1, Math.max(0, subtotal - Math.max(0, discount)) / subtotal)
+}
+
+type OrderLineForGst = {
+  total: number
+  /** Rate saved on the order line when it was placed. */
+  taxRate: number | null
+  product?: { taxRate: number | null; isTaxExempt: boolean } | null
+}
+
+/**
+ * GST on one order line, worked out exactly as checkout did: the line's share
+ * of the discounted amount, rounded to paise, at the rate saved on the order
+ * (so later changes to a product's rate don't rewrite past orders).
+ */
+export function orderLineGst(
+  line: OrderLineForGst,
+  paidShare: number,
+  settings: { defaultGstRate: number; priceInclusive: boolean; originState: string },
+  destinationState: string,
+) {
+  const rate =
+    line.taxRate !== null
+      ? line.taxRate
+      : line.product?.isTaxExempt
+        ? 0
+        : line.product?.taxRate ?? settings.defaultGstRate
+  const paid = Number((line.total * paidShare).toFixed(2))
+  return calculateGst(paid, rate, settings.priceInclusive, settings.originState, destinationState)
+}
+
 export type MonthlyGstLedgerRow = {
   month: number
   monthKey: string // YYYY-MM
@@ -212,7 +250,11 @@ export type MonthlyGstOrder = {
   sgst: number
   igst: number
   totalGst: number
+  /** What the customer paid (after discount, with shipping). */
   total: number
+  subtotal?: number
+  discount?: number
+  shipping?: number
   items: MonthlyGstOrderItem[]
   shippingAddress?: {
     name?: string

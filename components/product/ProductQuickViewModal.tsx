@@ -109,7 +109,7 @@ export function ProductQuickViewModal({
   const { addToCart, setIsCartOpen } = useCart()
 
   const handleAddToCart = () => {
-    const sizeToAdd = selectedSize || product.sizes[0] || "M"
+    const sizeToAdd = selectedSize || product.sizes[0] || ""
     const productCard: ProductCard = {
       id: product.id || product.slug,
       title: product.title || "WASHED BLACK STRAIGHT FIT DENIM",
@@ -118,6 +118,7 @@ export function ProductQuickViewModal({
       alt: product.title,
       sizes: product.sizes,
       swatches: product.colors.map((c) => c.value),
+      colorName: selectedColor,
       gallery: galleryImages,
       price: product.price && product.price !== "N/A" ? product.price : "₹2,200",
     }

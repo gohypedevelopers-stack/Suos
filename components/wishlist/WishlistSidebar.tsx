@@ -2,11 +2,12 @@
 
 import Image from "next/image"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { X } from "lucide-react"
 import { toast } from "sonner"
 
 import { CartIcon } from "@/components/icons/CartIcon"
-import { useWishlist } from "@/lib/wishlist-context"
+import { needsSizeChoice, useWishlist, wishlistColor, wishlistPrice, wishlistProductHref } from "@/lib/wishlist-context"
 import { useCart } from "@/lib/cart-context"
 import { Button } from "@/components/ui/button"
 import {
@@ -21,6 +22,7 @@ export function WishlistSidebar() {
   const page = usePageContent("wishlistPage")
   const { isSidebarOpen, setIsSidebarOpen, wishlist, removeFromWishlist } = useWishlist()
   const { addToCart } = useCart()
+  const router = useRouter()
 
   return (
     <Sheet open={isSidebarOpen} onOpenChange={setIsSidebarOpen}>
@@ -57,12 +59,12 @@ export function WishlistSidebar() {
                   <div className="flex flex-1 flex-col justify-between py-1">
                     <div>
                       <div className="flex items-start justify-between gap-4">
-                        <Link 
-                          href={`/products/${item.id}`}
+                        <Link
+                          href={wishlistProductHref(item)}
                           onClick={() => setIsSidebarOpen(false)}
                           className="line-clamp-2 text-[14px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-black hover:opacity-70"
                         >
-                          {item.alt}
+                          {item.title || item.alt}
                         </Link>
                         <button
                           onClick={() => removeFromWishlist(item.id)}
@@ -72,15 +74,24 @@ export function WishlistSidebar() {
                           <X className="size-4" />
                         </button>
                       </div>
-                      <p className="mt-1.5 text-[13px] uppercase leading-[1.4] tracking-[0.04em] text-black/55">M / BLUE</p>
+                      {wishlistColor(item) ? (
+                        <p className="mt-1.5 text-[13px] uppercase leading-[1.4] tracking-[0.04em] text-black/55">{wishlistColor(item)}</p>
+                      ) : null}
                     </div>
                     <div className="flex items-center justify-between mt-4">
-                      <span className="text-[14px] font-normal tracking-[0.04em]">₹5999</span>
-                      <Button 
-                        variant="default" 
+                      <span className="text-[14px] font-normal tracking-[0.04em]">{wishlistPrice(item)}</span>
+                      <Button
+                        variant="default"
                         className="h-9 gap-2 rounded-none px-4 text-[13px] font-normal uppercase tracking-[0.04em]"
                         onClick={() => {
-                          addToCart(item, "M")
+                          // Several sizes: the shopper picks one on the product page.
+                          if (needsSizeChoice(item)) {
+                            setIsSidebarOpen(false)
+                            router.push(wishlistProductHref(item))
+                            toast.info("Choose your size to add it to your bag.")
+                            return
+                          }
+                          addToCart(item, item.sizes?.[0] ?? "")
                           toast.success("Added to cart!")
                           removeFromWishlist(item.id)
                         }}

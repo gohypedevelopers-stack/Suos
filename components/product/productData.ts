@@ -25,6 +25,8 @@ export type ProductCard = {
   featured?: boolean
   sizes?: string[]
   swatches: string[]
+  /** The colour the shopper chose (e.g. "Olive Green"), shown in the bag. */
+  colorName?: string
   gallery?: string[]
   price?: string | null
   compareAtPrice?: string | null

@@ -1,11 +1,11 @@
 "use client"
 
-import { useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { CartIcon } from "@/components/icons/CartIcon"
 
-import { useWishlist } from "@/lib/wishlist-context"
+import { needsSizeChoice, useWishlist, wishlistColor, wishlistPrice, wishlistProductHref } from "@/lib/wishlist-context"
 import { useCart } from "@/lib/cart-context"
 import { Button } from "@/components/ui/button"
 import { usePageContent } from "@/lib/site-content-context"
@@ -14,6 +14,7 @@ export default function WishlistPage() {
   const page = usePageContent("wishlistPage")
   const { wishlist, removeFromWishlist, clearWishlist, isLoaded } = useWishlist()
   const { addToCart, setIsCartOpen } = useCart()
+  const router = useRouter()
 
   if (!isLoaded) return null
 
@@ -50,7 +51,7 @@ export default function WishlistPage() {
             <div key={product.id} className="group flex flex-col pb-8">
               {/* Product Image */}
               <Link
-                href={`/products/${product.id}`}
+                href={wishlistProductHref(product)}
                 className="relative mb-4 aspect-[3/4] w-full overflow-hidden bg-[#f7f7f7]"
               >
                 <Image
@@ -65,20 +66,21 @@ export default function WishlistPage() {
               {/* Product Info */}
               <div className="flex flex-col items-center text-center px-4">
                 <Link
-                  href={`/products/${product.id}`}
-                  className="mb-1 text-[14px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-black transition-colors hover:text-black/70"
+                  href={wishlistProductHref(product)}
+                  className="mb-1 line-clamp-2 text-[14px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-black transition-colors hover:text-black/70"
                 >
-                  {product.alt.length > 60 ? product.alt.substring(0, 60) + "..." : product.alt}
+                  {product.title || product.alt}
                 </Link>
-                
-                {/* Simulated Size / Color */}
-                <p className="mb-1.5 text-[12px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-black/50">
-                  M / BLUE
-                </p>
+
+                {wishlistColor(product) ? (
+                  <p className="mb-1.5 text-[12px] font-normal uppercase leading-[1.4] tracking-[0.04em] text-black/50">
+                    {wishlistColor(product)}
+                  </p>
+                ) : null}
 
                 {/* Price */}
-                <p className="mb-4 text-[14px] font-normal tracking-[0.04em] text-black">
-                  ₹5999
+                <p className="mb-4 min-h-[1.4em] text-[14px] font-normal tracking-[0.04em] text-black">
+                  {wishlistPrice(product)}
                 </p>
               </div>
 
@@ -95,12 +97,17 @@ export default function WishlistPage() {
                   variant="default"
                   className="h-10 cursor-pointer gap-1.5 rounded-none px-4 text-[13px] font-normal uppercase tracking-[0.04em]"
                   onClick={() => {
-                    addToCart(product, "M")
+                    // Several sizes: the shopper picks one on the product page.
+                    if (needsSizeChoice(product)) {
+                      router.push(wishlistProductHref(product))
+                      return
+                    }
+                    addToCart(product, product.sizes?.[0] ?? "")
                     setIsCartOpen(true)
                   }}
                 >
                   <CartIcon className="size-3.5" />
-                  Add to Cart
+                  {needsSizeChoice(product) ? "Choose Size" : "Add to Cart"}
                 </Button>
               </div>
             </div>

@@ -6,6 +6,8 @@ import { getPrisma } from "@/lib/server/db"
 import {
   calculateGst,
   GST_SLABS,
+  orderLineGst,
+  orderPaidShare,
   INDIAN_STATES,
   numberToWordsINR,
   type IndianStateName,
@@ -381,55 +383,78 @@ export async function getMonthlyGstAnalytics(targetYear?: number): Promise<Month
         : settings.originState
 
     const orderSubtotal = Number(order.subtotal || order.total)
+    const orderDiscount = Number(order.discount ?? 0)
+    // GST is on what the customer paid: each line's share of the discounted
+    // amount, at the rate saved on the order (as checkout worked it out).
+    const paidShare = orderPaidShare(orderSubtotal, orderDiscount)
 
-    // Calculate tax breakdown for each item in the order
+    const lines: Array<{ productId: string | undefined; item: MonthlyGstOrderItem }> = (order.items || []).map((it: any) => {
+      const prod = it.variant?.product
+      const gst = orderLineGst(
+        {
+          total: Number(it.total),
+          taxRate: it.taxRate !== null && it.taxRate !== undefined ? Number(it.taxRate) : null,
+          product: prod
+            ? {
+                taxRate: prod.taxRate !== null && prod.taxRate !== undefined ? Number(prod.taxRate) : null,
+                isTaxExempt: Boolean(prod.isTaxExempt),
+              }
+            : null,
+        },
+        paidShare,
+        settings,
+        destinationState,
+      )
+      return {
+        productId: prod?.id,
+        item: {
+          id: it.id,
+          title: it.title,
+          sku: it.sku,
+          quantity: it.quantity,
+          unitPrice: Number(it.unitPrice),
+          total: Number(it.total),
+          hsnCode: it.hsnCode || prod?.hsnCode || settings.defaultHsn,
+          taxRate: gst.gstRate,
+          taxableAmount: gst.taxableAmount,
+          cgst: gst.cgst,
+          sgst: gst.sgst,
+          igst: gst.igst,
+          tax: gst.totalGst,
+        },
+      }
+    })
+    const orderItemsMapped = lines.map((line) => line.item)
+
     let orderTaxable = 0
     let orderGst = 0
     let orderCgst = 0
     let orderSgst = 0
     let orderIgst = 0
 
-    if (order.items && order.items.length > 0) {
-      for (const item of order.items) {
-        const product = item.variant?.product
-        const itemRate = product?.isTaxExempt
-          ? 0
-          : product?.taxRate !== null && product?.taxRate !== undefined
-          ? Number(product.taxRate)
-          : settings.defaultGstRate
-        const hsn = product?.hsnCode ?? settings.defaultHsn
-        const itemAmount = Number(item.total)
-
-        const itemCalc = calculateGst(
-          itemAmount,
-          itemRate,
-          settings.priceInclusive,
-          settings.originState,
-          destinationState
-        )
-
-        orderTaxable += itemCalc.taxableAmount
-        orderGst += itemCalc.totalGst
-        orderCgst += itemCalc.cgst
-        orderSgst += itemCalc.sgst
-        orderIgst += itemCalc.igst
+    if (lines.length > 0) {
+      for (const { productId, item } of lines) {
+        orderTaxable += item.taxableAmount
+        orderGst += item.tax
+        orderCgst += item.cgst
+        orderSgst += item.sgst
+        orderIgst += item.igst
 
         // Product in month
-        const pKey = product?.id ?? item.title
         const existingP = monthData.products.find((p) => p.title === item.title)
         if (existingP) {
           existingP.quantity += item.quantity
-          existingP.taxableAmount = Number((existingP.taxableAmount + itemCalc.taxableAmount).toFixed(2))
-          existingP.gstAmount = Number((existingP.gstAmount + itemCalc.totalGst).toFixed(2))
+          existingP.taxableAmount = Number((existingP.taxableAmount + item.taxableAmount).toFixed(2))
+          existingP.gstAmount = Number((existingP.gstAmount + item.tax).toFixed(2))
         } else {
           monthData.products.push({
-            id: pKey,
+            id: productId ?? item.title,
             title: item.title,
-            hsn,
+            hsn: item.hsnCode,
             quantity: item.quantity,
-            taxableAmount: itemCalc.taxableAmount,
-            gstRate: itemRate,
-            gstAmount: itemCalc.totalGst,
+            taxableAmount: item.taxableAmount,
+            gstRate: item.taxRate,
+            gstAmount: item.tax,
           })
         }
 
@@ -437,23 +462,23 @@ export async function getMonthlyGstAnalytics(targetYear?: number): Promise<Month
         const existingGlobal = productAggMap.get(item.title)
         if (existingGlobal) {
           existingGlobal.totalUnits += item.quantity
-          existingGlobal.taxableSales = Number((existingGlobal.taxableSales + itemCalc.taxableAmount).toFixed(2))
-          existingGlobal.totalGst = Number((existingGlobal.totalGst + itemCalc.totalGst).toFixed(2))
+          existingGlobal.taxableSales = Number((existingGlobal.taxableSales + item.taxableAmount).toFixed(2))
+          existingGlobal.totalGst = Number((existingGlobal.totalGst + item.tax).toFixed(2))
         } else {
           productAggMap.set(item.title, {
             title: item.title,
-            hsn,
+            hsn: item.hsnCode,
             totalUnits: item.quantity,
-            taxableSales: itemCalc.taxableAmount,
-            totalGst: itemCalc.totalGst,
-            gstRate: itemRate,
+            taxableSales: item.taxableAmount,
+            totalGst: item.tax,
+            gstRate: item.taxRate,
           })
         }
       }
     } else {
       // Fallback for orders without item details
       const fallbackCalc = calculateGst(
-        orderSubtotal,
+        Number((orderSubtotal * paidShare).toFixed(2)),
         settings.defaultGstRate,
         settings.priceInclusive,
         settings.originState,
@@ -498,41 +523,6 @@ export async function getMonthlyGstAnalytics(targetYear?: number): Promise<Month
       })
     }
 
-    const orderItemsMapped = (order.items || []).map((it: any) => {
-      const prod = it.variant?.product
-      const itRate = prod?.isTaxExempt
-        ? 0
-        : it.taxRate !== null && it.taxRate !== undefined
-        ? Number(it.taxRate)
-        : prod?.taxRate !== null && prod?.taxRate !== undefined
-        ? Number(prod.taxRate)
-        : settings.defaultGstRate
-      const hsn = it.hsnCode || prod?.hsnCode || settings.defaultHsn
-      const itTotal = Number(it.total)
-      const itCalc = calculateGst(
-        itTotal,
-        itRate,
-        settings.priceInclusive,
-        settings.originState,
-        destinationState,
-      )
-      return {
-        id: it.id,
-        title: it.title,
-        sku: it.sku,
-        quantity: it.quantity,
-        unitPrice: Number(it.unitPrice),
-        total: itTotal,
-        hsnCode: hsn,
-        taxRate: itRate,
-        taxableAmount: itCalc.taxableAmount,
-        cgst: itCalc.cgst,
-        sgst: itCalc.sgst,
-        igst: itCalc.igst,
-        tax: itCalc.totalGst,
-      }
-    })
-
     monthData.orders.push({
       id: order.id,
       number: order.number,
@@ -546,7 +536,10 @@ export async function getMonthlyGstAnalytics(targetYear?: number): Promise<Month
       sgst: Number(orderSgst.toFixed(2)),
       igst: Number(orderIgst.toFixed(2)),
       totalGst: Number(orderGst.toFixed(2)),
-      total: orderSubtotal,
+      total: Number(order.total),
+      subtotal: orderSubtotal,
+      discount: orderDiscount,
+      shipping: Number(order.shipping ?? 0),
       items: orderItemsMapped,
       shippingAddress: (order.shippingAddress as any) ?? null,
     })

@@ -91,7 +91,8 @@ export async function resolveCartLines(
       variant = product.variants[0]
     } else {
       variant = sized.find((candidate) => sizeOf(candidate.optionValues) === wanted)
-      if (!variant && !wanted) {
+      // No size given: fine for a one-size product, never guessed otherwise.
+      if (!variant && !wanted && sized.length === 1) {
         variant = sized[0]
       }
     }
@@ -104,7 +105,9 @@ export async function resolveCartLines(
         input,
         product: productInfo,
         variant: null,
-        reason: `Size ${wanted || "selected"} is no longer available for ${product.title}.`,
+        reason: wanted
+          ? `Size ${wanted} is no longer available for ${product.title}.`
+          : `Please choose a size for ${product.title}.`,
       }
     }
 

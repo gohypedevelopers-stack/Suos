@@ -130,6 +130,8 @@ export function ProductCardView({
   const [visitedImageIndices, setVisitedImageIndices] = useState(() => new Set([0]))
   const [isExpanded, setIsExpanded] = useState(expanded)
   const [selectedSize, setSelectedSize] = useState<string | null>(null)
+  // The bag icon was tapped before a size was chosen: show the sizes and ask.
+  const [askForSize, setAskForSize] = useState(false)
   const [quickViewOpen, setQuickViewOpen] = useState(false)
 
   const { isInWishlist, toggleWishlist, setIsSidebarOpen } = useWishlist()
@@ -207,6 +209,7 @@ export function ProductCardView({
     event.preventDefault()
     event.stopPropagation()
     setSelectedSize(size)
+    setAskForSize(false)
     const productToAdd: ProductCard = {
       ...product,
       title: product.title || "WASHED BLACK STRAIGHT FIT DENIM",
@@ -234,13 +237,20 @@ export function ProductCardView({
   const handleCartClick = (event: React.MouseEvent) => {
     event.preventDefault()
     event.stopPropagation()
-    const sizeToAdd = selectedSize || (sizesList && sizesList.length > 0 ? sizesList[0] : "M")
+    // Never pick a size for the shopper: with several sizes and none chosen,
+    // open the size row and ask instead of adding the first one.
+    const sizeToAdd = selectedSize ?? (sizesList.length === 1 ? sizesList[0] : null)
+    if (!sizeToAdd && sizesList.length > 1) {
+      setIsExpanded(true)
+      setAskForSize(true)
+      return
+    }
     const productToAdd: ProductCard = {
       ...product,
       title: product.title || "WASHED BLACK STRAIGHT FIT DENIM",
       price: displayPrice,
     }
-    addToCart(productToAdd, sizeToAdd)
+    addToCart(productToAdd, sizeToAdd ?? "")
     setIsCartOpen(true)
   }
 
@@ -524,6 +534,9 @@ export function ProductCardView({
           )}
         >
           <div className="overflow-hidden">
+            <p role="status" className="text-[11px] md:text-[12px] uppercase leading-none tracking-normal text-[#ed0000] empty:hidden pt-0.5 md:pt-1">
+              {askForSize ? "Select a size" : ""}
+            </p>
             <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 pt-0.5 md:pt-1">
               {sizesList.map((size) => {
                 const isSelected = selectedSize === size
