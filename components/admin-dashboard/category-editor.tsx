@@ -474,7 +474,7 @@ export function CategoryEditor({
                     </label>
                   ) : null}
                   <span className="text-xs text-black/55">
-                    Shown in category cards and storefront navigation. AVIF, JPG, PNG, or WebP up to 10 MB.
+                    Shown in category cards and storefront navigation. Recommended: <strong>1200 × 1600 px</strong> (3:4 portrait). AVIF, JPG, PNG, or WebP up to 10 MB.
                   </span>
                 </div>
               </div>

@@ -34,7 +34,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try {
       const saved = localStorage.getItem("suos-cart")
       if (saved) {
-        setCart(JSON.parse(saved))
+        const parsed = JSON.parse(saved)
+        if (Array.isArray(parsed)) {
+          // Strip stale fallback sizes (e.g. legacy "M" on waist-sized jeans).
+          const sanitized = parsed.map((item: CartItem) => {
+            const hasValidSizes = Array.isArray(item.sizes) && item.sizes.length > 0
+            if (item.size && hasValidSizes && !item.sizes!.includes(item.size)) {
+              return { ...item, size: "" }
+            }
+            return item
+          })
+          setCart(sanitized)
+        }
       }
     } catch (e) {
       console.warn("Failed to load cart from localStorage", e)

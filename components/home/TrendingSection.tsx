@@ -293,8 +293,8 @@ export function ProductCardView({
                 src={imgSrc}
                 alt={product.lineName ? `${product.lineName} by SUOS, ${product.title.toLowerCase()}` : product.alt || product.title}
                 fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                quality={75}
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 40vw"
+                quality={90}
                 // Fade-through (globals.css): the shown photo fades out fully,
                 // then the next one fades in, so two photos never overlap.
                 className={cn(

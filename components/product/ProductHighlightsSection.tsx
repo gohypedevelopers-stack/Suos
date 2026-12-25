@@ -22,6 +22,7 @@ function HighlightImage({
         alt={highlight.title || `Detail ${number}`}
         fill
         sizes={sizes}
+        quality={90}
         className="object-cover"
       />
       {highlight.title || highlight.text ? (

@@ -449,7 +449,7 @@ export function ProductPageContentSection({
           </Labeled>
           <div className="grid gap-1.5">
             <p className="text-sm text-black/75">Card hover image</p>
-            <MediaPicker label="Card hover image" media={media} value={keyOrEmpty(value.hoverImageKey)} onChange={(k) => set("hoverImageKey", k)} onUpload={onUpload} />
+            <MediaPicker label="Card hover image (Recommended: 1500 × 2000 px, 3:4 portrait)" media={media} value={keyOrEmpty(value.hoverImageKey)} onChange={(k) => set("hoverImageKey", k)} onUpload={onUpload} />
           </div>
         </div>
       </Panel>
@@ -542,7 +542,14 @@ export function ProductPageContentSection({
         </Labeled>
         {highlights.map((highlight, index) => (
           <div key={index} className="grid gap-2 rounded-lg border border-black/10 p-3">
-            <p className="text-xs font-semibold text-black/60">Detail {String(index + 1).padStart(2, "0")}</p>
+            <p className="text-xs font-semibold text-black/60">
+              Detail {String(index + 1).padStart(2, "0")}{" "}
+              <span className="font-normal text-black/40">
+                {index === 0
+                  ? "Recommended: 1320 × 1540 px (~6:7 portrait, desktop) · 4:3 if fewer than 3 images"
+                  : "Recommended: 1600 × 900 px (~16:9 landscape, desktop) · 4:3 if fewer than 3 images"}
+              </span>
+            </p>
             <MediaPicker label={`Image for detail ${index + 1}`} media={media} value={keyOrEmpty(highlight.imageKey)} onChange={(imageKey) => setHighlight(index, { imageKey })} onUpload={onUpload} />
             <div className="grid gap-2 sm:grid-cols-[minmax(140px,0.6fr)_minmax(0,1.4fr)]">
               <Input aria-label={`Title for detail ${index + 1}`} value={highlight.title} onChange={(e) => setHighlight(index, { title: e.target.value })} placeholder="The Bootcut" className={fieldClass} />

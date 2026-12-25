@@ -151,7 +151,7 @@ function MiniProductCard({ product }: { product: HomeProductCard }) {
   return (
     <Link href={`/products/${product.slug}`} className="group block w-[180px] shrink-0 snap-start sm:w-[230px] max-md:!w-[52vw]">
       {/* Phones (Figma "More from"): 150×195 photo, 10px line name, 2-line name, 10px / 12px Medium prices. */}
-      <div data-row-media className="relative aspect-[230/304] overflow-hidden bg-[#efefef] max-md:aspect-[150/195]">
+      <div data-row-media className="relative aspect-[230/304] overflow-hidden bg-white max-md:aspect-[150/195]">
         {product.image ? (
           <HoverSwapImage
             src={product.image}
@@ -268,7 +268,7 @@ export function ProductSummary({
     alt: product.title,
     sizes: product.sizes,
     swatches: product.colors.map((c) => c.value),
-    colorName: selectedColor,
+    colorName: selectedColor && selectedColor !== "Default" ? selectedColor : undefined,
     gallery: product.gallery.map((g) => g.src),
     price: product.price,
   }
@@ -599,7 +599,7 @@ export function ProductSummary({
                 {/* Figma: photo | line, title, size | price row with Add to cart on the right. */}
                 <div className="flex gap-3 py-[3px] pl-1 pr-3 sm:h-[127px] sm:gap-2 sm:p-[5px] sm:pr-3">
                   {product.gallery[0]?.src ? (
-                    <div className="relative h-[76px] w-[56px] shrink-0 overflow-hidden bg-[#e9e9e9] sm:h-[117px] sm:w-[86px]">
+                    <div className="relative h-[76px] w-[56px] shrink-0 overflow-hidden bg-white sm:h-[117px] sm:w-[86px]">
                       <Image src={product.gallery[0].src} alt="" fill sizes="86px" className="object-cover" />
                     </div>
                   ) : null}

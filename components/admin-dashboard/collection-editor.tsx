@@ -223,7 +223,12 @@ function PageImageField({
             ) : null}
           </>
         ) : (
-          <span className="text-xs text-black/55">AVIF, JPG, PNG, or WebP up to 10 MB.</span>
+          <span className="text-xs text-black/55">
+            {wide
+              ? "Recommended: 1920 × 1080 px (16:9) or 1600 × 1000 px (16:10). "
+              : "Recommended: 1600 × 1200 px (4:3) or 1920 × 1080 px (16:9 for wide tiles). "}
+            AVIF, JPG, PNG, or WebP up to 10 MB.
+          </span>
         )}
       </div>
     </div>
@@ -559,7 +564,7 @@ export function CollectionEditor({
                           {isUploadingImage ? <LoaderCircle className="size-4 animate-spin" /> : <UploadCloud className="size-4" />}
                           {isUploadingImage ? "Uploading image" : "Upload image"}
                         </button>
-                        <span className="text-xs text-black/55">AVIF, JPEG, PNG, or WebP — up to 10 MB</span>
+                        <span className="text-xs text-black/55">Recommended: 1920 × 800 px (wide landscape) · AVIF, JPEG, PNG, or WebP — up to 10 MB</span>
                       </div>
                     )}
                   </div>
@@ -579,7 +584,7 @@ export function CollectionEditor({
                       />
                     </label>
                   ) : null}
-                  <span className="text-xs text-black/55">The large image at the top of the collection page, also used on collection tiles. AVIF, JPG, PNG, or WebP up to 10 MB.</span>
+                  <span className="text-xs text-black/55">The large image at the top of the collection page, also used on collection tiles. Recommended: <strong>1920 × 800 px</strong> (wide landscape). AVIF, JPG, PNG, or WebP up to 10 MB.</span>
                 </div>
               </div>
             </SectionCard>
@@ -590,7 +595,7 @@ export function CollectionEditor({
                   <div>
                     <p className="text-sm font-medium text-black/80">Large photos in the product grid</p>
                     <p className="text-xs text-black/55">
-                      The big photos placed between products, in this order (shown once the collection has 6 or more products). Link a photo to a product (/products/...) to show that product&apos;s name and price under it, or type your own caption. Leave empty to use product photos automatically. Up to 6.
+                      The big photos placed between products, in this order (shown once the collection has 6 or more products). Recommended: <strong>1600 × 1200 px</strong> (4:3) or <strong>1920 × 1080 px</strong> (wide). Link a photo to a product (/products/...) to show that product&apos;s name and price under it, or type your own caption. Leave empty to use product photos automatically. Up to 6.
                     </p>
                   </div>
                   {editorialImages.map((item, index) => (
@@ -662,7 +667,7 @@ export function CollectionEditor({
                   <div>
                     <p className="text-sm font-medium text-black/80">Bottom banner</p>
                     <p className="text-xs text-black/55">
-                      The full-width photo at the bottom of this collection&apos;s page and of every product page in this collection, just above the footer. Leave empty to show another collection&apos;s image.
+                      The full-width photo at the bottom of this collection&apos;s page and of every product page in this collection, just above the footer. Recommended: <strong>1920 × 1080 px</strong> (16:9) or <strong>1600 × 1000 px</strong> (16:10). Leave empty to show another collection&apos;s image.
                     </p>
                   </div>
                   <PageImageField

@@ -88,13 +88,13 @@ export function RecentlyViewed({ current }: { current: ViewedProduct }) {
             href={`/products/${item.slug}`}
             className="group block w-[46vw] shrink-0 snap-start pb-2 sm:w-[34vw] sm:pb-2.5 md:w-[26vw] lg:w-[calc((100%-5*0.25rem)/6)]"
           >
-            <div data-row-media className="relative aspect-[2/3] overflow-hidden bg-[#d6d1cb] sm:aspect-[234/342]">
+            <div data-row-media className="relative aspect-[2/3] overflow-hidden bg-white sm:aspect-[234/342]">
               {item.image ? (
                 <HoverSwapImage
                   src={item.image}
                   hoverSrc={item.hoverImage}
                   alt={item.title}
-                  sizes="(max-width: 640px) 46vw, (max-width: 1024px) 34vw, 17vw"
+                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 34vw, 30vw"
                 />
               ) : null}
             </div>

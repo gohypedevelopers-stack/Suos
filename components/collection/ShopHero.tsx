@@ -73,7 +73,7 @@ export function ShopHero({ slides }: { slides: ShopHeroSlide[] }) {
               </div>
             )}
             {slide.buttonText && link && (
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden items-center justify-center pb-8 lg:pb-10 sm:flex">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden items-center justify-start px-6 pb-8 sm:flex lg:px-8 lg:pb-10">
                 <Link href={link} className="pointer-events-auto inline-flex h-11 items-center border border-white px-4 text-[16px] font-normal uppercase leading-none tracking-normal text-white transition-colors hover:bg-white hover:text-black">
                   {slide.buttonText}
                 </Link>

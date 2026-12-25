@@ -742,7 +742,7 @@ export function ProductEditor({
                           Upload images
                         </button>
                         <span className="text-xs text-black/55">
-                          {isFileDragOver ? "Drop the photos to upload them." : "or drag photos here · AVIF, JPEG, PNG, or WebP — up to 10 MB each"}
+                          {isFileDragOver ? "Drop the photos to upload them." : "or drag photos here · Recommended: 1500 × 2000 px (3:4 portrait, sharp for zoom) · AVIF, JPEG, PNG, or WebP — up to 10 MB each"}
                         </span>
                       </div>
                     )}

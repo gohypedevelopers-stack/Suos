@@ -30,42 +30,16 @@ function parseAmount(price: string | null | undefined): number {
   return parseFloat(raw) || 0
 }
 
-// Only for bag items saved before the colour name was kept with the item.
-// #171717 is left out: the store uses it for any colour it can't name.
-const COLOR_NAME_MAP: Record<string, string> = {
-  "#191970": "Midnight Blue",
-  "#000000": "Black",
-  "#1a1a1a": "Jet Black",
-  "#ffffff": "White",
-  "#f5f5f5": "Off White",
-  "#2c3e50": "Dark Slate",
-  "#808080": "Grey",
-  "#4a5568": "Slate Grey",
-  "#718096": "Cool Grey",
-  "#1e3a8a": "Deep Navy",
-  "#3b82f6": "Classic Blue",
-  "#0f766e": "Deep Teal",
-  "#374151": "Charcoal",
-  "#6b7280": "Stone",
-  "#d1d5db": "Light Grey",
-  "#b45309": "Amber",
-  "#78350f": "Dark Tan",
-  "#a16207": "Olive",
-}
-
-/** The colour the shopper picked; null when the bag doesn't know it. */
+/** The colour the shopper picked; null when the item doesn't store a real colour name. */
 function resolveColorInfo(item: CartItem): { label: string; hex?: string } | null {
-  const swatch = item.swatches?.[0]
   const name = item.colorName?.trim()
-  if (name && name.toLowerCase() !== "not specified") {
-    const colors = (item as { colors?: Array<{ name: string; value: string }> }).colors
-    const hex = colors?.find((color) => color.name.toLowerCase() === name.toLowerCase())?.value ?? swatch
-    // #171717 also stands for "unknown colour"; don't paint a black dot next to "Rust".
-    const showDot = hex && (hex.toLowerCase() !== "#171717" || /black/i.test(name))
-    return { label: name, hex: showDot ? hex : undefined }
-  }
-  const label = swatch ? COLOR_NAME_MAP[swatch.toLowerCase()] : undefined
-  return label ? { label, hex: swatch } : null
+  if (!name || name.toLowerCase() === "not specified") return null
+  const swatch = item.swatches?.[0]
+  const colors = (item as { colors?: Array<{ name: string; value: string }> }).colors
+  const hex = colors?.find((color) => color.name.toLowerCase() === name.toLowerCase())?.value ?? swatch
+  // #171717 also stands for "unknown colour"; don't paint a black dot next to non-black names.
+  const showDot = hex && (hex.toLowerCase() !== "#171717" || /black/i.test(name))
+  return { label: name, hex: showDot ? hex : undefined }
 }
 
 /* ─────────────────────────────────────────────
@@ -156,34 +130,29 @@ function CartItemRow({ item }: { item: CartItem }) {
           </div>
 
           {/* Attributes (Color & Size) */}
-          <div className="mt-1.5 space-y-0.5 text-[12px] font-normal text-neutral-600">
-            {colorInfo ? (
-              <p className="flex items-center gap-1.5">
-                <span>Color:</span>
-                {colorInfo.hex && (
-                  <span
-                    className="size-2.5 rounded-full border border-black/20 shrink-0"
-                    style={{ backgroundColor: colorInfo.hex }}
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="text-black">{colorInfo.label}</span>
-              </p>
-            ) : null}
+          {colorInfo || item.size ? (
+            <div className="mt-1.5 space-y-0.5 text-[12px] font-normal text-neutral-600">
+              {colorInfo ? (
+                <p className="flex items-center gap-1.5">
+                  <span>Color:</span>
+                  {colorInfo.hex && (
+                    <span
+                      className="size-2.5 rounded-full border border-black/20 shrink-0"
+                      style={{ backgroundColor: colorInfo.hex }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="text-black">{colorInfo.label}</span>
+                </p>
+              ) : null}
 
-            {item.size && (
-              <p>
-                Size: <span className="text-black">{item.size}</span>
-              </p>
-            )}
-          </div>
-
-          {/* Delivery perk / badge */}
-          <div className="mt-1">
-            <span className="text-[11px] font-normal text-neutral-500">
-              {item.badge ? `${item.badge} · Pre-paid eligible` : "Complimentary Express Delivery Eligible"}
-            </span>
-          </div>
+              {item.size ? (
+                <p>
+                  Size: <span className="text-black">{item.size}</span>
+                </p>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -200,12 +169,6 @@ function CartItemRow({ item }: { item: CartItem }) {
           >
             Edit
           </Link>
-          <button
-            type="button"
-            className="cursor-pointer underline underline-offset-[5px] transition-colors hover:text-black"
-          >
-            Save for later
-          </button>
           <button
             type="button"
             onClick={() => removeFromCart(item.id, item.size)}

@@ -84,7 +84,7 @@ export function CollectionRecommendations({
                 aria-hidden={index >= displayProducts.length}
                 tabIndex={index >= displayProducts.length ? -1 : undefined}
               >
-                <div className="relative aspect-[330/479] overflow-hidden bg-[#e7e7e4]">
+                <div className="relative aspect-[330/479] overflow-hidden bg-white">
                   <HoverSwapImage
                     src={product.image}
                     hoverSrc={product.gallery?.[1]}

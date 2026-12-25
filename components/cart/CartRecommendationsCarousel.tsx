@@ -18,26 +18,54 @@ export type CartRecommendation = {
   image: string
   alt: string
   badge?: string | null
+  price?: string | null
+  compareAtPrice?: string | null
 }
 
-function RecommendationCard({ image, alt, slug, badge }: CartRecommendation) {
-  const cardInner = (
-    <div className="group relative aspect-[3/4] overflow-hidden bg-[#111]">
-      {image ? (
-        <Image
-          src={image}
-          alt={alt}
-          fill
-          sizes="(max-width: 640px) 28vw, 140px"
-          draggable={false}
-          className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
-        />
-      ) : null}
+function RecommendationCard({ image, alt, title, slug, badge, price, compareAtPrice }: CartRecommendation) {
+  const displayPrice = price && price !== "N/A" ? price : null
+  const displayCompareAt =
+    compareAtPrice && compareAtPrice !== "N/A" && compareAtPrice !== displayPrice ? compareAtPrice : null
 
-      {badge ? (
-        <span className="absolute left-1 top-1 whitespace-nowrap bg-black px-1 py-[3px] text-[11px] font-normal uppercase leading-none tracking-[0.06em] text-white">
-          {badge}
-        </span>
+  const cardInner = (
+    <div className="group flex flex-col">
+      <div className="relative aspect-[3/4] overflow-hidden bg-white">
+        {image ? (
+          <Image
+            src={image}
+            alt={alt}
+            fill
+            sizes="(max-width: 640px) 32vw, 220px"
+            quality={90}
+            loading="eager"
+            draggable={false}
+            className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+          />
+        ) : null}
+
+        {badge ? (
+          <span className="absolute left-1 top-1 whitespace-nowrap bg-black px-1 py-[3px] text-[10px] font-normal uppercase leading-none tracking-[0.06em] text-white">
+            {badge}
+          </span>
+        ) : null}
+      </div>
+
+      {title || displayPrice ? (
+        <div className="mt-2 space-y-1">
+          {title ? (
+            <p className="line-clamp-2 text-[11px] font-normal uppercase leading-[1.3] tracking-[0.02em] text-white/90 transition-opacity group-hover:opacity-75">
+              {title}
+            </p>
+          ) : null}
+          {displayPrice ? (
+            <p className="flex flex-wrap items-baseline gap-x-1.5 text-[11px] font-normal leading-none tracking-[0.02em] text-white">
+              {displayCompareAt ? (
+                <span className="text-[10px] text-white/45 line-through">{displayCompareAt}</span>
+              ) : null}
+              <span>{displayPrice}</span>
+            </p>
+          ) : null}
+        </div>
       ) : null}
     </div>
   )
@@ -103,7 +131,11 @@ export function CartRecommendationsCarousel({
         {isLoading && items.length === 0 ? (
           <div className="flex gap-2" aria-hidden="true">
             {Array.from({ length: 3 }).map((_, index) => (
-              <div key={index} className="aspect-[3/4] w-[32%] shrink-0 animate-pulse bg-white/10" />
+              <div key={index} className="w-[32%] shrink-0 space-y-2">
+                <div className="aspect-[3/4] animate-pulse bg-white/10" />
+                <div className="h-2.5 w-4/5 animate-pulse bg-white/10" />
+                <div className="h-2.5 w-2/5 animate-pulse bg-white/10" />
+              </div>
             ))}
           </div>
         ) : (
@@ -121,7 +153,7 @@ export function CartRecommendationsCarousel({
               {items.map((item) => (
                 <CarouselItem
                   key={item.id || item.image}
-                  className="basis-[32%] pl-2 transition-opacity duration-500 ease-out starting:opacity-0"
+                  className="basis-[32%] pl-2"
                 >
                   <RecommendationCard {...item} />
                 </CarouselItem>

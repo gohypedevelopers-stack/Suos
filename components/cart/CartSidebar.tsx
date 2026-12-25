@@ -97,9 +97,11 @@ function CartItemRow({ item }: { item: CartItem }) {
               {item.title || "NAME OF THE PRODUCT"}
             </Link>
 
-            <div className="mt-1.5 flex items-center gap-3 text-[13px] uppercase leading-[1.4] tracking-[0.04em] text-white/60">
-              <span>SIZE: <span className="text-white">{item.size}</span></span>
-            </div>
+            {item.size ? (
+              <div className="mt-1.5 flex items-center gap-3 text-[13px] uppercase leading-[1.4] tracking-[0.04em] text-white/60">
+                <span>SIZE: <span className="text-white">{item.size}</span></span>
+              </div>
+            ) : null}
           </div>
 
           <button

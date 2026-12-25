@@ -369,10 +369,15 @@ export async function getHomeBanners(): Promise<HomeBanners> {
       return defaultFallback
     }
 
-    const activeBanners = await prisma.banner.findMany({
-      where: { isActive: true },
-      orderBy: { position: "asc" },
-    })
+    const [activeBanners, editorialCount] = await Promise.all([
+      prisma.banner.findMany({
+        where: { isActive: true },
+        orderBy: { position: "asc" },
+      }),
+      prisma.banner.count({
+        where: { placement: "EDITORIAL" },
+      }),
+    ])
 
     const heroBanners = activeBanners.filter((b) => b.placement === "HERO")
     const splitBanners = activeBanners.filter((b) => b.placement === "SPLIT")
@@ -460,6 +465,8 @@ export async function getHomeBanners(): Promise<HomeBanners> {
         }
       : hasConfiguredBanners ? null : defaultFallback.bottom
 
+    // When any EDITORIAL banner exists in DB (even if set to Hidden), respect
+    // the admin's active/hidden choice instead of falling back to defaults.
     const editorial: HomeEditorialBanner[] =
       editorialBanners.length > 0
         ? editorialBanners.map((b) => ({
@@ -474,7 +481,9 @@ export async function getHomeBanners(): Promise<HomeBanners> {
             ctaLink: b.ctaLink,
             position: b.position,
           }))
-        : defaultFallback.editorial
+        : editorialCount > 0
+          ? []
+          : defaultFallback.editorial
 
     const denimCarousel: HomeCarouselSlide[] =
       denimCarouselBanners.length > 0

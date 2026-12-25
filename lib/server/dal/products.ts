@@ -100,6 +100,10 @@ export const COLOR_SWATCH_MAP: Record<string, string> = {
   black: "#171717",
   white: "#ffffff",
   red: "#ef2b2d",
+  "light blue": "#93c5fd",
+  "ice blue": "#bae6fd",
+  "dark blue": "#1e3a8a",
+  "mid blue": "#3b82f6",
   blue: "#2563eb",
   green: "#16a34a",
   yellow: "#eab308",
@@ -324,6 +328,8 @@ export async function listCartRecommendations(cartProductIds: string[], count = 
     image: product.image,
     alt: product.alt,
     badge: product.badge ?? null,
+    price: product.price ?? null,
+    compareAtPrice: product.compareAtPrice ?? null,
   }))
 }
 
@@ -637,7 +643,10 @@ export async function getProductBySlug(slug: string, options: { preview?: boolea
   const colors = Array.from(colorMap.entries()).map(([name, value]) => ({ name, value }))
 
   if (colors.length === 0) {
-    colors.push({ name: pageContent.colourName || "Default", value: "#171717" })
+    colors.push({
+      name: pageContent.colourName || "Default",
+      value: pageContent.colourName ? resolveColorHex(pageContent.colourName) : "#171717",
+    })
   }
 
   // Main gallery: hover-only and lifestyle shots are left out (they have their own places).

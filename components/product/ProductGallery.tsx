@@ -9,6 +9,7 @@ import type { ProductImage } from "@/components/product/productData"
 
 const LENS_SIZE = 200
 const LENS_ZOOM = 2.5
+const BASE_IMAGE_SIZES = "(max-width: 1023px) 100vw, 1080px"
 
 const subscribeNoop = () => () => {}
 
@@ -17,9 +18,10 @@ function imageStyle(image: ProductImage) {
 }
 
 /**
- * Desktop photo with a round magnifier that follows the mouse. The lens holds
- * a 2.5× copy of the same photo (same crop and focus), moved so the spot under
- * the cursor sits in its centre. Mouse only; touch and pen never show it.
+ * Desktop photo with a round magnifier that follows the mouse. The lens shows
+ * a 2.5× copy of the already-loaded photo immediately (no blank circle) and
+ * upgrades in place once the original file has downloaded and decoded.
+ * Mouse only; touch and pen never show it.
  */
 function MagnifiedFigure({
   image,
@@ -31,31 +33,129 @@ function MagnifiedFigure({
   onOpen: () => void
 }) {
   const figureRef = useRef<HTMLElement>(null)
+  const baseImgRef = useRef<HTMLImageElement>(null)
   const lensRef = useRef<HTMLDivElement>(null)
   const zoomRef = useRef<HTMLDivElement>(null)
-  // Load the original only on hover so fine details are not recompressed for zoom.
-  const [lensReady, setLensReady] = useState(false)
+  const zoomSizeRef = useRef({ w: 0, h: 0 })
+  const pointerRef = useRef<{ x: number; y: number } | null>(null)
+  const rafRef = useRef<number | null>(null)
+  const hoveredRef = useRef(false)
+  const hiResStartedRef = useRef(false)
+  const mountedRef = useRef(true)
 
-  const moveLens = (event: React.PointerEvent<HTMLElement>) => {
-    if (event.pointerType !== "mouse") return
+  // Mount the cached duplicate only after the base image loads so below-the-fold
+  // images stay lazy, yet hovering shows a zoomed view with zero delay.
+  const [baseReady, setBaseReady] = useState(false)
+  const [hiResReady, setHiResReady] = useState(false)
+  const baseReadyRef = useRef(false)
+
+  const applyLensFrame = useCallback(() => {
+    rafRef.current = null
+    if (!hoveredRef.current || !baseReadyRef.current) return
     const figure = figureRef.current
     const lens = lensRef.current
     const zoom = zoomRef.current
-    if (!figure || !lens || !zoom) return
-    if (!lensReady) setLensReady(true)
+    const pointer = pointerRef.current
+    if (!figure || !lens || !zoom || !pointer) return
 
     const rect = figure.getBoundingClientRect()
-    const x = event.clientX - rect.left
-    const y = event.clientY - rect.top
+    const x = pointer.x - rect.left
+    const y = pointer.y - rect.top
     const half = LENS_SIZE / 2
+
+    if (zoomSizeRef.current.w !== rect.width || zoomSizeRef.current.h !== rect.height) {
+      zoomSizeRef.current = { w: rect.width, h: rect.height }
+      zoom.style.width = `${rect.width * LENS_ZOOM}px`
+      zoom.style.height = `${rect.height * LENS_ZOOM}px`
+    }
+
     lens.style.opacity = "1"
     lens.style.transform = `translate3d(${x - half}px, ${y - half}px, 0)`
-    zoom.style.width = `${rect.width * LENS_ZOOM}px`
-    zoom.style.height = `${rect.height * LENS_ZOOM}px`
     zoom.style.transform = `translate3d(${half - x * LENS_ZOOM}px, ${half - y * LENS_ZOOM}px, 0)`
+  }, [])
+
+  const scheduleLensFrame = useCallback(() => {
+    if (rafRef.current === null) {
+      rafRef.current = requestAnimationFrame(applyLensFrame)
+    }
+  }, [applyLensFrame])
+
+  const markBaseReady = useCallback(() => {
+    if (baseReadyRef.current) return
+    baseReadyRef.current = true
+    const figure = figureRef.current
+    const zoom = zoomRef.current
+    if (figure && zoom) {
+      const rect = figure.getBoundingClientRect()
+      if (rect.width > 0 && rect.height > 0) {
+        zoomSizeRef.current = { w: rect.width, h: rect.height }
+        zoom.style.width = `${rect.width * LENS_ZOOM}px`
+        zoom.style.height = `${rect.height * LENS_ZOOM}px`
+      }
+    }
+    setBaseReady(true)
+  }, [])
+
+  useEffect(() => {
+    mountedRef.current = true
+    const baseImg = baseImgRef.current
+    if (baseImg?.complete && baseImg.naturalWidth > 0) {
+      markBaseReady()
+    }
+    return () => {
+      mountedRef.current = false
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current)
+        rafRef.current = null
+      }
+    }
+  }, [markBaseReady])
+
+  useEffect(() => {
+    if (baseReady && hoveredRef.current) {
+      scheduleLensFrame()
+    }
+  }, [baseReady, scheduleLensFrame])
+
+  const preloadHiRes = useCallback(() => {
+    if (hiResStartedRef.current) return
+    hiResStartedRef.current = true
+
+    const resolvedOriginal = new URL(image.src, window.location.href).href
+    if (baseImgRef.current?.currentSrc === resolvedOriginal) return
+
+    const hiRes = new window.Image()
+    hiRes.decoding = "async"
+    hiRes.src = image.src
+
+    const reveal = () => {
+      if (mountedRef.current) setHiResReady(true)
+    }
+
+    if (typeof hiRes.decode === "function") {
+      hiRes.decode().then(reveal, () => {
+        if (hiRes.complete && hiRes.naturalWidth > 0) reveal()
+      })
+    } else {
+      hiRes.onload = reveal
+    }
+  }, [image.src])
+
+  const moveLens = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse") return
+    hoveredRef.current = true
+    pointerRef.current = { x: event.clientX, y: event.clientY }
+    preloadHiRes()
+    scheduleLensFrame()
   }
 
   const hideLens = () => {
+    hoveredRef.current = false
+    pointerRef.current = null
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current)
+      rafRef.current = null
+    }
     if (lensRef.current) lensRef.current.style.opacity = "0"
   }
 
@@ -65,15 +165,17 @@ function MagnifiedFigure({
       onPointerMove={moveLens}
       onPointerEnter={moveLens}
       onPointerLeave={hideLens}
-      className="relative aspect-[13/18] cursor-zoom-in overflow-hidden bg-[#efefef]"
+      className="relative aspect-[13/18] cursor-zoom-in overflow-hidden bg-white"
     >
       <Image
+        ref={baseImgRef}
         src={image.src}
         alt={image.alt}
         fill
         priority={index < 2}
-        sizes="(max-width: 1023px) 100vw, 50vw"
+        sizes={BASE_IMAGE_SIZES}
         quality={100}
+        onLoad={markBaseReady}
         style={imageStyle(image)}
         className="object-cover"
       />
@@ -87,17 +189,34 @@ function MagnifiedFigure({
       <div
         ref={lensRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 z-[2] overflow-hidden rounded-full border-2 border-white bg-[#efefef] opacity-0 shadow-[0_6px_24px_rgba(0,0,0,0.25)] transition-opacity duration-150"
+        className="pointer-events-none absolute left-0 top-0 z-[2] overflow-hidden rounded-full border-2 border-white bg-white opacity-0 shadow-[0_6px_24px_rgba(0,0,0,0.25)] transition-opacity duration-150 will-change-transform"
         style={{ width: LENS_SIZE, height: LENS_SIZE }}
       >
-        <div ref={zoomRef} className="absolute left-0 top-0">
-          {lensReady ? (
+        <div
+          ref={zoomRef}
+          className="absolute left-0 top-0 h-full w-full will-change-transform"
+        >
+          {baseReady ? (
+            <Image
+              src={image.src}
+              alt=""
+              fill
+              sizes={BASE_IMAGE_SIZES}
+              quality={100}
+              loading="eager"
+              decoding="sync"
+              style={imageStyle(image)}
+              className="object-cover"
+            />
+          ) : null}
+          {hiResReady ? (
             <Image
               src={image.src}
               alt=""
               fill
               unoptimized
               loading="eager"
+              decoding="sync"
               style={imageStyle(image)}
               className="object-cover"
             />
@@ -197,8 +316,7 @@ function Lightbox({
                 src={image.src}
                 alt={image.alt || `Product image ${i + 1}`}
                 fill
-                sizes="100vw"
-                quality={100}
+                unoptimized
                 priority={i === startIndex}
                 className="object-contain"
               />
@@ -255,7 +373,7 @@ export function ProductGallery({
             <figure
               key={`mobile-${image.src}-${index}`}
               // 3:4 like the product photos, so the whole photo shows (no crop).
-              className="relative aspect-[3/4] w-full min-w-full shrink-0 snap-center overflow-hidden bg-[#efefef]"
+              className="relative aspect-[3/4] w-full min-w-full shrink-0 snap-center overflow-hidden bg-white"
             >
               <Image
                 src={image.src}

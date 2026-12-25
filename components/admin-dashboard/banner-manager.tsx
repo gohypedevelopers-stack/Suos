@@ -1372,7 +1372,7 @@ export function BannerManager({
                       </span>
                     </div>
                     <p className="mt-0.5 text-xs text-neutral-500">
-                      Two square panels side-by-side followed by one wide banner underneath.
+                      Two square panels side-by-side followed by one wide banner underneath. Toggle a slot to Hidden to remove it from the homepage (hide all 3 to remove the whole section).
                     </p>
                   </div>
                 </div>

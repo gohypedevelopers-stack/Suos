@@ -255,25 +255,57 @@ function NavigationEditor({ value, onChange }: SectionProps<"navigation">) {
         onChange={(trendingSearches) => onChange({ ...value, trendingSearches })}
       />
       <div className="space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-black/70">Menu images (landscape, up to 3)</p>
-        <p className="text-[11px] text-black/50">Recommended size: 1200 × 800 px (3:2, landscape). Text is centred on the image. Collections menu: image 1 on the left, images 2–3 on the right. Men menu: images 2–3 on the right.</p>
-        {cards.map((card, index) => (
-          <div key={index} className="rounded-lg border border-black/10 p-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-black/60">Image {index + 1}</p>
-              <ListControls index={index} count={cards.length} onMove={(from, to) => setCards(move(cards, from, to))} onRemove={(i) => setCards(cards.filter((_, j) => j !== i))} />
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-black/70">Menu images (landscape, up to 3)</p>
+          <span className="rounded bg-black/[0.06] px-2 py-0.5 text-[11px] font-medium text-black/75">
+            Recommended: 1200 × 800 px (3:2 landscape)
+          </span>
+        </div>
+        <p className="text-[11px] text-black/50">
+          All 3 cards are locked to a <strong>3:2 landscape</strong> ratio (displays at ~225×150 to 450×300 px depending on screen width). Text is centred on the image. Collections menu: image 1 on the left, images 2–3 on the right. Men menu: images 2–3 on the right.
+        </p>
+        {cards.map((card, index) => {
+          const slotLabel =
+            index === 0
+              ? "Collections menu · Left"
+              : index === 1
+                ? "Collections menu · Middle / Men menu · Left"
+                : "Collections & Men menus · Right"
+          return (
+            <div key={index} className="rounded-lg border border-black/10 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-xs font-medium text-black/75">Image {index + 1}</p>
+                  <span className="text-[11px] text-black/45">{slotLabel}</span>
+                  <span className="rounded bg-black/[0.05] px-1.5 py-0.5 text-[10px] font-medium text-black/65">
+                    1200 × 800 px (3:2)
+                  </span>
+                </div>
+                <ListControls index={index} count={cards.length} onMove={(from, to) => setCards(move(cards, from, to))} onRemove={(i) => setCards(cards.filter((_, j) => j !== i))} />
+              </div>
+              {card.image ? (
+                <div className="relative mt-3 aspect-[3/2] w-full max-w-[300px] overflow-hidden rounded-md border border-black/10 bg-neutral-100">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={card.image} alt={card.alt} className="size-full object-cover" />
+                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.1)_0%,rgba(0,0,0,0.12)_58%,rgba(0,0,0,0.28)_100%)]" />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center px-3 text-center text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
+                    {card.eyebrow ? <span className="text-[9px] uppercase leading-tight">{card.eyebrow}</span> : null}
+                    {card.title ? <span className="mt-0.5 text-sm uppercase leading-tight">{card.title}</span> : null}
+                  </div>
+                </div>
+              ) : null}
+              <div className="mt-3 grid gap-3 md:grid-cols-2">
+                <ImageField value={card.image} label="Image (1200 × 800 px, 3:2)" onChange={(image) => setCards(cards.map((c, j) => (j === index ? { ...c, image } : c)))} />
+                <Field label="Alt text"><Input value={card.alt} onChange={(e) => setCards(cards.map((c, j) => (j === index ? { ...c, alt: e.target.value } : c)))} /></Field>
+                <Field label="Small heading" hint='e.g. "New Launch"'><Input value={card.eyebrow} onChange={(e) => setCards(cards.map((c, j) => (j === index ? { ...c, eyebrow: e.target.value } : c)))} /></Field>
+                <Field label="Title"><Input value={card.title} onChange={(e) => setCards(cards.map((c, j) => (j === index ? { ...c, title: e.target.value } : c)))} /></Field>
+                <Field label="Link"><Input value={card.href} onChange={(e) => setCards(cards.map((c, j) => (j === index ? { ...c, href: e.target.value } : c)))} /></Field>
+              </div>
             </div>
-            <div className="mt-3 grid gap-3 md:grid-cols-2">
-              <ImageField value={card.image} onChange={(image) => setCards(cards.map((c, j) => (j === index ? { ...c, image } : c)))} />
-              <Field label="Alt text"><Input value={card.alt} onChange={(e) => setCards(cards.map((c, j) => (j === index ? { ...c, alt: e.target.value } : c)))} /></Field>
-              <Field label="Small heading" hint='e.g. "New Launch"'><Input value={card.eyebrow} onChange={(e) => setCards(cards.map((c, j) => (j === index ? { ...c, eyebrow: e.target.value } : c)))} /></Field>
-              <Field label="Title"><Input value={card.title} onChange={(e) => setCards(cards.map((c, j) => (j === index ? { ...c, title: e.target.value } : c)))} /></Field>
-              <Field label="Link"><Input value={card.href} onChange={(e) => setCards(cards.map((c, j) => (j === index ? { ...c, href: e.target.value } : c)))} /></Field>
-            </div>
-          </div>
-        ))}
+          )
+        })}
         {cards.length < 3 ? (
-          <Button type="button" variant="outline" onClick={() => setCards([...cards, { image: "", alt: "", eyebrow: "", title: "", href: "/collections" }])}>
+          <Button type="button" variant="outline" onClick={() => setCards([...cards, { image: "", alt: "", eyebrow: "", title: "", href: "/shop" }])}>
             <Plus className="size-3.5" /> Add image
           </Button>
         ) : null}
@@ -308,6 +340,9 @@ function LookbookEditor({ value, onChange }: SectionProps<"lookbook">) {
   const set = (next: typeof slides) => onChange({ slides: next })
   return (
     <div className="space-y-3">
+      <div className="rounded-md bg-black/[0.04] px-3 py-2 text-[11px] text-black/70">
+        Recommended size: <strong>1050 × 1650 px</strong> (7:11 tall portrait) for desktop · <strong>700 × 1100 px</strong> for mobile.
+      </div>
       {slides.map((slide, index) => (
         <div key={slide.id} className="rounded-lg border border-black/10 p-3">
           <div className="flex items-center justify-between gap-2">
@@ -315,12 +350,12 @@ function LookbookEditor({ value, onChange }: SectionProps<"lookbook">) {
             <ListControls index={index} count={slides.length} onMove={(from, to) => set(move(slides, from, to))} onRemove={(i) => set(slides.filter((_, j) => j !== i))} />
           </div>
           <div className="mt-3 grid gap-3 md:grid-cols-[1fr_1fr_160px]">
-            <ImageField label="Image or video" allowVideo value={slide.image} onChange={(image) => set(slides.map((s, j) => (j === index ? { ...s, image } : s)))} />
+            <ImageField label="Image or video (1050 × 1650 px, 7:11)" allowVideo value={slide.image} onChange={(image) => set(slides.map((s, j) => (j === index ? { ...s, image } : s)))} />
             <Field label="Alt text"><Input value={slide.alt} onChange={(e) => set(slides.map((s, j) => (j === index ? { ...s, alt: e.target.value } : s)))} /></Field>
             <Field label="Focus (object-position)" hint='e.g. "center 20%"'><Input value={slide.objectPosition} onChange={(e) => set(slides.map((s, j) => (j === index ? { ...s, objectPosition: e.target.value } : s)))} /></Field>
           </div>
           <div className="mt-3 grid gap-3 md:grid-cols-[1fr_160px]">
-            <ImageField label="Mobile image or video (optional)" allowVideo value={slide.mobileImage ?? ""} onChange={(mobileImage) => set(slides.map((s, j) => (j === index ? { ...s, mobileImage } : s)))} />
+            <ImageField label="Mobile image or video (optional · 700 × 1100 px, 7:11)" allowVideo value={slide.mobileImage ?? ""} onChange={(mobileImage) => set(slides.map((s, j) => (j === index ? { ...s, mobileImage } : s)))} />
             <Field label="Mobile focus" hint='e.g. "center 30%"'><Input value={slide.mobileObjectPosition ?? ""} onChange={(e) => set(slides.map((s, j) => (j === index ? { ...s, mobileObjectPosition: e.target.value } : s)))} /></Field>
           </div>
         </div>
@@ -355,6 +390,9 @@ function EditsEditor({ value, onChange }: SectionProps<"edits">) {
           />
         </Field>
       </div>
+      <div className="rounded-md bg-black/[0.04] px-3 py-2 text-[11px] text-black/70">
+        Recommended size: <strong>1200 × 1600 px</strong> (3:4 portrait).
+      </div>
       {slides.map((slide, index) => (
         <div key={slide.id} className="rounded-lg border border-black/10 p-3">
           <div className="flex items-center justify-between gap-2">
@@ -362,7 +400,7 @@ function EditsEditor({ value, onChange }: SectionProps<"edits">) {
             <ListControls index={index} count={slides.length} onMove={(from, to) => setSlides(move(slides, from, to))} onRemove={(i) => setSlides(slides.filter((_, j) => j !== i))} />
           </div>
           <div className="mt-3 grid gap-3 md:grid-cols-2">
-            <ImageField value={slide.image} onChange={(image) => setSlides(slides.map((s, j) => (j === index ? { ...s, image } : s)))} />
+            <ImageField label="Image (Recommended: 1200 × 1600 px, 3:4)" value={slide.image} onChange={(image) => setSlides(slides.map((s, j) => (j === index ? { ...s, image } : s)))} />
             <Field label="Alt text"><Input value={slide.alt} onChange={(e) => setSlides(slides.map((s, j) => (j === index ? { ...s, alt: e.target.value } : s)))} /></Field>
             <Field label="Caption"><Input value={slide.label} onChange={(e) => setSlides(slides.map((s, j) => (j === index ? { ...s, label: e.target.value } : s)))} /></Field>
             <Field label="Link (optional)" hint="e.g. /collections/denim"><Input value={slide.href} onChange={(e) => setSlides(slides.map((s, j) => (j === index ? { ...s, href: e.target.value } : s)))} /></Field>
@@ -625,7 +663,7 @@ function PageSectionsEditor({
                   const current = page.text(section.id, field.id)
                   const set = (next: string) => setSection(section.id, { field: [field.id, next] })
                   if (field.kind === "image") {
-                    return <ImageField key={field.id} label={field.label} value={current} onChange={set} />
+                    return <ImageField key={field.id} label={field.hint ? `${field.label} (${field.hint})` : field.label} value={current} onChange={set} />
                   }
                   return (
                     <Field key={field.id} label={field.label} hint={field.hint}>
@@ -696,7 +734,7 @@ function ReturnsPageEditor({ value, onChange }: SectionProps<"returnsPage">) {
   return (
     <div className="space-y-4">
       <Field label="Title"><Input value={value.title} onChange={(e) => onChange({ ...value, title: e.target.value })} /></Field>
-      <ImageField label="Side image" value={value.image} onChange={(image) => onChange({ ...value, image })} />
+      <ImageField label="Side image (Recommended: 1200 × 1500 px, 4:5 portrait)" value={value.image} onChange={(image) => onChange({ ...value, image })} />
       <Field label="Conditions" hint="One per line.">
         <Textarea rows={6} value={value.conditions.join("\n")} onChange={(e) => onChange({ ...value, conditions: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean) })} />
       </Field>

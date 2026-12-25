@@ -225,14 +225,15 @@ export function ProductQuickViewModal({
               {scrollableGallery.map((image, index) => (
                 <figure
                   key={`${image}-${index}`}
-                  className="relative aspect-[3/4] max-h-[380px] w-full shrink-0 snap-center overflow-hidden bg-[#f2f2f2] sm:max-h-[440px] lg:aspect-auto lg:h-full lg:max-h-none"
+                  className="relative aspect-[3/4] max-h-[380px] w-full shrink-0 snap-center overflow-hidden bg-white sm:max-h-[440px] lg:aspect-auto lg:h-full lg:max-h-none"
                 >
                   <Image
                     src={image}
                     alt={`${product.title} view ${index + 1}`}
                     fill
                     priority={index === 0}
-                    sizes="(max-width: 1024px) 94vw, 320px"
+                    sizes="(max-width: 1024px) 94vw, 640px"
+                    quality={90}
                     className="object-cover object-center"
                   />
                 </figure>

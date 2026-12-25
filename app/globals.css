@@ -584,14 +584,11 @@
 }
 
 .navbar-shell {
-  transition:
-    background-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 220ms ease-out,
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
+  translate: 0 0;
+  transition-property: background-color, color, opacity, translate;
+  transition-duration: 280ms, 280ms, 220ms, 700ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), ease-out, cubic-bezier(0.7, 0, 0.2, 1);
+  will-change: transform, translate;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -622,29 +619,22 @@
   left: 0;
   width: 100%;
   z-index: 9999;
+  border: 0;
+  box-shadow: none;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
 }
 
 /* Hidden while scrolling down; slides back on scroll-up or when scrolling
    pauses. Uses `translate` so it doesn't fight the inline `transform` offset. */
-.navbar-shell {
-  translate: 0 0;
-  transition-property: background-color, color, border-color, box-shadow, opacity, transform, translate;
-}
 .navbar-shell.is-scroll-hidden {
   translate: 0 calc(-100% - var(--announcement-height));
-}
-.navbar-shell:not(.is-scroll-hidden),
-.navbar-shell.is-scroll-hidden {
-  transition-duration: 280ms, 280ms, 280ms, 280ms, 220ms, 220ms, 700ms;
-  transition-timing-function: ease, ease, ease, ease, ease, ease, cubic-bezier(0.7, 0, 0.2, 1);
 }
 
 .navbar-shell.is-scrolled {
   background-color: #ffffff;
   color: #000000;
-  border-color: transparent;
+  border: 0;
   box-shadow: none;
 }
 
@@ -840,8 +830,6 @@
    never jolts or flickers when it starts or ends. */
 [data-card-zoom] img {
   will-change: opacity, scale;
-  backface-visibility: hidden;
-  transform: translateZ(0);
 }
 /* Fade-through: the leaving photo fades out first (0.45s); the next one waits
    for that, then fades in (0.6s). The two photos are never visible together. */
@@ -864,8 +852,6 @@
     opacity 0.6s cubic-bezier(0, 0, 0.2, 1) 0.45s,
     scale 1.8s cubic-bezier(0.25, 0.1, 0.25, 1);
   will-change: opacity, scale;
-  backface-visibility: hidden;
-  transform: translateZ(0);
 }
 /* Fade-through, as on the main cards: one photo fully out, then the other in. */
 .hover-swap-img--second {

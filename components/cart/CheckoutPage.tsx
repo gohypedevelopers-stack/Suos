@@ -429,9 +429,11 @@ function CheckoutRightSummary({ subtotal, shippingCost, pricing }: CheckoutRight
                   <p className="truncate text-[12px] font-normal uppercase tracking-[0.04em] text-black">
                     {item.title}
                   </p>
-                  <p className="text-[11px] uppercase tracking-[0.04em] text-black/55">
-                    Size: {item.size}
-                  </p>
+                  {item.size ? (
+                    <p className="text-[11px] uppercase tracking-[0.04em] text-black/55">
+                      Size: {item.size}
+                    </p>
+                  ) : null}
                 </div>
                 <p className="text-[13px] font-normal text-black">
                   {formatPrice(parseAmount(item.price) * item.quantity)}

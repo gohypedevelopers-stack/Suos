@@ -92,32 +92,23 @@ export function DenimEditorialSection({
 }: {
   banners?: HomeEditorialBanner[]
 }) {
-  const banner0 = banners?.find((b) => b.position === 0) || banners?.[0]
-  const banner1 = banners?.find((b) => b.position === 1) || banners?.[1]
-  const banner2 = banners?.find((b) => b.position === 2) || banners?.[2]
+  const banner0 = banners?.find((b) => b.position === 0)
+  const banner1 = banners?.find((b) => b.position === 1)
+  const banner2 = banners?.find((b) => b.position === 2)
 
-  const p0Src = banner0?.desktopImageUrl || "/images/products/product6.png"
-  const p0Alt = banner0?.title || "Model sitting in a denim set on a chair"
-  const p0Link = banner0?.ctaLink
+  if (!banner0 && !banner1 && !banner2) return null
 
-  const p1Src = banner1?.desktopImageUrl || "/images/products/product7.png"
-  const p1Alt = banner1?.title || "Model sitting in denim beside greenery"
-  const p1Link = banner1?.ctaLink
+  const topCount = Number(Boolean(banner0)) + Number(Boolean(banner1))
 
-  const p2Src = banner2?.desktopImageUrl || "/images/products/product8.png"
-  const bottomFocus = bannerFocusProps(banner2?.desktopFocus, banner2?.mobileFocus)
-  const p2MobileSrc = banner2?.mobileImageUrl
-  const p2Alt = banner2?.title || "Model reclining in a denim look across stacked screens"
-  const p2Link = banner2?.ctaLink
-
-  const bottomPanel = (
+  const bottomFocus = banner2 ? bannerFocusProps(banner2.desktopFocus, banner2.mobileFocus) : {}
+  const bottomPanel = banner2 ? (
     <div data-reveal="up" className="relative overflow-hidden bg-[#f3f0ea] aspect-[17/9] md:aspect-[20/9]">
-      {p2MobileSrc ? (
+      {banner2.mobileImageUrl ? (
         <>
           <div className="relative block sm:hidden w-full h-full">
             <BannerMedia
-              src={p2MobileSrc}
-              alt={p2Alt}
+              src={banner2.mobileImageUrl}
+              alt={banner2.title || "Model reclining in a denim look across stacked screens"}
               fill
               sizes="(max-width: 639px) 100vw, 1px"
               className={cn("object-cover object-[center_44%]", bottomFocus.className)}
@@ -126,8 +117,8 @@ export function DenimEditorialSection({
           </div>
           <div className="relative hidden sm:block w-full h-full">
             <BannerMedia
-              src={p2Src}
-              alt={p2Alt}
+              src={banner2.desktopImageUrl}
+              alt={banner2.title || "Model reclining in a denim look across stacked screens"}
               fill
               sizes="(min-width: 640px) 100vw, 1px"
               className={cn("object-cover object-[center_44%]", bottomFocus.className)}
@@ -137,51 +128,64 @@ export function DenimEditorialSection({
         </>
       ) : (
         <BannerMedia
-          src={p2Src}
-          alt={p2Alt}
+          src={banner2.desktopImageUrl}
+          alt={banner2.title || "Model reclining in a denim look across stacked screens"}
           fill
           sizes="100vw"
           className={cn("object-cover object-[center_44%]", bottomFocus.className)}
-              style={bottomFocus.style}
+          style={bottomFocus.style}
         />
       )}
     </div>
-  )
+  ) : null
 
   return (
     <section className="w-full bg-white text-black">
       <h2 className="sr-only">Denim editorial</h2>
 
-      <div className="reveal-stagger grid grid-cols-1 gap-0 bg-white md:grid-cols-2">
-        <DenimPanel
-          src={p0Src}
-          mobileSrc={banner0?.mobileImageUrl}
-          alt={p0Alt}
-          href={p0Link}
-          className="aspect-square w-full"
-          imageClassName="object-[center_22%]"
-          focus={bannerFocusProps(banner0?.desktopFocus, banner0?.mobileFocus)}
-          showHeart
-        />
-        <DenimPanel
-          src={p1Src}
-          mobileSrc={banner1?.mobileImageUrl}
-          alt={p1Alt}
-          href={p1Link}
-          className="aspect-square w-full"
-          imageClassName="object-[center_32%]"
-          focus={bannerFocusProps(banner1?.desktopFocus, banner1?.mobileFocus)}
-          showHeart
-        />
-      </div>
+      {topCount > 0 ? (
+        <div
+          className={cn(
+            "reveal-stagger grid grid-cols-1 gap-0 bg-white",
+            topCount === 2 ? "md:grid-cols-2" : "md:grid-cols-1",
+          )}
+        >
+          {banner0 ? (
+            <DenimPanel
+              src={banner0.desktopImageUrl}
+              mobileSrc={banner0.mobileImageUrl}
+              alt={banner0.title || "Model sitting in a denim set on a chair"}
+              href={banner0.ctaLink}
+              className="aspect-square w-full"
+              imageClassName="object-[center_22%]"
+              focus={bannerFocusProps(banner0.desktopFocus, banner0.mobileFocus)}
+              showHeart
+            />
+          ) : null}
+          {banner1 ? (
+            <DenimPanel
+              src={banner1.desktopImageUrl}
+              mobileSrc={banner1.mobileImageUrl}
+              alt={banner1.title || "Model sitting in denim beside greenery"}
+              href={banner1.ctaLink}
+              className="aspect-square w-full"
+              imageClassName="object-[center_32%]"
+              focus={bannerFocusProps(banner1.desktopFocus, banner1.mobileFocus)}
+              showHeart
+            />
+          ) : null}
+        </div>
+      ) : null}
 
-      {p2Link ? (
-        <Link href={p2Link} className="block group">
-          {bottomPanel}
-        </Link>
-      ) : (
-        bottomPanel
-      )}
+      {bottomPanel ? (
+        banner2?.ctaLink ? (
+          <Link href={banner2.ctaLink} className="block group">
+            {bottomPanel}
+          </Link>
+        ) : (
+          bottomPanel
+        )
+      ) : null}
     </section>
   )
 }

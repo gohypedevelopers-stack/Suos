@@ -31,7 +31,7 @@ export function HoverSwapImage({
 
   return (
     <>
-      <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={cn("hover-swap-img object-cover", second && "hover-swap-img--first", className)} />
+      <Image src={src} alt={alt} fill sizes={sizes} quality={90} priority={priority} className={cn("hover-swap-img object-cover", second && "hover-swap-img--first", className)} />
       {second ? (
         <Image
           src={second}
@@ -39,6 +39,7 @@ export function HoverSwapImage({
           aria-hidden="true"
           fill
           sizes={sizes}
+          quality={90}
           className={cn("hover-swap-img hover-swap-img--second object-cover", className)}
         />
       ) : null}

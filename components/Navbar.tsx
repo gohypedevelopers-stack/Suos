@@ -40,7 +40,8 @@ type ActiveMenu = MegaMenuKey | "wishlist"
 type PrimaryNavItem = {
   key: NavKey
   label: string
-  href: string
+  /** Omitted for dropdown-only items (e.g. Collections) that don't navigate. */
+  href?: string
   /** Items without a mega menu (Bestsellers) render as a plain link. */
   hasMenu: boolean
 }
@@ -139,19 +140,60 @@ function NavLink({
   ariaHaspopup,
   ariaExpanded,
 }: {
-  href: string
+  href?: string
   children: ReactNode
   active?: boolean
   selected?: boolean
   mobile?: boolean
-  onMouseEnter?: MouseEventHandler<HTMLAnchorElement>
-  onMouseLeave?: MouseEventHandler<HTMLAnchorElement>
-  onFocus?: FocusEventHandler<HTMLAnchorElement>
-  onBlur?: FocusEventHandler<HTMLAnchorElement>
-  onClick?: MouseEventHandler<HTMLAnchorElement>
+  onMouseEnter?: MouseEventHandler<HTMLElement>
+  onMouseLeave?: MouseEventHandler<HTMLElement>
+  onFocus?: FocusEventHandler<HTMLElement>
+  onBlur?: FocusEventHandler<HTMLElement>
+  onClick?: MouseEventHandler<HTMLElement>
   ariaHaspopup?: "menu"
   ariaExpanded?: boolean
 }) {
+  const sharedClassName = cn(
+    "group/link inline-flex flex-col items-start whitespace-nowrap pb-0.5 font-[400] uppercase text-current transition-[color,opacity] duration-300 ease-out",
+    mobile
+      ? "flex-none text-[12px] tracking-normal"
+      : "text-body tracking-normal",
+    active ? "opacity-100" : "hover:opacity-60"
+  )
+
+  const content = (
+    <>
+      <span className="leading-[1.2]">{children}</span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "mt-[1px] h-px w-full origin-left bg-current transition-transform duration-200",
+          active
+            ? "scale-x-100"
+            : "scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100"
+        )}
+      />
+    </>
+  )
+
+  if (!href) {
+    return (
+      <button
+        type="button"
+        aria-haspopup={ariaHaspopup}
+        aria-expanded={ariaExpanded}
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        onClick={onClick}
+        className={cn(sharedClassName, "cursor-pointer bg-transparent p-0 pb-0.5")}
+      >
+        {content}
+      </button>
+    )
+  }
+
   return (
     <Link
       href={href}
@@ -163,24 +205,9 @@ function NavLink({
       onFocus={onFocus}
       onBlur={onBlur}
       onClick={onClick}
-      className={cn(
-        "group/link inline-flex flex-col items-start whitespace-nowrap pb-0.5 font-[400] uppercase text-current transition-[color,opacity] duration-300 ease-out",
-        mobile
-          ? "flex-none text-[12px] tracking-normal"
-          : "text-body tracking-normal",
-        active ? "opacity-100" : "hover:opacity-60"
-      )}
+      className={sharedClassName}
     >
-      <span className="leading-[1.2]">{children}</span>
-      <span
-        aria-hidden="true"
-        className={cn(
-          "mt-[1px] h-px w-full origin-left bg-current transition-transform duration-200",
-          active
-            ? "scale-x-100"
-            : "scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100"
-        )}
-      />
+      {content}
     </Link>
   )
 }
@@ -356,7 +383,7 @@ export function Navbar({
   const pathname = usePathname()
   const { navigation } = useSiteContent()
   const primaryNav: PrimaryNavItem[] = [
-    { key: "collections", label: navigation.collectionsLabel || "Collections", href: "/collections", hasMenu: true },
+    { key: "collections", label: navigation.collectionsLabel || "Collections", hasMenu: true },
     { key: "men", label: "Men", href: "/shop", hasMenu: true },
     { key: "bestsellers", label: "Bestsellers", href: navigation.bestsellersHref || "/shop?filter=bestsellers", hasMenu: false },
   ]
@@ -510,8 +537,8 @@ export function Navbar({
 
       const announcementHeight = announcementHeightRef.current
       const scrollY = Math.max(0, window.scrollY)
-      const navbarScrollOffset = Math.min(announcementHeight, scrollY)
-      const nextIsScrolled = navbarScrollOffset >= announcementHeight
+      const navbarScrollOffset = Math.min(announcementHeight, Math.round(scrollY))
+      const nextIsScrolled = scrollY >= announcementHeight
       const navbarTranslateY = -navbarScrollOffset
 
 
@@ -578,16 +605,16 @@ export function Navbar({
       onMouseEnter={cancelMenuClose}
       onMouseLeave={scheduleMenuClose}
       className={cn(
-        "main-navbar navbar-shell border-b",
+        "main-navbar navbar-shell border-0 shadow-none",
         "h-[52px] lg:h-[72px]",
         isInteractiveSurface
-          ? "!bg-white text-black border-transparent shadow-none"
+          ? "!bg-white text-black"
           : isLightSurface
-            ? "!bg-white text-black border-transparent shadow-none"
-            : "!bg-transparent text-white border-transparent shadow-none",
+            ? "!bg-white text-black"
+            : "!bg-transparent text-white",
         isScrolled && "is-scrolled",
         isPhoneOverlay &&
-          "max-md:!border-transparent max-md:!bg-transparent max-md:!text-black max-md:!shadow-none",
+          "max-md:!bg-transparent max-md:!text-black max-md:!shadow-none",
         className
       )}
     >
@@ -630,6 +657,10 @@ export function Navbar({
                   }
                 }}
                 onClick={() => {
+                  if (!item.href && menuKey) {
+                    openMenu(menuKey)
+                    return
+                  }
                   setSelectedNav(item.key)
                   setActiveMenu(null)
                 }}
@@ -966,19 +997,38 @@ export function Navbar({
                   return (
                     <div key={item.key}>
                       <div className="flex items-center justify-between gap-2">
-                        <Link
-                          href={item.href}
-                          onClick={() => {
-                            setSelectedNav(item.key)
-                            setMobileMenuOpen(false)
-                          }}
-                          className={cn(
-                            "flex-1 py-2.5 text-[17px] font-normal uppercase leading-[1.2] tracking-normal transition-colors hover:text-white/70",
-                            selectedNav === item.key ? "text-white" : "text-white/80"
-                          )}
-                        >
-                          {item.label}
-                        </Link>
+                        {item.href ? (
+                          <Link
+                            href={item.href}
+                            onClick={() => {
+                              setSelectedNav(item.key)
+                              setMobileMenuOpen(false)
+                            }}
+                            className={cn(
+                              "flex-1 py-2.5 text-[17px] font-normal uppercase leading-[1.2] tracking-normal transition-colors hover:text-white/70",
+                              selectedNav === item.key ? "text-white" : "text-white/80"
+                            )}
+                          >
+                            {item.label}
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (menuKey) {
+                                setMobileExpanded((current) =>
+                                  current === menuKey ? null : menuKey
+                                )
+                              }
+                            }}
+                            className={cn(
+                              "flex-1 cursor-pointer bg-transparent py-2.5 text-left text-[17px] font-normal uppercase leading-[1.2] tracking-normal transition-colors hover:text-white/70",
+                              expanded ? "text-white" : "text-white/80"
+                            )}
+                          >
+                            {item.label}
+                          </button>
+                        )}
                         {groups ? (
                           <button
                             type="button"
