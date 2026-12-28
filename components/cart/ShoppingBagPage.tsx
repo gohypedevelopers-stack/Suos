@@ -6,7 +6,7 @@ import { Minus, Plus, ChevronDown, CheckCircle2, LoaderCircle, ShoppingBag, Tag 
 import { useState } from "react"
 
 import { useCart, type CartItem } from "@/lib/cart-context"
-import { trendingProducts } from "@/components/product/productData"
+import type { ProductCard } from "@/components/home/TrendingSection"
 import { usePageContent } from "@/lib/site-content-context"
 import { describeCode, useOrderDiscount, type OrderDiscount } from "@/lib/use-order-discount"
 
@@ -485,10 +485,9 @@ function EmptyBagState() {
 /* ─────────────────────────────────────────────
    "Before You Go" Recommendations Grid
 ───────────────────────────────────────────── */
-function BeforeYouGoSection() {
+function BeforeYouGoSection({ recommendations }: { recommendations: ProductCard[] }) {
   const page = usePageContent("cartPage")
-  const recommendations = trendingProducts.slice(0, 4)
-  if (!page.show("recommendations")) return null
+  if (!page.show("recommendations") || recommendations.length === 0) return null
 
   return (
     <section className="mt-20 border-t border-black/15 pt-12">
@@ -532,10 +531,10 @@ function BeforeYouGoSection() {
             </div>
             <div className="mt-3 space-y-1">
               <h3 className="truncate text-[12px] font-normal uppercase tracking-[0.04em] text-black group-hover:opacity-70 sm:text-[13px]">
-                {prod.title || "SIGNATURE ATELIER PIECE"}
+                {prod.title}
               </h3>
               <p className="text-[12px] font-normal tracking-[0.02em] text-black sm:text-[13px]">
-                {prod.price && prod.price !== "N/A" ? formatPrice(prod.price) : "₹4,990"}
+                {prod.price && prod.price !== "N/A" ? formatPrice(prod.price) : "—"}
               </p>
             </div>
           </Link>
@@ -548,7 +547,7 @@ function BeforeYouGoSection() {
 /* ─────────────────────────────────────────────
    Main Shopping Bag Page
 ───────────────────────────────────────────── */
-export function ShoppingBagPage() {
+export function ShoppingBagPage({ recommendations }: { recommendations: ProductCard[] }) {
   const page = usePageContent("cartPage")
   const { cart, totalItems } = useCart()
 
@@ -565,7 +564,7 @@ export function ShoppingBagPage() {
         {cart.length === 0 ? (
           <div>
             <EmptyBagState />
-            <BeforeYouGoSection />
+            <BeforeYouGoSection recommendations={recommendations} />
           </div>
         ) : (
           <div>
@@ -618,7 +617,7 @@ export function ShoppingBagPage() {
             </div>
 
             {/* "Before You Go" Recommendations */}
-            <BeforeYouGoSection />
+            <BeforeYouGoSection recommendations={recommendations} />
           </div>
         )}
       </div>

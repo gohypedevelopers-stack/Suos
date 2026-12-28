@@ -887,6 +887,53 @@ function ShopGridImagesEditor({ value, products, onChange }: {
   )
 }
 
+function CartRecommendationsEditor({ value, products, onChange }: {
+  value: StoredPageContent
+  products: GridProduct[]
+  onChange: (value: StoredPageContent) => void
+}) {
+  const [query, setQuery] = useState("")
+  const ids = value.recommendationProductIds ?? []
+  const setIds = (recommendationProductIds: string[]) => onChange({ ...value, recommendationProductIds })
+  const available = products.filter((product) => !ids.includes(product.id) && product.title.toLowerCase().includes(query.toLowerCase()))
+
+  return (
+    <section className="space-y-4 rounded-lg border border-black/10 p-4">
+      <h3 className="text-sm font-semibold">Before You Go products</h3>
+      <p className="text-xs text-black/55">Select up to four products for the cart page, in display order. Publish changes to apply. An empty selection hides the section. Unpublished or deleted products are skipped.</p>
+      {ids.map((id, index) => {
+        const product = products.find((entry) => entry.id === id)
+        return (
+          <div key={id} className="flex items-center gap-3 rounded-md border border-black/10 p-3">
+            {product?.image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={product.image} alt={product.title} className="h-16 w-12 rounded object-cover" />
+            ) : null}
+            <span className="min-w-0 flex-1 text-sm">{index + 1}. {product?.title ?? "Unavailable product — remove or replace"}</span>
+            <ListControls index={index} count={ids.length} onMove={(from, to) => setIds(move(ids, from, to))} onRemove={(position) => setIds(ids.filter((_, i) => i !== position))} />
+          </div>
+        )
+      })}
+      <Field label="Search published products" hint={`${ids.length} of 4 products selected. Only published products can be added.`}>
+        <Input aria-label="Search published products" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by product name" />
+      </Field>
+      <div className="max-h-64 space-y-2 overflow-y-auto">
+        {available.map((product) => (
+          <div key={product.id} className="flex items-center gap-3 rounded-md border border-black/10 p-2">
+            {product.image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={product.image} alt={product.title} className="h-12 w-9 rounded object-cover" />
+            ) : null}
+            <span className="min-w-0 flex-1 text-sm">{product.title}</span>
+            <Button type="button" variant="outline" size="sm" disabled={ids.length >= 4} aria-label={`Add ${product.title}`} onClick={() => setIds([...ids, product.id])}>Add</Button>
+          </div>
+        ))}
+        {!available.length ? <p className="text-xs text-black/55">No matching products available to add.</p> : null}
+      </div>
+    </section>
+  )
+}
+
 export function ContentManager({ initial, products }: { initial: SiteContentAdminView; products: GridProduct[] }) {
   const router = useRouter()
   const [content, setContent] = useState<SiteContent>(initial.content)
@@ -939,6 +986,7 @@ export function ContentManager({ initial, products }: { initial: SiteContentAdmi
       const pageKey = key as PageKey
       return <>
         {pageKey === "shopPage" ? <ShopGridImagesEditor value={content.shopPage} products={products} onChange={(v) => update("shopPage", v)} /> : null}
+        {pageKey === "cartPage" ? <CartRecommendationsEditor value={content.cartPage} products={products} onChange={(v) => update("cartPage", v)} /> : null}
         <PageSectionsEditor pageKey={pageKey} value={content[pageKey]} onChange={(v) => update(pageKey, v)} />
       </>
     }

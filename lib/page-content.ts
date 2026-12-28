@@ -285,11 +285,14 @@ export const PAGE_KEYS = Object.keys(PAGE_DEFS) as PageKey[]
 
 /** What's stored: only edited values; everything else uses the defaults above. */
 export type StoredPageContent = {
+  recommendationProductIds?: string[]
   gridImages?: { mode: "automatic" | "manual" | "hidden"; items: { productId: string; src: string }[] }
   sections: Record<string, { visible?: boolean; fields?: Record<string, string> }>
 }
 
 export const storedPageContentSchema = z.object({
+  recommendationProductIds: z.array(z.string().trim().min(1).max(200)).max(4)
+    .refine((ids) => new Set(ids).size === ids.length, "Choose each product only once.").optional(),
   gridImages: z.object({
     mode: z.enum(["automatic", "manual", "hidden"]),
     items: z.array(z.object({

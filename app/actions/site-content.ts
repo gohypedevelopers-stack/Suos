@@ -18,6 +18,7 @@ const STOREFRONT_PATHS = [
   "/size-guide",
   "/collections",
   "/shop",
+  "/cart",
   "/products/[slug]",
   "/dashboard/content",
 ]
