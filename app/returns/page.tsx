@@ -20,14 +20,14 @@ export default async function ReturnsPage() {
   return (
     <main className="min-h-[calc(100svh-var(--header-stack-height))] bg-white text-black">
       <div className="grid min-h-[calc(100svh-var(--header-stack-height))] lg:grid-cols-2">
-        <section className="relative hidden min-h-full overflow-hidden bg-[#091019] lg:block">
+        <section className="relative hidden min-h-full overflow-hidden bg-[#b5aa9c] lg:block">
           <Image
             src={returnsPage.image}
-            alt="SUOS denim editorial"
+            alt="Model wearing a denim jacket from the SUOS collection"
             fill
             priority
             sizes="50vw"
-            className="object-cover object-top"
+            className="object-cover object-center"
           />
         </section>
 

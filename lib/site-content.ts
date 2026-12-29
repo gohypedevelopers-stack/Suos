@@ -448,7 +448,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   },
   returnsPage: {
     title: "Place a refund/ exchange request",
-    image: "/images/products/product1.png",
+    image: "/images/hero-left.png",
     conditions: [
       "No Returns/ Only Exchanges are acceptable for products purchased on sale",
       "Sizes in exchange are subject to availability. The difference in amount (if any) will be sent back as a redeemable gift card.",
