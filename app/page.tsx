@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   title: "Stylish & Trendy Jeans for Men, Made in India | SUOS",
   description:
     "SUOS makes stylish jeans for men in India. Shop straight, bootcut, cargo and regular fits in 28 fresh washes, sizes 28 to 36, with easy exchanges.",
+  alternates: { canonical: "/" },
 }
 
 export default async function Home() {

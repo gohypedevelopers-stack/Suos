@@ -58,6 +58,12 @@ export type AdminCollectionEditor = {
     shopBlock: CollectionPageContent["shopBlock"]
     editorialImages: AdminCollectionPageImage[]
     banner: AdminCollectionPageImage | null
+    seoTitle: string
+    seoDescription: string
+    introText: string
+    seoText: string
+    faqs: CollectionPageContent["faqs"]
+    showInCollections: boolean
   }
   products: AdminCollectionProduct[]
 }
@@ -210,6 +216,12 @@ export async function getCollectionForAdmin(
         shopBlock: content.shopBlock,
         editorialImages: content.editorialImages.map(withUrl),
         banner: content.banner ? withUrl(content.banner) : null,
+        seoTitle: content.seoTitle,
+        seoDescription: content.seoDescription,
+        introText: content.introText,
+        seoText: content.seoText,
+        faqs: content.faqs,
+        showInCollections: content.showInCollections,
       }
     })(),
     products: collection.products.map(({ product }) => toCollectionProduct(product)),
@@ -315,6 +327,12 @@ export async function getPublishedCollectionBySlug(slug: string) {
       return {
         editorialImages: content.editorialImages.map(toImage).filter((image) => image.src),
         banner: content.banner ? toImage(content.banner) : null,
+        seoTitle: content.seoTitle,
+        seoDescription: content.seoDescription,
+        introText: content.introText,
+        seoText: content.seoText,
+        faqs: content.faqs,
+        showInCollections: content.showInCollections,
       }
     })(),
   }

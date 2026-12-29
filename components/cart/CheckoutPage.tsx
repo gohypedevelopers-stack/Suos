@@ -612,7 +612,7 @@ export function CheckoutPage() {
 
   // Form State
   const [email, setEmail] = useState("")
-  const [newsletter, setNewsletter] = useState(true)
+  const [newsletter, setNewsletter] = useState(false)
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
   const [address, setAddress] = useState("")
@@ -1008,7 +1008,7 @@ export function CheckoutPage() {
                       className="mt-0.5 size-4 accent-black"
                     />
                     <span className="text-[12px] leading-[1.5] text-black/60">
-                      {page.text("contact", "newsletter")}
+                      {page.text("contact", "newsletter")}{" "}
                       via email or other channels. See{" "}
                       <Link href="/privacy" className="underline hover:text-black">
                         Privacy Policy

@@ -18,6 +18,7 @@ import { fetchOverviewDataAction } from "@/app/actions/overview"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { formatOrderNumber } from "@/lib/utils"
 import type { OverviewData } from "@/lib/server/dal/overview"
 
 function formatRange(range: DateRange | undefined) {
@@ -423,7 +424,7 @@ export function AdminOverview({ initialData }: AdminOverviewProps) {
                   href={`/dashboard/orders/${order.id}`}
                   className="flex w-full items-center justify-between gap-3 py-3 text-left text-xs transition hover:bg-black/[0.02]"
                 >
-                  <span className="font-medium text-[#0c3152]">#SUOS-{order.number}</span>
+                  <span className="font-medium text-[#0c3152]">{formatOrderNumber(order.number)}</span>
                   <span className="text-black/55">{order.statusLabel}</span>
                   <span className="font-medium">{formatCurrency(order.total, order.currency)}</span>
                 </Link>

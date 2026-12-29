@@ -74,9 +74,9 @@ function cardToProductDetail(card: ProductCard): ProductDetail {
     editLabel: card.category?.name?.toUpperCase() || "SUOS",
     title: card.title,
     breadcrumb: [
-      { label: "Homepage", href: "/" },
-      { label: "Collections", href: "/shop" },
-      { label: card.title },
+      { label: "Home", href: "/" },
+      { label: "Jeans for Men", href: "/shop" },
+      { label: card.lineName || card.title },
     ],
     originalPrice: card.compareAtPrice || null,
     price: card.price || "N/A",
@@ -98,7 +98,7 @@ function cardToProductDetail(card: ProductCard): ProductDetail {
       name: card.filterColors?.[idx] || card.colorName || "Not specified",
       value: swatch,
     })),
-    sizes: card.sizes?.length ? card.sizes : ["28", "32", "36", "42"],
+    sizes: card.sizes?.length ? card.sizes : ["28", "30", "32", "34", "36"],
     gallery: galleryImages,
     deliveryPerks: [
       { label: "Fast delivery", detail: "2-4 days", icon: "truck" },

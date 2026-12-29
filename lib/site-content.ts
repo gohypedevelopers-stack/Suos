@@ -229,19 +229,13 @@ export const DEFAULT_FOOTER_COLUMNS: FooterColumn[] = [
   {
     title: "Shop Jeans",
     links: [
-      { label: "All Jeans for Men", href: "/collections/jeans-for-men" },
-      { label: "Straight Fit Jeans", href: "/collections/straight-fit-jeans-men" },
-      { label: "Bootcut Jeans", href: "/collections/bootcut-jeans-men" },
-      { label: "Regular Fit Jeans", href: "/collections/regular-fit-jeans-men" },
-      { label: "Cargo Jeans", href: "/collections/cargo-jeans-men" },
-      { label: "Relaxed Fit Jeans", href: "/collections/relaxed-fit-jeans-men" },
-      { label: "Slim Fit Jeans", href: "/collections/slim-fit-jeans-men" },
-      { label: "Black Jeans", href: "/collections/black-jeans-men" },
-      { label: "Blue Jeans", href: "/collections/blue-jeans-men" },
-      { label: "Grey Jeans", href: "/collections/grey-jeans-men" },
-      { label: "Light Blue Jeans", href: "/collections/light-blue-jeans-men" },
-      { label: "Dark Blue Jeans", href: "/collections/dark-blue-jeans-men" },
-      { label: "Olive Jeans", href: "/collections/olive-jeans-men" },
+      { label: "All Jeans for Men", href: "/shop" },
+      { label: "Straight Fit Jeans", href: "/shop?category=straight-fit-jeans" },
+      { label: "Bootcut Jeans", href: "/shop?category=bootcut-jeans" },
+      { label: "Regular Fit Jeans", href: "/shop?category=regular-fit-jeans" },
+      { label: "Originals", href: "/collections/originals" },
+      { label: "Freedom", href: "/collections/freedom" },
+      { label: "Timeless", href: "/collections/timeless" },
     ],
   },
   {
@@ -287,13 +281,12 @@ const list = (...items: string[]): PolicyBlock => ({ type: "list", items })
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   ...(Object.fromEntries(PAGE_KEYS.map((key) => [key, EMPTY_PAGE_CONTENT])) as Record<PageKey, StoredPageContent>),
   announcements: {
-    left: "International Shipping Available",
+    left: "Free Shipping Across India",
     center: "Free Shipping on All Orders | 10% Off with Code LAUNCH10",
     right: "Easy 7-Day Returns & Exchanges",
     mobile: [
       "Free Shipping on All Orders",
       "10% Off with Code LAUNCH10",
-      "International Shipping Available",
       "Easy 7-Day Returns & Exchanges",
     ],
   },
@@ -389,7 +382,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     titleLines: ["Let’s", "connect."],
     description:
       "Our client services team is available to assist you with orders, styling advice, and any questions about the collection.",
-    phone: "+ 91 1800 123 4567",
+    phone: "+91-7268-018889",
     phoneHours: "Mon - Fri, 9 AM - 9 PM IST",
     email: "info@suos.in",
     emailResponse: "Response within 24 hours",
@@ -421,7 +414,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   footer: {
     contactGroups: [
       { heading: "For customer care", lines: [{ type: "email", label: "", value: "info@suos.in" }] },
-      { heading: "For online orders", lines: [{ type: "phone", label: "", value: "+91 000000000" }] },
+      { heading: "For online orders", lines: [{ type: "phone", label: "", value: "+91-7268-018889" }] },
       { heading: "Timings", lines: [{ type: "text", label: "", value: "Mon-Sat : 9AM - 8PM" }] },
     ],
     columns: DEFAULT_FOOTER_COLUMNS,
@@ -464,7 +457,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     ],
   },
   sizeGuide: {
-    title: "Men's Size Chart and Fit Guide",
+    title: "Men's Jeans Size Chart and Fit Guide",
     subtitle: "",
     note: "These are garment measurements, not body measurements. For the best fit, compare them with a similar pair of jeans you already own. Measurements may vary by up to 0.5 inch (1.3 cm) due to the manufacturing process.",
   },

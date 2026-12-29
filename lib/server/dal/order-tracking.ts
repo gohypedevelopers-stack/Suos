@@ -1,6 +1,7 @@
 import "server-only"
 
 import { getPrisma } from "@/lib/server/db"
+import { formatOrderNumber } from "@/lib/utils"
 import type { TrackOrderLookup } from "@/lib/validations/contact"
 
 export type TrackedOrder = {
@@ -40,12 +41,24 @@ const STATUS_COPY: Record<TrackedOrder["status"], { label: string; detail: strin
  * Public, unauthenticated lookup. The email (and optional PIN code) act as
  * the shared secret, so nothing is returned unless both match.
  */
-export async function findOrderForTracking(lookup: TrackOrderLookup): Promise<TrackedOrder | null> {
-  const number = Number.parseInt(lookup.order, 10)
+export async function findOrderForTracking(
+  lookup: TrackOrderLookup,
+  viewerUserId?: string | null,
+): Promise<TrackedOrder | null> {
+  const normalized = lookup.order.replace(/^#/, "").replace(/^suos-/i, "").trim()
+  const number = Number.parseInt(normalized, 10)
   if (!Number.isFinite(number) || number <= 0) return null
 
   const order = await getPrisma().order.findFirst({
-    where: { number, email: lookup.email },
+    where: viewerUserId
+      ? {
+          number,
+          OR: [
+            { email: { equals: lookup.email, mode: "insensitive" } },
+            { userId: viewerUserId },
+          ],
+        }
+      : { number, email: { equals: lookup.email, mode: "insensitive" } },
     select: {
       number: true,
       status: true,
@@ -73,7 +86,7 @@ export async function findOrderForTracking(lookup: TrackOrderLookup): Promise<Tr
   const copy = STATUS_COPY[order.status]
 
   return {
-    reference: `SUOS-${String(order.number).padStart(5, "0")}`,
+    reference: formatOrderNumber(order.number),
     status: order.status,
     statusLabel: copy.label,
     statusDetail: copy.detail,

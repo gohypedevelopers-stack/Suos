@@ -98,8 +98,8 @@ export async function getCustomerForAdmin(
 ): Promise<AdminCustomerDetail | null> {
   await requirePermission("customers.view")
   const prisma = getPrisma()
-  const customer = await prisma.user.findFirst({
-    where: { id: customerId, role: "CUSTOMER" },
+  const customer = await prisma.user.findUnique({
+    where: { id: customerId },
     select: {
       id: true,
       name: true,

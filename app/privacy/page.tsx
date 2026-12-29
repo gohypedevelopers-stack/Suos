@@ -10,6 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: privacyPolicy.metaTitle || "Privacy Policy | SUOS",
     description: privacyPolicy.metaDescription,
+    alternates: { canonical: "/privacy" },
   }
 }
 

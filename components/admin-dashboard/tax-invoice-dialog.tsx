@@ -16,6 +16,7 @@ import {
 import type { AdminOrderDetail } from "@/lib/server/dal/orders"
 import type { MonthlyGstOrder, MonthlyGstOrderItem } from "@/lib/taxes"
 import { numberToWordsINR } from "@/lib/taxes"
+import { formatIstDate, formatOrderNumber } from "@/lib/utils"
 import {
   Dialog,
   DialogContent,
@@ -84,18 +85,14 @@ function formatMoney(amount: number, currency = "INR") {
 }
 
 function formatDate(dateStr: string) {
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(dateStr))
+  return formatIstDate(dateStr)
 }
 
 export function exportInvoicesCsv(
   orders: InvoiceLikeOrder[],
   filename = "suos-tax-invoices.csv",
   defaultOrigin = "Delhi",
-  defaultGstin = "07AABCS1429B1Z1",
+  defaultGstin = "",
 ) {
   const headers = [
     "Invoice No",
@@ -158,7 +155,7 @@ export function exportInvoicesCsv(
 export function TaxInvoiceSheet({
   order,
   defaultOrigin = "Delhi",
-  defaultGstin = "07AABCS1429B1Z1",
+  defaultGstin = "",
 }: {
   order: InvoiceLikeOrder
   defaultOrigin?: string
@@ -245,8 +242,8 @@ export function TaxInvoiceSheet({
                 <span className="font-semibold">Origin State:</span> {originState} (07)
               </p>
               <p>
-                <span className="font-semibold">Email:</span> contact@suos.in &nbsp;|&nbsp;{" "}
-                <span className="font-semibold">Website:</span> www.suos.in
+                <span className="font-semibold">Email:</span> info@suos.in &nbsp;|&nbsp;{" "}
+                <span className="font-semibold">Website:</span> www.suosindia.com
               </p>
             </div>
           </div>
@@ -607,7 +604,7 @@ export function TaxInvoiceDialog({
   className = "",
   iconOnly = false,
   defaultOrigin = "Delhi",
-  defaultGstin = "07AABCS1429B1Z1",
+  defaultGstin = "",
 }: TaxInvoiceDialogProps) {
   const [open, setOpen] = useState(false)
   const invoiceNumber = `INV-SUOS-${String(order.number).padStart(5, "0")}`
@@ -702,7 +699,7 @@ export function BatchTaxInvoiceDialog({
   buttonLabel = "Download All Invoices (Batch PDF)",
   className = "",
   defaultOrigin = "Delhi",
-  defaultGstin = "07AABCS1429B1Z1",
+  defaultGstin = "",
 }: BatchTaxInvoiceDialogProps) {
   const [open, setOpen] = useState(false)
 
@@ -782,7 +779,7 @@ export function BatchTaxInvoiceDialog({
                   Invoice {idx + 1} of {orders.length}
                 </span>
                 <span className="font-mono">
-                  Order #{o.number} · INV-SUOS-{String(o.number).padStart(5, "0")}
+                  Order {formatOrderNumber(o.number)} · INV-{formatOrderNumber(o.number)}
                 </span>
               </div>
               <TaxInvoiceSheet

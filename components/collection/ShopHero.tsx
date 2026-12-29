@@ -34,7 +34,9 @@ export function ShopHero({ slides }: { slides: ShopHeroSlide[] }) {
     <section className="relative -mt-[var(--header-stack-height)] h-[62svh] min-h-[380px] w-full overflow-hidden bg-[#1a1a1a] sm:h-[38vw] sm:max-h-[551px]">
       {slides.map((slide, index) => {
         const isActive = index === active
-        const link = slide.href?.trim()
+        const rawLink = slide.href?.trim()
+        const normalizedLink = rawLink?.replace(/\/$/, "")
+        const link = normalizedLink && normalizedLink !== "/collections" && normalizedLink !== "/shop" ? rawLink : undefined
 
         return (
           <div

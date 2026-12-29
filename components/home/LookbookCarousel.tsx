@@ -71,7 +71,7 @@ export function LookbookCarousel() {
 
   return (
     <section className="w-full bg-white py-10 text-black">
-      <h2 className="sr-only">Lookbook</h2>
+      <p className="sr-only">Lookbook</p>
       <div
         ref={viewportRef}
         role="region"

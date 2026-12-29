@@ -12,6 +12,7 @@ import {
 import { channelLabel } from "@/lib/analytics/channels"
 import { assertAdmin } from "@/lib/server/dal/auth"
 import { getPrisma } from "@/lib/server/db"
+import { LOW_STOCK_THRESHOLD } from "@/lib/utils"
 
 export type OverviewDateRangeInput = {
   preset?: string
@@ -220,8 +221,8 @@ export async function getAdminOverviewData(
   const [
     currentOrders,
     prevOrders,
-    currentSessionsCount,
-    prevSessionsCount,
+    currentSessions,
+    prevSessions,
     ordersToFulfil,
     paymentsToCapture,
     recentOrdersDb,
@@ -263,12 +264,14 @@ export async function getAdminOverviewData(
       },
     }),
     // Storefront visitor sessions current (first-party analytics beacon)
-    prisma.analyticsSession.count({
+    prisma.analyticsSession.findMany({
       where: { startedAt: { gte: currentStart, lte: currentEnd } },
+      select: { startedAt: true },
     }),
     // Storefront visitor sessions previous
-    prisma.analyticsSession.count({
+    prisma.analyticsSession.findMany({
       where: { startedAt: { gte: prevStart, lte: prevEnd } },
+      select: { startedAt: true },
     }),
     // Orders to fulfil (CONFIRMED)
     prisma.order.count({
@@ -322,9 +325,9 @@ export async function getAdminOverviewData(
         createdAt: { gte: prevStart, lte: prevEnd },
       },
     }),
-    // Low stock inventory (inventoryQuantity > 0 and <= 5)
+    // Low stock inventory (matches Inventory manager threshold)
     prisma.productVariant.count({
-      where: { inventoryQuantity: { gt: 0, lte: 5 } },
+      where: { inventoryQuantity: { gt: 0, lte: LOW_STOCK_THRESHOLD } },
     }),
     // Out of stock inventory (inventoryQuantity <= 0)
     prisma.productVariant.count({
@@ -337,6 +340,9 @@ export async function getAdminOverviewData(
     // Total product variants
     prisma.productVariant.count(),
   ])
+
+  const currentSessionsCount = currentSessions.length
+  const prevSessionsCount = prevSessions.length
 
   // Total Sales calculations (exclude cancelled)
   const currentSalesTotal = currentOrders
@@ -406,18 +412,35 @@ export async function getAdminOverviewData(
   const chartData: OverviewChartPoint[] = []
 
   if (durationDays <= 2) {
-    // 2-hour slots across 24h
+    // 2-hour slots across 24h in IST
+    const istHour = (date: Date) =>
+      Number(
+        new Intl.DateTimeFormat("en-IN", {
+          hour: "2-digit",
+          hour12: false,
+          timeZone: "Asia/Kolkata",
+        }).format(date),
+      ) % 24
+
     for (let hour = 0; hour < 24; hour += 2) {
       const slotLabel = hour === 0 ? "12 AM" : hour < 12 ? `${hour} AM` : hour === 12 ? "12 PM" : `${hour - 12} PM`
 
       const slotCurrentOrders = currentOrders.filter((o) => {
-        const h = new Date(o.createdAt).getHours()
+        const h = istHour(new Date(o.createdAt))
         return h >= hour && h < hour + 2
       })
       const slotPrevOrders = prevOrders.filter((o) => {
-        const h = new Date(o.createdAt).getHours()
+        const h = istHour(new Date(o.createdAt))
         return h >= hour && h < hour + 2
       })
+      const slotCurrentSessions = currentSessions.filter((s) => {
+        const h = istHour(new Date(s.startedAt))
+        return h >= hour && h < hour + 2
+      }).length
+      const slotPrevSessions = prevSessions.filter((s) => {
+        const h = istHour(new Date(s.startedAt))
+        return h >= hour && h < hour + 2
+      }).length
 
       const curSales = slotCurrentOrders
         .filter((o) => o.status !== "CANCELLED")
@@ -431,16 +454,16 @@ export async function getAdminOverviewData(
 
       chartData.push({
         date: slotLabel,
-        current: curSessionsSlot(hour, currentSessionsCount),
-        previous: prevSessionsSlot(hour, prevSessionsCount),
+        current: slotCurrentSessions,
+        previous: slotPrevSessions,
         currentSales: curSales,
         previousSales: prevSales,
         currentOrders: curOrders,
         previousOrders: prevOrdersCount,
-        currentSessions: curSessionsSlot(hour, currentSessionsCount),
-        previousSessions: prevSessionsSlot(hour, prevSessionsCount),
-        currentConversion: curOrders > 0 ? 100 : 0,
-        previousConversion: prevOrdersCount > 0 ? 100 : 0,
+        currentSessions: slotCurrentSessions,
+        previousSessions: slotPrevSessions,
+        currentConversion: slotCurrentSessions > 0 ? Number(((curOrders / slotCurrentSessions) * 100).toFixed(2)) : 0,
+        previousConversion: slotPrevSessions > 0 ? Number(((prevOrdersCount / slotPrevSessions) * 100).toFixed(2)) : 0,
       })
     }
   } else {
@@ -467,6 +490,14 @@ export async function getAdminOverviewData(
         const t = new Date(o.createdAt).getTime()
         return t >= prevDayStart.getTime() && t <= prevDayEnd.getTime()
       })
+      const curDaySessions = currentSessions.filter((s) => {
+        const t = new Date(s.startedAt).getTime()
+        return t >= curDayStart.getTime() && t <= curDayEnd.getTime()
+      }).length
+      const prevDaySessions = prevSessions.filter((s) => {
+        const t = new Date(s.startedAt).getTime()
+        return t >= prevDayStart.getTime() && t <= prevDayEnd.getTime()
+      }).length
 
       const curSales = curDayOrders
         .filter((o) => o.status !== "CANCELLED")
@@ -480,16 +511,16 @@ export async function getAdminOverviewData(
 
       chartData.push({
         date: format(curDayStart, "MMM d"),
-        current: curDayOrders.length,
-        previous: prevDayOrders.length,
+        current: curDaySessions,
+        previous: prevDaySessions,
         currentSales: curSales,
         previousSales: prevSales,
         currentOrders: curOrders,
         previousOrders: prevOrdersCount,
-        currentSessions: 0,
-        previousSessions: 0,
-        currentConversion: curOrders > 0 ? 100 : 0,
-        previousConversion: prevOrdersCount > 0 ? 100 : 0,
+        currentSessions: curDaySessions,
+        previousSessions: prevDaySessions,
+        currentConversion: curDaySessions > 0 ? Number(((curOrders / curDaySessions) * 100).toFixed(2)) : 0,
+        previousConversion: prevDaySessions > 0 ? Number(((prevOrdersCount / prevDaySessions) * 100).toFixed(2)) : 0,
       })
     }
   }
@@ -598,14 +629,4 @@ export async function getAdminOverviewData(
       totalVariants: variantsCount,
     },
   }
-}
-
-function curSessionsSlot(hour: number, total: number) {
-  if (total === 0) return 0
-  return Math.round((total / 12) * (1 + 0.3 * Math.sin(hour)))
-}
-
-function prevSessionsSlot(hour: number, total: number) {
-  if (total === 0) return 0
-  return Math.round((total / 12) * (1 + 0.2 * Math.cos(hour)))
 }

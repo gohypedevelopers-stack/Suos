@@ -16,20 +16,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/bestsellers`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${siteUrl}/contact`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
     { url: `${siteUrl}/size-guide`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
-    { url: `${siteUrl}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
-    { url: `${siteUrl}/returns`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
     { url: `${siteUrl}/returns-policy`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
     { url: `${siteUrl}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
     { url: `${siteUrl}/terms`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
-    { url: `${siteUrl}/track-order`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
   ]
 
   try {
     const prisma = getPrisma()
+    const r2Base = process.env.R2_PUBLIC_URL?.replace(/\/$/, "")
+    const toImageUrl = (objectKey: string) => {
+      if (objectKey.startsWith("http://") || objectKey.startsWith("https://")) return objectKey
+      if (objectKey.startsWith("/")) return `${siteUrl}${objectKey}`
+      if (objectKey.startsWith("uploads/")) return `${siteUrl}/${objectKey}`
+      return r2Base ? `${r2Base}/${objectKey}` : null
+    }
+
     const [products, collections, categories] = await Promise.all([
       prisma.product.findMany({
         where: { status: "ACTIVE" },
-        select: { slug: true, updatedAt: true },
+        select: {
+          slug: true,
+          updatedAt: true,
+          images: { orderBy: { position: "asc" }, select: { objectKey: true }, take: 5 },
+        },
         orderBy: { updatedAt: "desc" },
         take: 5000,
       }),
@@ -39,7 +48,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         take: 1000,
       }),
       prisma.category.findMany({
-        where: { status: "ACTIVE", visible: true },
+        where: {
+          status: "ACTIVE",
+          visible: true,
+          products: { some: { status: "ACTIVE" } },
+        },
         select: { slug: true, updatedAt: true },
         take: 500,
       }),
@@ -59,12 +72,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "weekly" as const,
         priority: 0.75,
       })),
-      ...products.map((product) => ({
-        url: `${siteUrl}/products/${product.slug}`,
-        lastModified: product.updatedAt,
-        changeFrequency: "weekly" as const,
-        priority: 0.7,
-      })),
+      ...products.map((product) => {
+        const images = product.images
+          .map((img) => toImageUrl(img.objectKey))
+          .filter((url): url is string => Boolean(url))
+        return {
+          url: `${siteUrl}/products/${product.slug}`,
+          lastModified: product.updatedAt,
+          changeFrequency: "weekly" as const,
+          priority: 0.7,
+          ...(images.length ? { images } : {}),
+        }
+      }),
     ]
   } catch (error) {
     console.error("[sitemap] catalogue unavailable, serving static pages only", error)

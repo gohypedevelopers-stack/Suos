@@ -315,6 +315,16 @@ export function CollectionEditor({
   const [shopHeading, setShopHeading] = useState(collection?.pageContent.shopBlock?.heading ?? "")
   const [shopButtonText, setShopButtonText] = useState(collection?.pageContent.shopBlock?.buttonText ?? "")
   const [shopButtonLink, setShopButtonLink] = useState(collection?.pageContent.shopBlock?.buttonLink ?? "")
+  const [seoTitle, setSeoTitle] = useState(collection?.pageContent.seoTitle ?? "")
+  const [seoDescription, setSeoDescription] = useState(collection?.pageContent.seoDescription ?? "")
+  const [introText, setIntroText] = useState(collection?.pageContent.introText ?? "")
+  const [seoText, setSeoText] = useState(collection?.pageContent.seoText ?? "")
+  const [faqs, setFaqs] = useState<Array<{ question: string; answer: string }>>(
+    collection?.pageContent.faqs ?? [],
+  )
+  const [showInCollections, setShowInCollections] = useState(
+    collection?.pageContent.showInCollections ?? true,
+  )
   const [slug, setSlug] = useState(collection?.slug ?? "")
   const [isCustomSlug, setIsCustomSlug] = useState(Boolean(collection?.slug))
   const [isPublished, setIsPublished] = useState(collection?.isPublished ?? false)
@@ -407,6 +417,12 @@ export function CollectionEditor({
           shopBlock: { heading: shopHeading, buttonText: shopButtonText, buttonLink: shopButtonLink },
           editorialImages: editorialImages.map(({ objectKey, alt, href, caption }) => ({ objectKey, alt, href, caption })),
           banner: banner ? { objectKey: banner.objectKey, alt: banner.alt, href: banner.href, caption: "" } : null,
+          seoTitle,
+          seoDescription,
+          introText,
+          seoText,
+          faqs: faqs.filter((f) => f.question.trim() && f.answer.trim()),
+          showInCollections,
         },
         productIds: assignedProductIds,
       }
@@ -731,8 +747,8 @@ export function CollectionEditor({
               </div>
             </SectionCard>
 
-            <SectionCard title="Search engine listing">
-              <div className="space-y-3 px-4 pb-4">
+            <SectionCard title="Search engine listing & SEO">
+              <div className="space-y-4 px-4 pb-4">
                 <label className="grid gap-1.5 text-sm text-black/75" htmlFor="collection-slug">
                   <span>URL handle</span>
                   <span className="flex h-10 items-center overflow-hidden rounded-lg border border-black/25 bg-white transition focus-within:border-black focus-within:ring-2 focus-within:ring-black/10">
@@ -751,13 +767,138 @@ export function CollectionEditor({
                   </span>
                 </label>
                 <p className="text-xs text-black/55">Duplicate handles receive a unique suffix automatically when the collection is saved.</p>
+
+                <label className="grid gap-1.5 text-sm text-black/75" htmlFor="collection-seo-title">
+                  <span className="flex items-center justify-between gap-2">
+                    <span>SEO page title</span>
+                    <span className="text-xs text-black/45">{seoTitle.length} / 60</span>
+                  </span>
+                  <input
+                    id="collection-seo-title"
+                    maxLength={160}
+                    value={seoTitle}
+                    onChange={(event) => {
+                      setSeoTitle(event.target.value)
+                      markChanged()
+                    }}
+                    placeholder="Straight Fit Jeans for Men | SUOS"
+                    className={inputClass}
+                  />
+                </label>
+
+                <label className="grid gap-1.5 text-sm text-black/75" htmlFor="collection-seo-desc">
+                  <span className="flex items-center justify-between gap-2">
+                    <span>Meta description</span>
+                    <span className="text-xs text-black/45">{seoDescription.length} / 160</span>
+                  </span>
+                  <textarea
+                    id="collection-seo-desc"
+                    rows={3}
+                    maxLength={320}
+                    value={seoDescription}
+                    onChange={(event) => {
+                      setSeoDescription(event.target.value)
+                      markChanged()
+                    }}
+                    placeholder="Short description shown in Google search results."
+                    className="w-full rounded-lg border border-black/25 bg-white p-3 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-black/10"
+                  />
+                </label>
+
+                <label className="grid gap-1.5 text-sm text-black/75" htmlFor="collection-intro-text">
+                  <span>Intro text (shown above product grid)</span>
+                  <textarea
+                    id="collection-intro-text"
+                    rows={2}
+                    maxLength={1000}
+                    value={introText}
+                    onChange={(event) => {
+                      setIntroText(event.target.value)
+                      markChanged()
+                    }}
+                    placeholder="Optional short intro shown above the products."
+                    className="w-full rounded-lg border border-black/25 bg-white p-3 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-black/10"
+                  />
+                </label>
+
+                <label className="grid gap-1.5 text-sm text-black/75" htmlFor="collection-seo-text">
+                  <span>SEO text (HTML supported, shown below product grid)</span>
+                  <textarea
+                    id="collection-seo-text"
+                    rows={6}
+                    value={seoText}
+                    onChange={(event) => {
+                      setSeoText(event.target.value)
+                      markChanged()
+                    }}
+                    placeholder="<h2>About this fit</h2><p>Paste rich HTML copy here.</p>"
+                    className="w-full rounded-lg border border-black/25 bg-white p-3 font-mono text-xs outline-none transition focus:border-black focus:ring-2 focus:ring-black/10"
+                  />
+                </label>
+
+                <div className="space-y-3 border-t border-black/10 pt-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-medium text-black/80">FAQs ({faqs.length})</p>
+                      <p className="text-xs text-black/55">Shown as an accordion below the SEO text and output as FAQPage schema.</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFaqs((current) => [...current, { question: "", answer: "" }])
+                        markChanged()
+                      }}
+                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-black/15 px-3 text-xs font-medium transition hover:bg-black/[0.04]"
+                    >
+                      <CirclePlus className="size-3.5" /> Add FAQ
+                    </button>
+                  </div>
+                  {faqs.map((faq, idx) => (
+                    <div key={idx} className="space-y-2 rounded-lg border border-black/10 bg-black/[0.015] p-3">
+                      <div className="flex items-center gap-2">
+                        <input
+                          value={faq.question}
+                          onChange={(event) => {
+                            const value = event.target.value
+                            setFaqs((current) => current.map((item, i) => (i === idx ? { ...item, question: value } : item)))
+                            markChanged()
+                          }}
+                          placeholder="Question"
+                          className={inputClass}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFaqs((current) => current.filter((_, i) => i !== idx))
+                            markChanged()
+                          }}
+                          aria-label={`Remove FAQ ${idx + 1}`}
+                          className="grid size-9 shrink-0 place-items-center rounded-lg border border-black/15 text-black/60 hover:bg-red-50 hover:text-red-600"
+                        >
+                          <X className="size-4" />
+                        </button>
+                      </div>
+                      <textarea
+                        rows={2}
+                        value={faq.answer}
+                        onChange={(event) => {
+                          const value = event.target.value
+                          setFaqs((current) => current.map((item, i) => (i === idx ? { ...item, answer: value } : item)))
+                          markChanged()
+                        }}
+                        placeholder="Answer"
+                        className="w-full rounded-lg border border-black/25 bg-white p-2.5 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-black/10"
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
             </SectionCard>
           </div>
 
           <aside className="space-y-4">
             <SectionCard title="Status">
-              <div className="px-4 pb-4">
+              <div className="space-y-3 px-4 pb-4">
                 <label className="flex items-center justify-between gap-3 rounded-lg border border-black/10 px-3 py-2.5 text-sm">
                   <span>
                     <span className="block font-medium">Publish collection</span>
@@ -770,6 +911,20 @@ export function CollectionEditor({
                       markChanged()
                     }}
                     aria-label="Toggle collection publication"
+                  />
+                </label>
+                <label className="flex items-center justify-between gap-3 rounded-lg border border-black/10 px-3 py-2.5 text-sm">
+                  <span>
+                    <span className="block font-medium">Show on /collections page</span>
+                    <span className="mt-0.5 block text-xs text-black/55">Turn off to keep SEO pages hidden from the main listing.</span>
+                  </span>
+                  <Switch
+                    checked={showInCollections}
+                    onCheckedChange={(checked) => {
+                      setShowInCollections(checked)
+                      markChanged()
+                    }}
+                    aria-label="Toggle visibility on collections listing"
                   />
                 </label>
               </div>

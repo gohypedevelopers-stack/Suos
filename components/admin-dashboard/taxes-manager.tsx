@@ -45,10 +45,12 @@ import {
   calculateGst,
   GST_SLABS,
   INDIAN_STATES,
+  isValidGstin,
   type MonthlyGstAnalytics,
   type MonthlyGstLedgerRow,
   type TaxSettingData,
 } from "@/lib/taxes"
+import { formatOrderNumber } from "@/lib/utils"
 import {
   Select,
   SelectContent,
@@ -102,7 +104,7 @@ export function TaxesManager({ initialAnalytics }: TaxesManagerProps) {
 
   // Live Calculator state
   const [calcPrice, setCalcPrice] = useState<string>("2990")
-  const [calcRate, setCalcRate] = useState<number>(initialAnalytics.settings.defaultGstRate || 12)
+  const [calcRate, setCalcRate] = useState<number>(initialAnalytics.settings.defaultGstRate || 18)
   const [calcIsIntraState, setCalcIsIntraState] = useState<boolean>(true)
   const [calcIsInclusive, setCalcIsInclusive] = useState<boolean>(
     initialAnalytics.settings.priceInclusive
@@ -671,7 +673,7 @@ export function TaxesManager({ initialAnalytics }: TaxesManagerProps) {
                     >
                       <span>{slab.rate}%</span>
                       <span className="text-[10px] font-normal opacity-80">
-                        {slab.rate === 12 ? "Default" : slab.rate === 0 ? "Exempt" : ""}
+                        {slab.rate === 18 ? "Default" : slab.rate === 12 ? "Legacy" : slab.rate === 0 ? "Exempt" : ""}
                       </span>
                     </button>
                   ))}
@@ -924,9 +926,14 @@ export function TaxesManager({ initialAnalytics }: TaxesManagerProps) {
                       gstin: e.target.value.toUpperCase(),
                     }))
                   }
-                  placeholder="07AABCS1429B1Z1"
+                  placeholder="Enter 15-character GSTIN"
                   className={`${inputClass} mt-1.5 font-mono uppercase`}
                 />
+                {settingsForm.gstin.trim().length > 0 && !isValidGstin(settingsForm.gstin) ? (
+                  <p className="mt-1 text-[11px] font-medium text-amber-700">
+                    Warning: this GSTIN fails the official check-digit test. Please verify with your accounts team before issuing tax invoices.
+                  </p>
+                ) : null}
               </div>
 
               {/* Default GST Slab */}
@@ -1275,7 +1282,7 @@ export function TaxesManager({ initialAnalytics }: TaxesManagerProps) {
                                     href={`/dashboard/orders/${o.id}`}
                                     className="text-[#0c3152] hover:underline"
                                   >
-                                    #{o.number}
+                                    {formatOrderNumber(o.number)}
                                   </Link>
                                 </td>
                                 <td className="px-3 py-2 font-mono text-[11px] text-black/75">

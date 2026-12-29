@@ -15,6 +15,18 @@ import { listPublishedProducts } from "@/lib/server/dal/products"
 export const metadata: Metadata = {
   title: "Shop Men's Jeans Online | SUOS India",
   description: "Browse the full SUOS jeans collection — bootcut, straight-fit, relaxed & more. Premium denim made in India. Free shipping on all orders.",
+  alternates: { canonical: "/shop" },
+  openGraph: {
+    title: "Shop Men's Jeans Online | SUOS India",
+    description: "Browse the full SUOS jeans collection — bootcut, straight-fit, relaxed & more. Premium denim made in India. Free shipping on all orders.",
+    url: "/shop",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Shop Men's Jeans Online | SUOS India",
+    description: "Browse the full SUOS jeans collection — bootcut, straight-fit, relaxed & more. Premium denim made in India. Free shipping on all orders.",
+  },
 }
 
 export const dynamic = "force-dynamic"
@@ -82,9 +94,11 @@ export default async function Page({
     if (curated) {
       products = curated.products.flatMap(({ productId }) => products.filter((product) => product.id === productId))
     } else {
-      products = products.filter((product) => filter === "new"
+      const matched = products.filter((product) => filter === "new"
         ? product.badge === "NEW ARRIVAL"
         : ["BESTSELLER", "MOST LOVED"].includes(product.badge || ""))
+      // Fallback to newest published products when no curated collection or NEW ARRIVAL badge is set.
+      products = matched.length > 0 ? matched : filter === "new" ? products.slice(0, 12) : products
     }
   } else if (filter === "sale") {
     products = products.filter((product) => Boolean(product.compareAtPrice))

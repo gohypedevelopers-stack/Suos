@@ -175,12 +175,20 @@ export function LoginPanel() {
               </label>
 
               <div>
-                <label
-                  htmlFor="login-password"
-                  className="mb-2 block text-[13px] font-normal uppercase leading-none tracking-[0.04em] text-black"
-                >
-                  Password
-                </label>
+                <div className="mb-2 flex items-baseline justify-between gap-2">
+                  <label
+                    htmlFor="login-password"
+                    className="block text-[13px] font-normal uppercase leading-none tracking-[0.04em] text-black"
+                  >
+                    Password
+                  </label>
+                  <Link
+                    href="/forgot-password"
+                    className="text-[11px] font-normal uppercase leading-none tracking-[0.03em] text-black/60 underline underline-offset-4 transition-colors hover:text-black"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
                 <span className="relative block">
                   <input
                     id="login-password"

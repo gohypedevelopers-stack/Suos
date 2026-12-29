@@ -6,10 +6,12 @@ import { useState } from "react"
 import { toast } from "sonner"
 
 import { authClient } from "@/lib/auth-client"
+import { formatIstDate } from "@/lib/utils"
 
 export type CustomerOrder = {
   id: string
   number: number
+  email: string
   reference: string
   status: "PENDING" | "CONFIRMED" | "FULFILLED" | "CANCELLED"
   total: number
@@ -220,12 +222,7 @@ export function AccountDashboard({ user, orders }: AccountDashboardProps) {
                               </span>
                             </div>
                             <p className="text-[13px] font-normal text-black/60">
-                              Placed on{" "}
-                              {new Date(order.createdAt).toLocaleDateString("en-IN", {
-                                day: "numeric",
-                                month: "long",
-                                year: "numeric",
-                              })}
+                              Placed on {formatIstDate(order.createdAt, "long")}
                             </p>
                           </div>
 
@@ -286,7 +283,7 @@ export function AccountDashboard({ user, orders }: AccountDashboardProps) {
                           <div>
                             <Link
                               href={`/track-order?order=${order.number}&email=${encodeURIComponent(
-                                user.email
+                                order.email || user.email
                               )}`}
                               className="inline-flex h-10 items-center justify-center border border-black bg-white px-5 text-[12px] font-normal uppercase tracking-[0.04em] text-black transition-colors hover:bg-black hover:text-white sm:text-[13px]"
                             >

@@ -22,3 +22,36 @@ export function formatRupees(amount: { toString(): string } | number): string {
   if (!Number.isFinite(value)) return `₹${amount.toString()}`
   return `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`
 }
+
+/** Canonical human-readable order number used across storefront, account, and admin. */
+export function formatOrderNumber(number: number): string {
+  return `SUOS-${String(number).padStart(5, "0")}`
+}
+
+/** Single low-stock threshold shared by Admin Home and Inventory. */
+export const LOW_STOCK_THRESHOLD = 10
+
+/** Format a timestamp consistently in Indian Standard Time (IST). */
+export function formatIstDateTime(value: string | Date): string {
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Kolkata",
+  }).format(new Date(value))
+}
+
+/** Format a date consistently in Indian Standard Time (IST). */
+export function formatIstDate(
+  value: string | Date,
+  month: "short" | "long" = "short",
+): string {
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month,
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  }).format(new Date(value))
+}

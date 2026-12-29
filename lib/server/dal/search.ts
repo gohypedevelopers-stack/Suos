@@ -152,7 +152,7 @@ export async function searchCatalog(rawQuery: string): Promise<SearchResponse> {
   const dictionarySet = new Set<string>()
   const commonFashionTerms = [
     "denim", "denims", "jeans", "jean", "bootcut", "straight", "wide", "baggy", "relaxed",
-    "skinny", "low", "waist", "jacket", "jackets", "t-shirt", "tee", "shirt", "pant", "pants",
+    "low", "waist", "jacket", "jackets", "t-shirt", "tee", "shirt", "pant", "pants",
     "trouser", "trousers", "oversized", "black", "white", "blue", "brown", "beige", "ivory",
     "charcoal", "collection", "cotton", "bestseller", "arrival", "classic", "vintage", "fit",
     "cargo", "cargos", "wash", "distressed", "tailored", "monochrome", "royal"

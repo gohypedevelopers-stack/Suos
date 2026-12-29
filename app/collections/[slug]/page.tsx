@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { redirect } from "next/navigation"
+import { notFound } from "next/navigation"
 
 import { CollectionBanner } from "@/components/collection/CollectionBanner"
 import { CollectionHero } from "@/components/collection/CollectionHero"
@@ -28,9 +28,29 @@ export async function generateMetadata({
     }
   }
 
+  const title = collection.seoTitle || `${collection.title} | SUOS`
+  const description =
+    collection.seoDescription ||
+    collection.description ||
+    `Browse the ${collection.title} collection at SUOS.`
+
   return {
-    title: `${collection.title} | SUOS`,
-    description: collection.description || `Browse the ${collection.title} collection at SUOS.`,
+    title,
+    description,
+    alternates: { canonical: `/collections/${collection.slug}` },
+    openGraph: {
+      title,
+      description,
+      url: `/collections/${collection.slug}`,
+      type: "website",
+      ...(collection.image ? { images: [{ url: collection.image, alt: collection.alt }] } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      ...(collection.image ? { images: [collection.image] } : {}),
+    },
   }
 }
 
@@ -49,9 +69,7 @@ export default async function Page({
   ])
 
   if (!collection) {
-    // Launch links (Originals, Freedom, Timeless) may point at collections not
-    // created or published yet; send shoppers to Shop All instead of a 404.
-    redirect("/shop")
+    notFound()
   }
 
   const sort = parseSort(query.sort)
@@ -93,12 +111,15 @@ export default async function Page({
   const collectionJsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: collection.title,
-    description: collection.description || `Browse the ${collection.title} collection at SUOS.`,
+    name: collection.seoTitle || collection.title,
+    description:
+      collection.seoDescription ||
+      collection.description ||
+      `Browse the ${collection.title} collection at SUOS.`,
     url: `https://suosindia.com/collections/${slug}`,
     mainEntity: {
       "@type": "ItemList",
-      itemListElement: products.slice(0, 20).map((product, i) => ({
+      itemListElement: products.map((product, i) => ({
         "@type": "ListItem",
         position: i + 1,
         url: `https://suosindia.com/products/${product.slug}`,
@@ -111,11 +132,29 @@ export default async function Page({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://suosindia.com/" },
-      { "@type": "ListItem", position: 2, name: "Jeans for Men", item: "https://suosindia.com/shop" },
-      { "@type": "ListItem", position: 3, name: collection.title, item: `https://suosindia.com/collections/${slug}` },
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://suosindia.com" },
+      { "@type": "ListItem", position: 2, name: "Jeans for Men", item: "https://suosindia.com/collections/jeans-for-men" },
+      { "@type": "ListItem", position: 3, name: collection.title },
     ],
   }
+
+  const faqJsonLd = collection.faqs.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: collection.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      }
+    : null
+
+  const safeSeoHtml = collection.seoText
+    ? collection.seoText
+        .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
+        .replace(/\son\w+=(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    : ""
 
   return (
     <main className="flex-1 bg-white">
@@ -127,6 +166,12 @@ export default async function Page({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
       />
+      {faqJsonLd ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+      ) : null}
       <CollectionHero
         image={heroImage}
         alt={collection.alt}
@@ -134,6 +179,12 @@ export default async function Page({
         // the visible image stays the same size.
         heightClassName="-mt-[var(--main-navbar-height)] h-[calc(40vh+var(--main-navbar-height))] min-h-[292px] sm:h-[calc(45vh+var(--main-navbar-height))]"
       />
+
+      {collection.introText ? (
+        <p className="mx-auto max-w-3xl px-4 pt-8 text-center text-[14px] leading-[1.6] text-black/70 sm:px-6 lg:px-8">
+          {collection.introText}
+        </p>
+      ) : null}
 
       <ProductListing
         id="products"
@@ -147,6 +198,40 @@ export default async function Page({
           </p>
         }
       />
+
+      {safeSeoHtml || collection.faqs.length ? (
+        <section className="mx-auto max-w-4xl space-y-10 px-4 py-12 text-black sm:px-6 lg:px-8">
+          {safeSeoHtml ? (
+            <div
+              className="space-y-4 text-[14px] leading-[1.7] text-black/75 [&_a]:underline [&_a]:underline-offset-4 [&_h2]:pt-4 [&_h2]:text-[16px] [&_h2]:font-medium [&_h2]:uppercase [&_h2]:tracking-[0.03em] [&_h2]:text-black [&_h3]:pt-2 [&_h3]:text-[14px] [&_h3]:font-medium [&_h3]:text-black"
+              dangerouslySetInnerHTML={{ __html: safeSeoHtml }}
+            />
+          ) : null}
+
+          {collection.faqs.length ? (
+            <div className="border-t border-black/20 pt-8">
+              <h2 className="text-[14px] font-medium uppercase tracking-[0.04em] text-black">
+                Frequently asked questions
+              </h2>
+              <div className="mt-5 divide-y divide-black/15 border-y border-black/15">
+                {collection.faqs.map((faq) => (
+                  <details key={faq.question} className="group">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[14px] font-normal text-black marker:hidden">
+                      {faq.question}
+                      <span aria-hidden="true" className="text-[18px] leading-none transition-transform group-open:rotate-45">
+                        +
+                      </span>
+                    </summary>
+                    <p className="pb-5 text-[14px] leading-[1.6] text-black/65">
+                      {faq.answer}
+                    </p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       <CollectionBanner {...banner} />
     </main>

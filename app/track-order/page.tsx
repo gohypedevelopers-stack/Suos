@@ -2,14 +2,17 @@ import Link from "next/link"
 
 import { trackOrderAction } from "@/app/actions/track-order"
 import { resolvePage } from "@/lib/page-content"
+import { getCurrentUser } from "@/lib/server/dal/auth"
 import { findOrderForTracking } from "@/lib/server/dal/order-tracking"
 import { getSiteContent } from "@/lib/server/dal/site-content"
+import { formatIstDate } from "@/lib/utils"
 import { trackOrderLookupSchema } from "@/lib/validations/contact"
 
 export const metadata = {
   title: "Track Your Order | SUOS India",
   description: "Track your SUOS order status and shipment delivery in real-time. Enter your order ID to see the latest updates.",
-  robots: { index: false, follow: false },
+  alternates: { canonical: "/track-order" },
+  robots: { index: false, follow: true },
 }
 
 export const dynamic = "force-dynamic"
@@ -37,7 +40,8 @@ async function resolveLookup(params: TrackOrderSearchParams) {
     return { message: "Enter your order number and the email used at checkout.", order: null }
   }
   try {
-    const order = await findOrderForTracking(parsed.data)
+    const viewer = await getCurrentUser().catch(() => null)
+    const order = await findOrderForTracking(parsed.data, viewer?.id)
     return order
       ? { message: null, order }
       : { message: "We couldn’t find an order matching those details. Check the order number and email and try again.", order: null }
@@ -89,12 +93,7 @@ export default async function TrackOrderPage({
               </p>
               <p className="mt-2 text-black/60">{lookup.order.statusDetail}</p>
               <p className="mt-4 text-black/60">
-                Placed on{" "}
-                {new Date(lookup.order.placedAt).toLocaleDateString("en-IN", {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
+                Placed on {formatIstDate(lookup.order.placedAt, "long")}
                 {lookup.order.shippingMethod ? ` · ${lookup.order.shippingMethod} delivery` : ""}
                 {lookup.order.city ? ` · ${lookup.order.city}` : ""}
               </p>

@@ -10,6 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: termsPolicy.metaTitle || "Terms & Conditions | SUOS",
     description: termsPolicy.metaDescription,
+    alternates: { canonical: "/terms" },
   }
 }
 

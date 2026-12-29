@@ -38,8 +38,8 @@ export {
 export const DEFAULT_TAX_SETTINGS: TaxSettingData = {
   id: "default",
   originState: "Delhi",
-  gstin: "07AABCS1429B1Z1",
-  defaultGstRate: 12.0,
+  gstin: "",
+  defaultGstRate: 18.0,
   priceInclusive: true,
   defaultHsn: "6203",
   updatedAt: new Date().toISOString(),
@@ -57,8 +57,8 @@ export async function getTaxSettings(): Promise<TaxSettingData> {
         data: {
           id: "default",
           originState: "Delhi",
-          gstin: "07AABCS1429B1Z1",
-          defaultGstRate: 12.0,
+          gstin: "",
+          defaultGstRate: 18.0,
           priceInclusive: true,
           defaultHsn: "6203",
         },
@@ -104,7 +104,7 @@ export async function getStorefrontTaxRates(productIds: string[]): Promise<Store
         })
       : Promise.resolve([]),
   ])
-  const defaultRate = setting?.defaultGstRate ? Number(setting.defaultGstRate) : 12
+  const defaultRate = setting?.defaultGstRate ? Number(setting.defaultGstRate) : 18
   return {
     priceInclusive: setting?.priceInclusive ?? true,
     originState: setting?.originState ?? "Delhi",
@@ -135,7 +135,7 @@ export async function updateTaxSettings(input: {
         id: "default",
         originState: input.originState ?? "Delhi",
         gstin: input.gstin ?? "",
-        defaultGstRate: input.defaultGstRate ?? 12.0,
+        defaultGstRate: input.defaultGstRate ?? 18.0,
         priceInclusive: input.priceInclusive ?? true,
         defaultHsn: input.defaultHsn ?? "6203",
       },

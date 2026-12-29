@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 
 import { requireUser } from "@/lib/server/dal/auth"
 import { getPrisma } from "@/lib/server/db"
+import { formatOrderNumber } from "@/lib/utils"
 import { AccountDashboard, type CustomerOrder } from "@/components/account/AccountDashboard"
 
 export const metadata: Metadata = {
@@ -33,7 +34,8 @@ export default async function AccountPage() {
   const orders: CustomerOrder[] = rawOrders.map((o) => ({
     id: o.id,
     number: o.number,
-    reference: `SUOS-${String(o.number).padStart(5, "0")}`,
+    email: o.email,
+    reference: formatOrderNumber(o.number),
     status: o.status,
     total: Number(o.total),
     discount: Number(o.discount),

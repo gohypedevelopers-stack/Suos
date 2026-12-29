@@ -96,7 +96,7 @@ export function DenimCarousel({ slides }: { slides?: HomeCarouselSlide[] }) {
 
   return (
     <section className="w-full bg-white">
-      <h2 className="sr-only">Shop Jeans by Edit</h2>
+      <p className="sr-only">Shop Jeans by Edit</p>
       <div
         ref={viewportRef}
         className="continuous-carousel-viewport"

@@ -139,7 +139,7 @@ export const PAGE_DEFS = {
       ] },
       { id: "offerProgress", label: "Side cart offer progress bar", hideable: true, fields: [] },
       { id: "marquee", label: "Side cart scrolling strip", hideable: true, fields: [
-        text("text", "Text", "Additional Discount on Pre-paid | Free Return and Exchange"),
+        text("text", "Text", "Free Shipping on All Orders | Easy 7-Day Returns & Exchanges"),
       ] },
       { id: "sideRecommendations", label: "Side cart recommendations", hideable: true, fields: [] },
     ],
@@ -236,8 +236,8 @@ export const PAGE_DEFS = {
         image("mobileSrc", "Image on phones (optional)", "", "Portrait, about 1080 × 1350 px. Leave empty to use the image above."),
         text("alt", "Image description (alt text)", "SUOS campaign"),
         text("heading", "Heading", "Never out of character"),
-        text("button", "Button text", "Watch the campaign"),
-        text("href", "Button link", "/collections", "e.g. /collections/originals."),
+        text("button", "Button text", "Explore collection"),
+        text("href", "Button link", "/collections/originals", "e.g. /collections/originals."),
       ] },
       { id: "banner", label: "Bottom banner", hint: "The full-width photo at the bottom of the Shop page, above the footer.", hideable: true, fields: [
         image("src", "Image", "", "Leave empty to use a collection's image. Full width, about 2880 × 1400 px."),
@@ -327,6 +327,8 @@ export function resolvePage(key: PageKey, stored: StoredPageContent | undefined)
     show(sectionId: string) {
       const section = def.sections.find((s) => s.id === sectionId)
       if (!section?.hideable) return true
+      // Keep rewards hidden until a real rewards programme is configured in admin.
+      if (key === "cartPage" && sectionId === "rewards") return sections[sectionId]?.visible === true
       return sections[sectionId]?.visible !== false
     },
     text(sectionId: string, fieldId: string) {

@@ -6,6 +6,7 @@ import { Minus, Plus, ChevronDown, CheckCircle2, LoaderCircle, ShoppingBag, Tag 
 import { useState } from "react"
 
 import { useCart, type CartItem } from "@/lib/cart-context"
+import { authClient } from "@/lib/auth-client"
 import type { ProductCard } from "@/components/home/TrendingSection"
 import { usePageContent } from "@/lib/site-content-context"
 import { describeCode, useOrderDiscount, type OrderDiscount } from "@/lib/use-order-discount"
@@ -281,6 +282,7 @@ function PromoCodeAccordion({ pricing }: { pricing: OrderDiscount }) {
 ───────────────────────────────────────────── */
 function SuosRewardsCard({ subtotal }: { subtotal: number }) {
   const page = usePageContent("cartPage")
+  const { data: session } = authClient.useSession()
   const points = Math.max(100, Math.round(subtotal * 0.1))
 
   return (
@@ -292,10 +294,10 @@ function SuosRewardsCard({ subtotal }: { subtotal: number }) {
         You could earn <strong className="font-normal text-white">{points} points</strong> on this order.
       </p>
       <Link
-        href="/contact"
+        href={session?.user ? "/account" : "/login"}
         className="mt-2.5 inline-block text-[13px] font-normal text-white underline underline-offset-[5px] transition-opacity hover:opacity-75"
       >
-        {page.text("rewards", "text")}
+        {session?.user ? "View your account" : page.text("rewards", "text")}
       </Link>
     </div>
   )

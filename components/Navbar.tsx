@@ -293,16 +293,12 @@ function MenuCard({
   onClose?: () => void
 }) {
   const { image, alt, eyebrow, title, href } = card
+  const isComingSoon = /coming\s*soon/i.test(eyebrow || "")
+  const normalizedHref = href?.trim().replace(/\/$/, "")
+  const isNavigable = Boolean(normalizedHref) && normalizedHref !== "/collections" && !isComingSoon
 
-  return (
-    <motion.div variants={megaMenuCardVariants} className="shrink-0">
-    <Link
-      href={!href || href.replace(/\/$/, "") === "/collections" ? "/shop" : href}
-      tabIndex={open ? 0 : -1}
-      onClick={onClose}
-      style={{ height: NAV_CARD_HEIGHT }}
-      className="group/card relative block aspect-[3/2] shrink-0 cursor-pointer overflow-hidden bg-neutral-100"
-    >
+  const inner = (
+    <>
       <motion.div variants={megaMenuCardImageVariants} className="absolute inset-0">
         <Image
           src={image}
@@ -327,7 +323,29 @@ function MenuCard({
           </div>
         ) : null}
       </div>
-    </Link>
+    </>
+  )
+
+  return (
+    <motion.div variants={megaMenuCardVariants} className="shrink-0">
+      {isNavigable ? (
+        <Link
+          href={href}
+          tabIndex={open ? 0 : -1}
+          onClick={onClose}
+          style={{ height: NAV_CARD_HEIGHT }}
+          className="group/card relative block aspect-[3/2] shrink-0 cursor-pointer overflow-hidden bg-neutral-100"
+        >
+          {inner}
+        </Link>
+      ) : (
+        <div
+          style={{ height: NAV_CARD_HEIGHT }}
+          className="relative block aspect-[3/2] shrink-0 overflow-hidden bg-neutral-100"
+        >
+          {inner}
+        </div>
+      )}
     </motion.div>
   )
 }

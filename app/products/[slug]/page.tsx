@@ -39,9 +39,28 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     }
   }
 
+  const title = product.seoTitle || `${product.title} | SUOS`
+  const description = product.seoDescription || product.description?.slice(0, 160) || `Buy ${product.title} at SUOS`
+  const primaryImage = product.gallery[0]?.src
+
   return {
-    title: product.seoTitle || `${product.title} | SUOS`,
-    description: product.seoDescription || product.description?.slice(0, 160) || `Buy ${product.title} at SUOS`,
+    title,
+    description,
+    alternates: { canonical: `/products/${product.slug}` },
+    openGraph: {
+      title,
+      description,
+      url: `/products/${product.slug}`,
+      type: "website",
+      ...(primaryImage ? { images: [{ url: primaryImage, alt: product.gallery[0]?.alt || product.title }] } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      ...(primaryImage ? { images: [primaryImage] } : {}),
+    },
+    other: { "og:type": "product" },
     // Draft previews must never be indexed.
     ...(product.isDraft ? { robots: { index: false, follow: false } } : {}),
   }
@@ -70,23 +89,29 @@ export default async function Page(props: PageProps) {
         <JsonLd data={{
           "@context": "https://schema.org",
           "@type": "BreadcrumbList",
-          itemListElement: product.breadcrumb.map((crumb, i) => ({
-            "@type": "ListItem",
-            position: i + 1,
-            name: crumb.label,
-            ...(crumb.href ? { item: `https://suosindia.com${crumb.href}` } : {}),
-          })),
+          itemListElement: product.breadcrumb.map((crumb, i) => {
+            const isLast = i === product.breadcrumb.length - 1
+            return {
+              "@type": "ListItem",
+              position: i + 1,
+              name: toDisplayCase(crumb.label),
+              ...(!isLast && crumb.href ? { item: `https://suosindia.com${crumb.href}` } : {}),
+            }
+          }),
         }} />
         <JsonLd data={{
           "@context": "https://schema.org",
           "@type": "Product",
           name: product.title,
-          description: product.description,
+          description: product.seoDescription || product.description,
           image: product.gallery.map((g: { src: string }) => g.src),
           url: `https://suosindia.com/products/${product.slug}`,
           sku: product.slug,
-          material: "Denim",
+          material:
+            product.details?.find((d) => /fabric|material|composition/i.test(d.name))?.value ||
+            "Denim",
           color: product.colorName || undefined,
+          size: product.sizes.length ? product.sizes : undefined,
           itemCondition: "https://schema.org/NewCondition",
           brand: { "@type": "Brand", name: "SUOS" },
           offers: {
@@ -94,8 +119,11 @@ export default async function Page(props: PageProps) {
             url: `https://suosindia.com/products/${product.slug}`,
             priceCurrency: "INR",
             price: product.priceValue,
-            availability: "https://schema.org/InStock",
-            seller: { "@type": "Organization", name: "SUOS" },
+            availability: product.isInStock
+              ? "https://schema.org/InStock"
+              : "https://schema.org/OutOfStock",
+            itemCondition: "https://schema.org/NewCondition",
+            seller: { "@id": "https://suosindia.com/#organization" },
             hasMerchantReturnPolicy: {
               "@type": "MerchantReturnPolicy",
               applicableCountry: "IN",

@@ -2,12 +2,14 @@ import Image from "next/image"
 import Link from "next/link"
 import { Check } from "lucide-react"
 
+import { ReturnsForm } from "@/components/storefront/ReturnsForm"
 import { getSiteContent } from "@/lib/server/dal/site-content"
 
 export const metadata = {
   title: "Returns & Exchanges | SUOS India",
-  description: "Easy returns and exchanges on SUOS jeans. Learn about our return policy, timelines and how to initiate a return.",
-  robots: { index: false, follow: false },
+  description: "Request a return or exchange for your SUOS order. Enter your order details and we will guide you through the next steps.",
+  alternates: { canonical: "/returns" },
+  robots: { index: false, follow: true },
 }
 
 export const dynamic = "force-dynamic"
@@ -35,35 +37,7 @@ export default async function ReturnsPage() {
               {returnsPage.title}
             </h1>
 
-            <form className="mt-6 space-y-3" noValidate>
-              <label className="sr-only" htmlFor="return-order-number">
-                Order number
-              </label>
-              <input
-                id="return-order-number"
-                name="order-number"
-                type="text"
-                placeholder="Order number"
-                className="h-12 w-full border border-black px-4 text-[14px] leading-[1.4] tracking-[0.01em] outline-none placeholder:text-black/50 focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
-              />
-              <label className="sr-only" htmlFor="return-email">
-                Email address
-              </label>
-              <input
-                id="return-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="Email"
-                className="h-12 w-full border border-black px-4 text-[14px] leading-[1.4] tracking-[0.01em] outline-none placeholder:text-black/50 focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
-              />
-              <button
-                type="submit"
-                className="mt-4 flex h-12 w-full items-center justify-center bg-black text-[14px] font-normal uppercase leading-none tracking-[0.04em] text-white transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
-              >
-                Proceed
-              </button>
-            </form>
+            <ReturnsForm />
 
             <ul className="mt-10 space-y-3.5 text-[13px] font-normal leading-[1.5] tracking-[0.01em]">
               {returnsPage.conditions.map((condition) => (

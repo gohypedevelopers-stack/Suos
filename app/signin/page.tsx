@@ -13,6 +13,7 @@ import { SignUpPanel } from "@/components/auth/SignUpPanel"
 export const metadata: Metadata = {
   title: "Create Account | SUOS",
   description: "Create your SUOS account to save your favourites and follow your orders.",
+  robots: { index: false, follow: true },
 }
 
 export default async function SignInPage() {

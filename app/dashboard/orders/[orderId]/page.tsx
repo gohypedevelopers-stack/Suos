@@ -16,6 +16,7 @@ import { TaxInvoiceDialog } from "@/components/admin-dashboard/tax-invoice-dialo
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { getOrderForAdmin } from "@/lib/server/dal/orders"
+import { formatIstDateTime, formatOrderNumber } from "@/lib/utils"
 
 export const metadata: Metadata = {
   title: "Order | SUOS Admin",
@@ -40,13 +41,7 @@ function money(value: number, currency: string) {
 }
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(value))
+  return formatIstDateTime(value)
 }
 
 function paymentLabel(status: "PENDING" | "CONFIRMED" | "FULFILLED" | "CANCELLED") {
@@ -89,7 +84,7 @@ export default async function OrderDetailPage({
                   <h1 className="mt-1 flex items-center gap-1.5 text-lg font-semibold text-black">
                     <Package className="size-4" />
                     <ChevronRight className="size-4 text-black/45" />
-                    Order #{order.number}
+                    Order {formatOrderNumber(order.number)}
                   </h1>
                 </div>
 
@@ -277,7 +272,7 @@ export default async function OrderDetailPage({
                         <div>
                           <span className="text-black/50">Seller GSTIN:</span>
                           <p className="font-mono font-semibold text-black">
-                            {order.gstin || "07AABCS1429B1Z1"}
+                            {order.gstin || "Not configured"}
                           </p>
                         </div>
                       </div>

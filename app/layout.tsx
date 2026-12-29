@@ -51,9 +51,6 @@ export const metadata: Metadata = {
     description:
       "SUOS makes stylish jeans for men in India. Shop straight, bootcut, cargo and regular fits in 28 fresh washes, sizes 28 to 36, with easy exchanges.",
   },
-  alternates: {
-    canonical: "/",
-  },
   robots: {
     index: true,
     follow: true,
@@ -102,7 +99,7 @@ export default async function RootLayout({
                   ],
                   contactPoint: {
                     "@type": "ContactPoint",
-                    email: "support@suosindia.in",
+                    email: "info@suos.in",
                     contactType: "customer service",
                   },
                   areaServed: "IN",

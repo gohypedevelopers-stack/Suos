@@ -7,9 +7,16 @@ export const dynamic = "force-dynamic"
 
 export async function generateMetadata(): Promise<Metadata> {
   const { shippingPolicy } = await getSiteContent()
+  const title = shippingPolicy.metaTitle || "Shipping, Returns & Exchange Policy | SUOS"
+  const description =
+    shippingPolicy.metaDescription ||
+    "Read the SUOS shipping, returns and exchange policy: delivery timelines across India, how to request an exchange, and how refunds work."
   return {
-    title: shippingPolicy.metaTitle || "Shipping, Returns & Exchange Policy for Jeans | SUOS India",
-    description: shippingPolicy.metaDescription || "Free shipping on all SUOS jeans orders across India. Easy 7-day returns and exchanges — read our full shipping and return policy.",
+    title,
+    description,
+    alternates: { canonical: "/returns-policy" },
+    openGraph: { title, description, url: "/returns-policy", type: "website" },
+    twitter: { card: "summary_large_image", title, description },
   }
 }
 

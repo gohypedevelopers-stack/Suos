@@ -88,6 +88,7 @@ const razorpayEnvSchema = z.object({
 
 const siteEnvSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url().optional(),
+  NEXT_PUBLIC_APP_URL: z.url().optional(),
   BETTER_AUTH_URL: z.url().default("http://localhost:3000"),
   STORE_NAME: z.string().trim().default("SUOS"),
   STORE_SUPPORT_EMAIL: z.string().trim().default("info@suos.in"),
@@ -146,5 +147,9 @@ export function getSiteEnv() {
 /** Public origin of the storefront, without a trailing slash. */
 export function getSiteUrl() {
   const env = getSiteEnv()
-  return (env.NEXT_PUBLIC_SITE_URL ?? env.BETTER_AUTH_URL).replace(/\/$/, "")
+  const candidate = env.NEXT_PUBLIC_SITE_URL ?? env.NEXT_PUBLIC_APP_URL ?? env.BETTER_AUTH_URL
+  if (process.env.NODE_ENV === "production" && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(candidate)) {
+    return "https://suosindia.com"
+  }
+  return candidate.replace(/\/$/, "")
 }

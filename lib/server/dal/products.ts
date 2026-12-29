@@ -718,16 +718,17 @@ export async function getProductBySlug(slug: string, options: { preview?: boolea
     seoTitle: pageContent.seoTitle,
     seoDescription: pageContent.seoDescription,
     breadcrumb: [
-      { label: "Homepage", href: "/" },
-      ...(genderLabel ? [{ label: genderLabel, href: pageContent.gender === "MEN" ? "/shop" : undefined }] : [
-        { label: "Collections", href: "/shop" },
-      ]),
+      { label: "Home", href: "/" },
+      ...(genderLabel
+        ? [{ label: genderLabel === "Men" ? "Jeans for Men" : genderLabel, href: pageContent.gender === "MEN" ? "/shop" : undefined }]
+        : [{ label: "Jeans for Men", href: "/shop" }]),
       ...(product.category?.name ? [{ label: product.category.name }] : []),
-      { label: product.title },
+      { label: pageContent.shortName || product.title },
     ],
     originalPrice: variant?.compareAtPrice ? formatRupees(variant.compareAtPrice) : null,
     price: variant ? formatRupees(variant.price) : "N/A",
     priceValue: variant ? Number(variant.price) : 0,
+    isInStock: product.variants.some((v) => v.inventoryQuantity > 0),
     // Real units sold, only when switched on for the product. Ratings need a reviews system first.
     sold: pageContent.showSoldCount && sold > 0 ? `${sold.toLocaleString("en-IN")} Sold` : undefined,
     description: product.description || "",

@@ -141,7 +141,7 @@ export function DenimEditorialSection({
 
   return (
     <section className="w-full bg-white text-black">
-      <h2 className="sr-only">Denim editorial</h2>
+      <p className="sr-only">Denim editorial</p>
 
       {topCount > 0 ? (
         <div

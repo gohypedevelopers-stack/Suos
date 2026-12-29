@@ -30,15 +30,15 @@ export const GST_SLABS: TaxSlab[] = [
   },
   {
     rate: 12,
-    label: "12% GST (SUOS Default)",
-    description: "Standard rate for premium apparel and denim",
-    categoryExamples: "Denim, jeans, shirts, jackets priced above ₹1,000",
+    label: "12% GST (Legacy)",
+    description: "Former slab removed under the 2025 GST rationalisation",
+    categoryExamples: "Historical orders placed before the 2025 slab change",
   },
   {
     rate: 18,
-    label: "18% GST",
-    description: "Standard rate for luxury fashion accessories",
-    categoryExamples: "Footwear above ₹1,000, belts, leather accessories",
+    label: "18% GST (SUOS Default)",
+    description: "Standard rate for apparel and denim",
+    categoryExamples: "Denim, jeans, shirts, jackets and accessories",
   },
   {
     rate: 28,
@@ -85,6 +85,25 @@ export const INDIAN_STATES = [
 ] as const
 
 export type IndianStateName = (typeof INDIAN_STATES)[number]
+
+const GSTIN_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+/** Validates a 15-character Indian GSTIN using the official modulo-36 check digit. */
+export function isValidGstin(raw: string): boolean {
+  const gstin = raw.trim().toUpperCase()
+  if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(gstin)) {
+    return false
+  }
+  let sum = 0
+  for (let i = 0; i < 14; i++) {
+    const codePoint = GSTIN_CHARS.indexOf(gstin[i])
+    const factor = i % 2 === 0 ? 1 : 2
+    const product = codePoint * factor
+    sum += Math.floor(product / 36) + (product % 36)
+  }
+  const checkCodePoint = (36 - (sum % 36)) % 36
+  return gstin[14] === GSTIN_CHARS[checkCodePoint]
+}
 
 export type TaxCalculationResult = {
   grossAmount: number

@@ -415,10 +415,17 @@ export async function duplicateProduct(productId: string) {
   const title = `${source.title} (COPY)`.slice(0, 160)
   const slug = await createAvailableSlug(`${source.slug}-copy`)
   const variants = []
+  const baseSkuPrefix = skuify(slug.replace(/-copy(-\d+)?$/i, ""))
   for (const [index, variant] of source.variants.entries()) {
+    const cleanSourceSku = variant.sku
+      .replace(/-COPY(-\d+)*/gi, "")
+      .replace(/-\d+$/, "")
+    const candidateBase = baseSkuPrefix
+      ? `SUOS-${baseSkuPrefix}-${skuify(variant.title || String(index + 1))}`
+      : cleanSourceSku
     variants.push({
       title: variant.title,
-      sku: await createAvailableSku(`${variant.sku}-COPY`, index + 1),
+      sku: await createAvailableSku(candidateBase, 1),
       price: variant.price,
       compareAtPrice: variant.compareAtPrice,
       inventoryQuantity: 0,

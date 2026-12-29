@@ -7,7 +7,19 @@ import { getSiteContent } from "@/lib/server/dal/site-content"
 
 export const metadata = {
   title: "Contact SUOS: Orders, Exchanges & Size Help | SUOS",
-  description: "Get in touch with SUOS customer support. Email support@suosindia.in or call for help with jeans orders, returns, exchanges and styling advice.",
+  description: "Get in touch with SUOS customer support. Email info@suos.in or call for help with jeans orders, returns, exchanges and styling advice.",
+  alternates: { canonical: "/contact" },
+  openGraph: {
+    title: "Contact SUOS: Orders, Exchanges & Size Help | SUOS",
+    description: "Get in touch with SUOS customer support. Email info@suos.in or call for help with jeans orders, returns, exchanges and styling advice.",
+    url: "/contact",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Contact SUOS: Orders, Exchanges & Size Help | SUOS",
+    description: "Get in touch with SUOS customer support. Email info@suos.in or call for help with jeans orders, returns, exchanges and styling advice.",
+  },
 }
 
 export const dynamic = "force-dynamic"
@@ -68,7 +80,7 @@ export default async function ContactPage({
           >
             {contact.titleLines.map((line, index) => (
               <span key={index}>
-                {index > 0 ? <br /> : null}
+                {index > 0 ? <>{" "}<br /></> : null}
                 {line}
               </span>
             ))}
@@ -108,7 +120,7 @@ export default async function ContactPage({
                 Send a message
               </h2>
 
-              <form action={submitContactAction} className="mt-10 space-y-10" noValidate>
+              <form action={submitContactAction} className="mt-10 space-y-10">
                 <input
                   type="text"
                   name="website"
@@ -123,6 +135,7 @@ export default async function ContactPage({
                     <input
                       name="name"
                       type="text"
+                      required
                       placeholder="FULL NAME"
                       className="w-full bg-transparent text-black outline-none placeholder:uppercase placeholder:text-black/50"
                     />
@@ -132,6 +145,7 @@ export default async function ContactPage({
                     <input
                       name="email"
                       type="email"
+                      required
                       autoComplete="email"
                       placeholder="EMAIL ADDRESS"
                       className="w-full bg-transparent text-black outline-none placeholder:uppercase placeholder:text-black/50"
@@ -146,6 +160,7 @@ export default async function ContactPage({
                   <textarea
                     name="message"
                     rows={5}
+                    required
                     placeholder="YOUR MESSAGE"
                     className="w-full resize-none bg-transparent text-black outline-none placeholder:uppercase placeholder:text-black/50"
                   />
