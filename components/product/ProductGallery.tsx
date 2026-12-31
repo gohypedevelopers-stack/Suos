@@ -174,7 +174,7 @@ function MagnifiedFigure({
         fill
         priority={index < 2}
         sizes={BASE_IMAGE_SIZES}
-        quality={100}
+        quality={90}
         onLoad={markBaseReady}
         style={imageStyle(image)}
         className="object-cover"
@@ -202,7 +202,7 @@ function MagnifiedFigure({
               alt=""
               fill
               sizes={BASE_IMAGE_SIZES}
-              quality={100}
+              quality={90}
               loading="eager"
               decoding="sync"
               style={imageStyle(image)}
@@ -381,7 +381,7 @@ export function ProductGallery({
                 fill
                 priority={index === 0}
                 sizes="100vw"
-                quality={100}
+                quality={90}
                 style={imageStyle(image)}
                 className="object-cover"
               />

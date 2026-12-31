@@ -48,6 +48,7 @@ export function BannerMedia({
       alt={alt}
       fill
       sizes={sizes}
+      quality={80}
       priority={priority}
       draggable={draggable}
       className={className}

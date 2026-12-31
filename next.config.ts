@@ -28,10 +28,10 @@ const nextConfig: NextConfig = {
     ]
   },
   images: {
-    // Negotiate modern formats while preserving the original uploads.
     formats: ["image/avif", "image/webp"],
-    qualities: [75, 90, 100],
-    minimumCacheTTL: 86400,
+    qualities: [75, 80, 90],
+    minimumCacheTTL: 2678400,
+    deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920, 2560],
     remotePatterns: [
       ...(process.env.R2_PUBLIC_URL
         ? [

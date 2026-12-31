@@ -197,7 +197,8 @@ export default async function Page(props: PageProps) {
             src={product.lifestyleImage}
             alt={`${product.title} lifestyle`}
             fill
-            unoptimized
+            sizes="100vw"
+            quality={80}
             style={{ objectPosition: product.lifestyleObjectPosition ?? "50% 50%" }}
             className="object-cover"
           />

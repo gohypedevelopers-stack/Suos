@@ -61,6 +61,7 @@ function HeroMedia({
       fill
       priority={priority}
       sizes={sizes}
+      quality={80}
       className={cn("object-cover object-center w-full h-full", focus.className)}
       style={focus.style}
     />

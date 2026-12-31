@@ -23,6 +23,7 @@ export function CollectionHero({
           fill
           preload
           sizes="100vw"
+          quality={80}
           className="object-cover"
         />
       ) : null}
