@@ -9,7 +9,7 @@ import type { ProductImage } from "@/components/product/productData"
 
 const LENS_SIZE = 200
 const LENS_ZOOM = 2.5
-const BASE_IMAGE_SIZES = "(max-width: 1023px) 100vw, 1080px"
+const BASE_IMAGE_SIZES = "(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 30vw"
 
 const subscribeNoop = () => () => {}
 

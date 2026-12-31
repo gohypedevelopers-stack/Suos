@@ -127,6 +127,8 @@ export function ProductCardView({
   const isCompact = variant === "compact"
   const gallery = product.gallery?.length ? product.gallery : [product.image]
   const [activeImageIndex, setActiveImageIndex] = useState(0)
+  const requestedImageIndex = useRef(0)
+  const loadedImageIndices = useRef(new Set<number>())
   const [visitedImageIndices, setVisitedImageIndices] = useState(() => new Set([0]))
   const [isExpanded, setIsExpanded] = useState(expanded)
   const [selectedSize, setSelectedSize] = useState<string | null>(null)
@@ -140,9 +142,10 @@ export function ProductCardView({
   const isWished = isInWishlist(product.id)
 
   const changeImage = (newIndex: number) => {
-    if (newIndex !== activeImageIndex && newIndex >= 0 && newIndex < gallery.length) {
+    if (newIndex >= 0 && newIndex < gallery.length) {
+      requestedImageIndex.current = newIndex
       setVisitedImageIndices((visited) => visited.has(newIndex) ? visited : new Set([...visited, newIndex]))
-      setActiveImageIndex(newIndex)
+      if (loadedImageIndices.current.has(newIndex)) setActiveImageIndex(newIndex)
     }
   }
 
@@ -282,8 +285,8 @@ export function ProductCardView({
       >
         {gallery.length > 0 ? (
           gallery.map((imgSrc, idx) => {
-            // Hidden images still download when layered in the viewport. Mount
-            // them only after interaction, retaining visited photos for fades.
+            // Preload the hover photo after the first photo loads. Other photos
+            // mount on demand; keep the current photo until its replacement loads.
             if (!visitedImageIndices.has(idx)) return null
             const isActive = idx === activeImageIndex
 
@@ -293,10 +296,15 @@ export function ProductCardView({
                 src={imgSrc}
                 alt={product.lineName ? `${product.lineName} by SUOS, ${product.title.toLowerCase()}` : product.alt || product.title}
                 fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 40vw"
+                sizes="(max-width: 1023px) 50vw, 25vw"
                 quality={90}
-                // Fade-through (globals.css): the shown photo fades out fully,
-                // then the next one fades in, so two photos never overlap.
+                onLoad={() => {
+                  loadedImageIndices.current.add(idx)
+                  if (requestedImageIndex.current === idx) setActiveImageIndex(idx)
+                  if (idx === 0 && productPage.showSecondImageOnHover && gallery.length > 1 && window.matchMedia("(hover: hover)").matches) {
+                    setVisitedImageIndices((visited) => visited.has(1) ? visited : new Set([...visited, 1]))
+                  }
+                }}
                 className={cn(
                   "card-photo object-cover object-center md:group-hover:scale-[1.025]",
                   isActive ? "is-active z-10" : "z-0 pointer-events-none"

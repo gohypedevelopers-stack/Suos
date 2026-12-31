@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import { useState } from "react"
 
 import { useSiteContent } from "@/lib/site-content-context"
 import { cn } from "@/lib/utils"
@@ -28,10 +29,12 @@ export function HoverSwapImage({
 }) {
   const { productPage } = useSiteContent()
   const second = productPage.showSecondImageOnHover && hoverSrc && hoverSrc !== src ? hoverSrc : null
+  const [loadedSecond, setLoadedSecond] = useState<string | null>(null)
+  const secondReady = Boolean(second && loadedSecond === second)
 
   return (
     <>
-      <Image src={src} alt={alt} fill sizes={sizes} quality={90} priority={priority} className={cn("hover-swap-img object-cover", second && "hover-swap-img--first", className)} />
+      <Image src={src} alt={alt} fill sizes={sizes} quality={90} priority={priority} className={cn("hover-swap-img object-cover", secondReady && "hover-swap-img--first", className)} />
       {second ? (
         <Image
           src={second}
@@ -40,7 +43,8 @@ export function HoverSwapImage({
           fill
           sizes={sizes}
           quality={90}
-          className={cn("hover-swap-img hover-swap-img--second object-cover", className)}
+          onLoad={() => setLoadedSecond(second)}
+          className={cn("hover-swap-img hover-swap-img--second object-cover", !secondReady && "invisible", className)}
         />
       ) : null}
     </>
