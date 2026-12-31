@@ -28,6 +28,8 @@ const nextConfig: NextConfig = {
     ]
   },
   images: {
+    // Negotiate modern formats while preserving the original uploads.
+    formats: ["image/avif", "image/webp"],
     qualities: [75, 90, 100],
     minimumCacheTTL: 86400,
     remotePatterns: [

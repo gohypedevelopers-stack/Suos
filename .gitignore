@@ -39,6 +39,7 @@ yarn-error.log*
 
 # local development database
 /.local-postgres-data/
+/.image-migration/
 
 # vercel
 .vercel
