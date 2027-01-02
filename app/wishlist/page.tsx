@@ -1,5 +1,6 @@
 "use client"
 
+import { mediaUrl } from "@/lib/media-url"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -55,7 +56,7 @@ export default function WishlistPage() {
                 className="relative mb-4 aspect-[3/4] w-full overflow-hidden bg-[#f7f7f7]"
               >
                 <Image
-                  src={product.image}
+                  src={mediaUrl(product.image)}
                   alt={product.alt}
                   fill
                   className="object-cover object-center transition-transform duration-500 group-hover:scale-105"

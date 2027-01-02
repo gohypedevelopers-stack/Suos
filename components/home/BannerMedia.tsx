@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media-url"
 import Image from "next/image"
 import type { CSSProperties } from "react"
 
@@ -32,7 +33,7 @@ export function BannerMedia({
   if (isVideoMedia(src)) {
     return (
       <SoundVideo
-        src={src}
+        src={mediaUrl(src)}
         preload={priority ? "auto" : "metadata"}
         ariaLabel={alt}
         draggable={draggable}
@@ -44,7 +45,7 @@ export function BannerMedia({
 
   return (
     <Image
-      src={src}
+      src={mediaUrl(src)}
       alt={alt}
       fill
       sizes={sizes}

@@ -1,5 +1,6 @@
 "use client"
 
+import { mediaUrl } from "@/lib/media-url"
 import Link from "next/link"
 import Image from "next/image"
 import { useEffect, useState } from "react"
@@ -415,7 +416,7 @@ function CheckoutRightSummary({ subtotal, shippingCost, pricing }: CheckoutRight
               >
                 <div className="relative h-24 w-18 shrink-0 bg-white">
                   <Image
-                    src={item.image}
+                    src={mediaUrl(item.image)}
                     alt={item.alt || item.title || ""}
                     fill
                     sizes="72px"

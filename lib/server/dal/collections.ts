@@ -1,3 +1,4 @@
+import { mediaObjectUrl as imageUrl } from "@/lib/media-url"
 import { listPublishedProducts } from "@/lib/server/dal/products"
 import "server-only"
 
@@ -6,20 +7,6 @@ import { requirePermission } from "@/lib/server/dal/auth"
 import { getPrisma } from "@/lib/server/db"
 import { parseCollectionPageContent, type CollectionPageImage, type CollectionPageContent } from "@/lib/validations/collection"
 
-function imageUrl(objectKey: string | null) {
-  if (!objectKey) return null
-
-  if (objectKey.startsWith("/")) {
-    return objectKey
-  }
-
-  if (objectKey.startsWith("uploads/")) {
-    return `/${objectKey}`
-  }
-
-  const baseUrl = process.env.R2_PUBLIC_URL?.replace(/\/$/, "")
-  return baseUrl ? `${baseUrl}/${objectKey}` : null
-}
 
 export type AdminCollectionListItem = {
   id: string

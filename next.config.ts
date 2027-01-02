@@ -33,6 +33,11 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 2678400,
     deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920, 2560],
     remotePatterns: [
+      { protocol: "https", hostname: "pub-37131dddd8a34110bc9502c1574eb713.r2.dev", pathname: "/**" },
+      { protocol: "https", hostname: "cdn.suosindia.com", pathname: "/**" },
+      ...(process.env.NEXT_PUBLIC_CDN_URL
+        ? [{ protocol: "https" as const, hostname: new URL(process.env.NEXT_PUBLIC_CDN_URL).hostname, pathname: "/**" }]
+        : []),
       ...(process.env.R2_PUBLIC_URL
         ? [
             {

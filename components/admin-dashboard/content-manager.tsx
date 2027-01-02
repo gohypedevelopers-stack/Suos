@@ -1,5 +1,6 @@
 "use client"
 
+import { mediaUrl } from "@/lib/media-url"
 import { useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { ArrowDown, ArrowUp, ImageIcon, LayoutTemplate, Loader2, Plus, RotateCcw, Trash2, Upload } from "lucide-react"
@@ -131,10 +132,10 @@ function ImageField({
       <div className="flex items-center gap-2">
         <div className="size-12 shrink-0 overflow-hidden rounded-md border border-black/10 bg-black/[0.03]">
           {value && isVideoMedia(value) ? (
-            <video src={value} muted playsInline preload="metadata" className="size-full object-cover" />
+            <video src={mediaUrl(value)} muted playsInline preload="metadata" className="size-full object-cover" />
           ) : value ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={value} alt="" className="size-full object-cover" />
+            <img src={mediaUrl(value)} alt="" className="size-full object-cover" />
           ) : (
             <ImageIcon className="m-3 size-6 text-black/30" />
           )}
@@ -286,7 +287,7 @@ function NavigationEditor({ value, onChange }: SectionProps<"navigation">) {
               {card.image ? (
                 <div className="relative mt-3 aspect-[3/2] w-full max-w-[300px] overflow-hidden rounded-md border border-black/10 bg-neutral-100">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={card.image} alt={card.alt} className="size-full object-cover" />
+                  <img src={mediaUrl(card.image)} alt={card.alt} className="size-full object-cover" />
                   <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.1)_0%,rgba(0,0,0,0.12)_58%,rgba(0,0,0,0.28)_100%)]" />
                   <div className="absolute inset-0 flex flex-col items-center justify-center px-3 text-center text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
                     {card.eyebrow ? <span className="text-[9px] uppercase leading-tight">{card.eyebrow}</span> : null}
@@ -872,7 +873,7 @@ function ShopGridImagesEditor({ value, products, onChange }: {
             <div className="flex flex-wrap gap-2">{photos.map((src, photoIndex) => (
               <button key={src} type="button" aria-label={`Select photo ${photoIndex + 1} of ${product?.title}`} aria-pressed={item.src === src} onClick={() => setItems(settings.items.map((entry, i) => i === index ? { ...entry, src } : entry))} className={`overflow-hidden rounded-md border-2 ${item.src === src ? "border-black" : "border-transparent"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt={`Photo ${photoIndex + 1}`} className="h-28 w-24 object-cover" />
+                <img src={mediaUrl(src)} alt={`Photo ${photoIndex + 1}`} className="h-28 w-24 object-cover" />
               </button>
             ))}</div>
           </div>
@@ -907,7 +908,7 @@ function CartRecommendationsEditor({ value, products, onChange }: {
           <div key={id} className="flex items-center gap-3 rounded-md border border-black/10 p-3">
             {product?.image ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={product.image} alt={product.title} className="h-16 w-12 rounded object-cover" />
+              <img src={mediaUrl(product.image)} alt={product.title} className="h-16 w-12 rounded object-cover" />
             ) : null}
             <span className="min-w-0 flex-1 text-sm">{index + 1}. {product?.title ?? "Unavailable product — remove or replace"}</span>
             <ListControls index={index} count={ids.length} onMove={(from, to) => setIds(move(ids, from, to))} onRemove={(position) => setIds(ids.filter((_, i) => i !== position))} />
@@ -922,7 +923,7 @@ function CartRecommendationsEditor({ value, products, onChange }: {
           <div key={product.id} className="flex items-center gap-3 rounded-md border border-black/10 p-2">
             {product.image ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={product.image} alt={product.title} className="h-12 w-9 rounded object-cover" />
+              <img src={mediaUrl(product.image)} alt={product.title} className="h-12 w-9 rounded object-cover" />
             ) : null}
             <span className="min-w-0 flex-1 text-sm">{product.title}</span>
             <Button type="button" variant="outline" size="sm" disabled={ids.length >= 4} aria-label={`Add ${product.title}`} onClick={() => setIds([...ids, product.id])}>Add</Button>

@@ -1,3 +1,4 @@
+import { mediaObjectUrl } from "@/lib/media-url"
 import { NextResponse } from "next/server"
 
 import { parseProductPageContent } from "@/lib/product-page-content"
@@ -16,17 +17,8 @@ function escapeXml(value: string): string {
 }
 
 function resolveImageUrl(objectKey: string, siteUrl: string): string | null {
-  if (objectKey.startsWith("http://") || objectKey.startsWith("https://")) {
-    return objectKey
-  }
-  if (objectKey.startsWith("/")) {
-    return `${siteUrl}${objectKey}`
-  }
-  if (objectKey.startsWith("uploads/")) {
-    return `${siteUrl}/${objectKey}`
-  }
-  const baseUrl = process.env.R2_PUBLIC_URL?.replace(/\/$/, "")
-  return baseUrl ? `${baseUrl}/${objectKey}` : null
+  const url = mediaObjectUrl(objectKey)
+  return url?.startsWith("/") && !url.startsWith("//") ? `${siteUrl}${url}` : url
 }
 
 /**

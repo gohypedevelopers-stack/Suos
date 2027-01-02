@@ -1,5 +1,6 @@
 "use client"
 
+import { mediaUrl } from "@/lib/media-url"
 import Image from "next/image"
 import Link from "next/link"
 import { Check, Minus, Plus, X } from "lucide-react"
@@ -79,7 +80,7 @@ function CartItemRow({ item }: { item: CartItem }) {
         className="relative aspect-[3/4] overflow-hidden bg-[#1a1a1a]"
       >
         <Image
-          src={item.image}
+          src={mediaUrl(item.image)}
           alt={item.alt || item.title || "Cart product"}
           fill
           sizes="104px"

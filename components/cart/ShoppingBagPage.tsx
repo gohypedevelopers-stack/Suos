@@ -1,5 +1,6 @@
 "use client"
 
+import { mediaUrl } from "@/lib/media-url"
 import Image from "next/image"
 import Link from "next/link"
 import { Minus, Plus, ChevronDown, CheckCircle2, LoaderCircle, ShoppingBag, Tag } from "lucide-react"
@@ -65,7 +66,7 @@ function CartItemRow({ item }: { item: CartItem }) {
             aria-hidden="true"
           >
             <Image
-              src={item.image}
+              src={mediaUrl(item.image)}
               alt={item.alt || item.title || "Product"}
               fill
               sizes="105px"
@@ -519,7 +520,7 @@ function BeforeYouGoSection({ recommendations }: { recommendations: ProductCard[
           >
             <div className="relative aspect-[3/4] w-full overflow-hidden bg-neutral-100">
               <Image
-                src={prod.image}
+                src={mediaUrl(prod.image)}
                 alt={prod.alt || prod.title || "SUOS Product"}
                 fill
                 sizes="(max-width: 640px) 50vw, 25vw"

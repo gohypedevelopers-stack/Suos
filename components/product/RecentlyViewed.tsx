@@ -1,5 +1,6 @@
 "use client"
 
+import { mediaUrl } from "@/lib/media-url"
 import { HoverSwapImage } from "@/components/HoverSwapImage"
 import Link from "next/link"
 import { useEffect, useSyncExternalStore } from "react"
@@ -91,7 +92,7 @@ export function RecentlyViewed({ current }: { current: ViewedProduct }) {
             <div data-row-media className="relative aspect-[2/3] overflow-hidden bg-white sm:aspect-[234/342]">
               {item.image ? (
                 <HoverSwapImage
-                  src={item.image}
+                  src={mediaUrl(item.image)}
                   hoverSrc={item.hoverImage}
                   alt={item.title}
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 34vw, 30vw"

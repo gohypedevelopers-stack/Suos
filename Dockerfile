@@ -14,12 +14,14 @@ COPY prisma.config.ts ./
 RUN npm ci
 
 FROM dependencies AS builder
-ARG R2_PUBLIC_URL=https://cdn.example.com
+ARG R2_PUBLIC_URL=https://cdn.suosindia.com
+ARG NEXT_PUBLIC_CDN_URL=https://cdn.suosindia.com
 ENV NODE_ENV=production
 ENV DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build
 ENV BETTER_AUTH_URL=http://localhost:3000
 ENV BETTER_AUTH_SECRET=build-only-secret-build-only-secret-123456
 ENV R2_PUBLIC_URL=${R2_PUBLIC_URL}
+ENV NEXT_PUBLIC_CDN_URL=${NEXT_PUBLIC_CDN_URL}
 COPY . .
 RUN npm run db:generate
 RUN npm run build

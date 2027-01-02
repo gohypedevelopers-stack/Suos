@@ -1,3 +1,4 @@
+import { mediaObjectUrl } from "@/lib/media-url"
 import type { MetadataRoute } from "next"
 
 import { getPrisma } from "@/lib/server/db"
@@ -23,12 +24,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const prisma = getPrisma()
-    const r2Base = process.env.R2_PUBLIC_URL?.replace(/\/$/, "")
     const toImageUrl = (objectKey: string) => {
-      if (objectKey.startsWith("http://") || objectKey.startsWith("https://")) return objectKey
-      if (objectKey.startsWith("/")) return `${siteUrl}${objectKey}`
-      if (objectKey.startsWith("uploads/")) return `${siteUrl}/${objectKey}`
-      return r2Base ? `${r2Base}/${objectKey}` : null
+      const url = mediaObjectUrl(objectKey)
+      return url?.startsWith("/") && !url.startsWith("//") ? `${siteUrl}${url}` : url
     }
 
     const [products, collections, categories] = await Promise.all([

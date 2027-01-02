@@ -1,3 +1,4 @@
+import { mediaObjectUrl as imageUrl } from "@/lib/media-url"
 import "server-only"
 import { sortSizes } from "@/lib/product-sizes"
 
@@ -13,18 +14,6 @@ import {
 } from "@/lib/product-page-content"
 import { getSiteContent } from "@/lib/server/dal/site-content"
 
-function imageUrl(objectKey: string) {
-  if (objectKey.startsWith("/")) {
-    return objectKey
-  }
-
-  if (objectKey.startsWith("uploads/")) {
-    return `/${objectKey}`
-  }
-
-  const baseUrl = process.env.R2_PUBLIC_URL?.replace(/\/$/, "")
-  return baseUrl ? `${baseUrl}/${objectKey}` : null
-}
 
 export type AdminCollectionOption = {
   id: string

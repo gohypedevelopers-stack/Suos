@@ -1,5 +1,6 @@
 "use client"
 
+import { mediaUrl } from "@/lib/media-url"
 import { Volume2, VolumeX } from "lucide-react"
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from "react"
 
@@ -127,7 +128,7 @@ export function SoundVideo({
     <>
       <video
         ref={videoRef}
-        src={src}
+        src={mediaUrl(src)}
         autoPlay
         muted
         loop

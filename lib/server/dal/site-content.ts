@@ -1,3 +1,4 @@
+import { normalizeMediaUrls } from "@/lib/media-url"
 import "server-only"
 import { normalizeLegacyContent } from "@/lib/site-content-normalize"
 
@@ -44,7 +45,7 @@ export const getSiteContent = cache(async (): Promise<SiteContent> => {
     console.error("[site-content] falling back to defaults", error)
   }
 
-  return content
+  return normalizeMediaUrls(content)
 })
 
 export type SiteContentAdminView = {

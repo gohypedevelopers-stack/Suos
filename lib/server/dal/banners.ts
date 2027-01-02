@@ -1,23 +1,10 @@
+import { mediaObjectUrl as imageUrl } from "@/lib/media-url"
 import "server-only"
 
 import { requirePermission } from "@/lib/server/dal/auth"
 import { getPrisma } from "@/lib/server/db"
 import type { BannerPlacement, BannerTextAlignment } from "@/lib/validations/banner"
 
-function imageUrl(objectKey: string | null | undefined): string | null {
-  if (!objectKey) return null
-  if (objectKey.startsWith("http://") || objectKey.startsWith("https://")) {
-    return objectKey
-  }
-  if (objectKey.startsWith("/")) {
-    return objectKey
-  }
-  if (objectKey.startsWith("uploads/")) {
-    return `/${objectKey}`
-  }
-  const baseUrl = process.env.R2_PUBLIC_URL?.replace(/\/$/, "")
-  return baseUrl ? `${baseUrl}/${objectKey}` : `/${objectKey}`
-}
 
 export type AdminBannerListItem = {
   id: string

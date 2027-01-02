@@ -1,5 +1,6 @@
 "use client"
 
+import { mediaUrl } from "@/lib/media-url"
 import Link from "next/link"
 import { useEffect, useRef, useState, useTransition } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -663,7 +664,7 @@ export function BannerEditor({
                         >
                           <div className="relative aspect-[16/9] w-12 rounded overflow-hidden bg-neutral-800 shrink-0">
                             <BannerMediaPreview
-                              src={slide.desktopImageUrl}
+                              src={mediaUrl(slide.desktopImageUrl)}
                               alt={`Slide ${idx + 1}`}
                               sizes="48px"
                             />
@@ -744,7 +745,7 @@ export function BannerEditor({
                   <div>
                     <div className="relative aspect-[16/9] max-h-[260px] w-full overflow-hidden rounded-lg border border-black/15 bg-neutral-900 shadow-xs">
                       <BannerMediaPreview
-                        src={desktopImage.url}
+                        src={mediaUrl(desktopImage.url)}
                         alt="Slide Desktop Visual"
                         sizes="(max-width: 1024px) 100vw, 640px"
                       />
@@ -845,7 +846,7 @@ export function BannerEditor({
                     </div>
                     <div className="relative h-44 w-32 overflow-hidden rounded-lg border border-black/15 bg-neutral-900 shadow-xs group">
                       <BannerMediaPreview
-                        src={mobileImage.url}
+                        src={mediaUrl(mobileImage.url)}
                         alt="Mobile Variant"
                         sizes="128px"
                       />

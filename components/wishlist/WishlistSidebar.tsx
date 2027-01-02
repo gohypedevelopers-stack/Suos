@@ -1,5 +1,6 @@
 "use client"
 
+import { mediaUrl } from "@/lib/media-url"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -49,7 +50,7 @@ export function WishlistSidebar() {
                 <div key={item.id} className="flex gap-5 border-b border-black/10 pb-6 last:border-b-0 last:pb-0">
                   <div className="relative aspect-[3/4] w-[104px] flex-none bg-[#f7f7f7]">
                     <Image
-                      src={item.image}
+                      src={mediaUrl(item.image)}
                       alt={item.alt}
                       fill
                       sizes="104px"

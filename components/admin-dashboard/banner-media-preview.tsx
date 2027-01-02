@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { mediaUrl } from "@/lib/media-url"
 
 import { isVideoMedia } from "@/lib/banner-media"
 import { cn } from "@/lib/utils"
@@ -22,7 +23,7 @@ export function BannerMediaPreview({
   if (isVideoMedia(src)) {
     return (
       <video
-        src={src}
+        src={mediaUrl(src)}
         autoPlay
         muted
         loop
@@ -34,5 +35,5 @@ export function BannerMediaPreview({
     )
   }
 
-  return <Image src={src} alt={alt} fill sizes={sizes} className={cn("object-cover", className)} style={style} />
+  return <Image src={mediaUrl(src)} alt={alt} fill sizes={sizes} className={cn("object-cover", className)} style={style} />
 }

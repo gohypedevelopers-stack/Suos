@@ -1,3 +1,4 @@
+import { mediaObjectUrl } from "@/lib/media-url"
 import { randomUUID } from "node:crypto"
 
 import { PutObjectCommand } from "@aws-sdk/client-s3"
@@ -134,7 +135,7 @@ export async function POST(request: Request) {
   return Response.json({
     objectKey,
     uploadUrl,
-    publicUrl: `${env.R2_PUBLIC_URL.replace(/\/$/, "")}/${objectKey}`,
+    publicUrl: mediaObjectUrl(objectKey),
     expiresIn: 5 * 60,
   })
 }

@@ -1,3 +1,4 @@
+import { mediaObjectUrl } from "@/lib/media-url"
 import "server-only"
 
 import { assertPermission } from "@/lib/server/dal/auth"
@@ -188,7 +189,7 @@ export async function listStoredBannerImages(): Promise<StoredBannerImage[]> {
     if (response.Contents) {
       for (const obj of response.Contents) {
         if (!obj.Key || obj.Key.endsWith("/")) continue
-        const publicUrl = `${env.R2_PUBLIC_URL.replace(/\/$/, "")}/${obj.Key}`
+        const publicUrl = mediaObjectUrl(obj.Key)!
         itemsMap.set(obj.Key, {
           key: obj.Key,
           url: publicUrl,

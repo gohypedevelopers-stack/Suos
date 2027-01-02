@@ -7,3 +7,6 @@ npm-debug.log*
 generated
 coverage
 README.md
+
+# Private database backups and media migration journals
+.cdn-migration/

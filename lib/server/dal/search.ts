@@ -1,3 +1,4 @@
+import { mediaObjectUrl as imageUrl } from "@/lib/media-url"
 import "server-only"
 
 import { formatRupees } from "@/lib/utils"
@@ -6,18 +7,6 @@ import { findSpellingSuggestion } from "@/lib/search/fuzzy"
 import { catalogMatchScore } from "@/lib/search/catalog-match"
 import { parseProductPageContent } from "@/lib/product-page-content"
 
-function imageUrl(objectKey: string) {
-  if (objectKey.startsWith("/")) {
-    return objectKey
-  }
-
-  if (objectKey.startsWith("uploads/")) {
-    return `/${objectKey}`
-  }
-
-  const baseUrl = process.env.R2_PUBLIC_URL?.replace(/\/$/, "")
-  return baseUrl ? `${baseUrl}/${objectKey}` : null
-}
 
 function extractOptionValues(optionValues: any): string[] {
   if (!optionValues) return []
